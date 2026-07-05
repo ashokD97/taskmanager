@@ -1,0 +1,366 @@
+<div class="access-control-page">
+  <!-- NAVIGATION (SAME AS LANDING) -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="logo" [routerLink]="['/explore']" style="cursor: pointer">
+        <img src="/images/icon.png" alt="" class="iconLogo" />
+        <span class="logo-text">BMS Partner</span>
+      </div>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#buy">Buy Now</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-dark" [routerLink]="['/login']">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header class="hero-section">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <h1>
+          Secure Your Space.<br />
+          <span class="highlight">Smart Access Control</span>
+        </h1>
+        <p>
+          The next generation of IoT-enabled entry management. Seamlessly
+          integrated with mywebsite to automate your facility's security.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" (click)="openWhatsApp()">
+            Get Started
+          </button>
+          <button class="btn btn-dark btn-lg ml-2" (click)="openWhatsApp()">
+            Buy Now
+          </button>
+          <!-- <a href="#hardware" class="link-arrow">
+            Explore Hardware
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a> -->
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="central-device">
+          <img
+            src="/images/qr_device.png"
+            alt="BMS Access Control Device"
+            class="device-img"
+          />
+          <div class="pulse-ring"></div>
+        </div>
+        <!-- Orbiting Icons -->
+        <div class="orbit-icon icon-1">
+          <span class="material-symbols-outlined">qr_code_2</span>
+        </div>
+        <div class="orbit-icon icon-2">
+          <span class="material-symbols-outlined">security</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FEATURES GRID -->
+  <section id="features" class="section bg-gradient">
+    <div class="container">
+      <div class="section-header">
+        <h2>Powerful Capabilities</h2>
+        <p>Everything you need to manage access with precision and ease.</p>
+      </div>
+
+      <div class="features-grid">
+        @for (feature of features; track $index) {
+          <div class="feature-card">
+            <div class="icon-box">
+              <span class="material-symbols-outlined">{{ feature.icon }}</span>
+            </div>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.desc }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- HARDWARE SPOTLIGHT (PREMIUM DARK) -->
+  <section id="hardware" class="section hardware-spotlight">
+    <div class="container">
+      <div class="hardware-hero">
+        <div class="hardware-content">
+          <span class="badge-glow">Premium IoT Hardware</span>
+          <h3>BMS Access Pro V2</h3>
+          <p>
+            Industrial-grade QR and NFC reader with real-time cloud
+            connectivity. Features instant face-plate feedback and anti-passback
+            security.
+          </p>
+          <ul class="spec-list">
+            <li>
+              <span class="material-symbols-outlined">check_circle</span> 0.2s
+              Validation Speed
+            </li>
+            <li>
+              <span class="material-symbols-outlined">check_circle</span>
+              Offline Logic Support
+            </li>
+            <li>
+              <span class="material-symbols-outlined">check_circle</span>
+              Ethernet & Wi-Fi Ready
+            </li>
+          </ul>
+          <button class="btn btn-outline-light" (click)="openWhatsApp()">
+            Request Demo
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
+        <div class="hardware-image">
+          <div class="glow-effect"></div>
+          <img src="/images/qr_device.png" alt="IoT Access Control" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY SECTION -->
+  <section id="buy" class="section buy-section">
+    <div class="container">
+      <div class="buy-card">
+        <div class="buy-content">
+          <h2>Ready to upgrade your security?</h2>
+          <p>
+            Choose the plan that fits your business or contact us for a custom
+            hardware bundle.
+          </p>
+          <div class="buy-actions">
+            <button class="btn btn-dark btn-lg" (click)="openWhatsApp()">
+              Buy Now
+            </button>
+            <button class="btn btn-dark btn-lg" (click)="openWhatsApp()">
+              Contact Sales
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section bg-light">
+    <div class="container">
+      <div class="section-header">
+        <h2>FAQ</h2>
+      </div>
+      <div class="faq-container">
+        @for (item of faqs; track $index) {
+          <div
+            class="faq-item"
+            [class.active]="item.open"
+            (click)="toggleFaq($index)"
+          >
+            <div class="faq-question">
+              <h3>{{ item.question }}</h3>
+              <span class="material-symbols-outlined icon-toggle">{{
+                item.open ? "remove" : "add"
+              }}</span>
+            </div>
+            <div class="faq-answer">
+              <p>{{ item.answer }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMOS SECTION -->
+  <section id="demos" class="section bg-light">
+    <div class="container">
+      <div class="section-header">
+        <h2>Experience in Action</h2>
+        <p>Watch how BMS Access Control simplifies facility management.</p>
+      </div>
+
+      <div class="main-video-container">
+        <div class="video-wrapper shadow-lg">
+          <iframe
+            src="https://www.youtube.com/embed/MvILqqaFScY"
+            title="BMS Access Control Main Video"
+            frameborder="0"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+
+      <div class="shorts-grid mt-5">
+        <div class="short-card shadow-md">
+          <iframe
+            src="https://youtube.com/embed/NkoBaRt73uQ?si=27WvNCRdbZj8zzLy"
+            title="BMS Short 1"
+            frameborder="0"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="short-card shadow-md">
+          <iframe
+            src="https://youtube.com/embed/P4sfXyKoh4c?si=9CjOfq8m_ZBRqNJP"
+            title="BMS Short 2"
+            frameborder="0"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="short-card shadow-md">
+          <iframe
+            src="https://youtube.com/embed/8YnWZVGVqqY?si=UU_8XH5fIpxTEjuV"
+            title="BMS Short 3"
+            frameborder="0"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT FORM SECTION -->
+  <section id="contact" class="section bg-gradient-reverse">
+    <div class="container contact-container">
+      <div class="contact-content">
+        <h2>Have Questions?</h2>
+        <p>
+          Our team is here to help you design the perfect access control system
+          for your space.
+        </p>
+
+        <div class="contact-methods">
+          <div class="method-item">
+            <span class="material-symbols-outlined">mail</span>
+            <div>
+              <h5>Email Us</h5>
+              <p>info&#64;mywebsite.com</p>
+            </div>
+          </div>
+          <div class="method-item">
+            <span class="material-symbols-outlined">call</span>
+            <div>
+              <h5>Call Us</h5>
+              <p>+91 9999999999</p>
+            </div>
+          </div>
+          <a
+            href="https://wa.me/919999999999"
+            target="_blank"
+            class="method-item"
+            style="text-decoration: none; color: inherit"
+          >
+            <span class="material-symbols-outlined">chat</span>
+            <div>
+              <h5>WhatsApp Us</h5>
+              <p>+91 9999999999</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <form>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" placeholder="Your Name" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="work@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea rows="4" placeholder="How can we help?"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-block">
+            Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-col brand-col">
+        <div class="logo">
+          <img src="/images/icon.png" alt="" class="iconLogo" />
+          <span class="logo-text">BMS Partner</span>
+        </div>
+        <p>Empowering physical spaces with digital superpowers.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#">Features</a>
+        <a href="#">Pricing</a>
+        <a href="#">Hardware</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+      </div>
+
+      <div class="footer-col newsletter">
+        <h4>Subscribe</h4>
+        <p>Get the latest updates.</p>
+        <div class="input-group">
+          <input type="email" placeholder="Enter email" />
+          <button class="btn btn-primary">
+            <span class="material-symbols-outlined">send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 CyberAIX Solutions Pvt Ltd. All rights reserved.</p>
+    </div>
+  </footer>
+</div>

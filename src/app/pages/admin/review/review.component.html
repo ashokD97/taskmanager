@@ -1,0 +1,255 @@
+<div class="surface-ground py-5 px-5">
+  <div class="flex justify-content-between flex-wrap">
+    <div class="flex-1 mb-5 pl-3">
+      <div class="text-primary text-3xl font-semibold leading-normal">
+        Library Reviews Details
+      </div>
+    </div>
+    <div class="md:w-3">
+      <p-floatlabel>
+        <p-autocomplete
+          [(ngModel)]="selectedLibrary"
+          minLength="3"
+          inputId="multiple-ac-1"
+          fluid
+          inputId="searchLibrary"
+          [suggestions]="libraries"
+          (completeMethod)="searchLibraries($event)"
+          (onSelect)="onLibrarySelect($event)"
+          optionLabel="title"
+        >
+          <ng-template let-library #item>
+            <div class="flex items-center gap-2">
+              <div>
+                <span>{{ library.id }} - </span>
+                <span class="font-semibold">{{ library.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autocomplete>
+        <label for="searchLibrary">Search Library</label>
+      </p-floatlabel>
+    </div>
+  </div>
+  <div class="tab-content">
+    <!-- Line Chart -->
+    <div class="grid mb-4">
+      <div class="col-9">
+        <p-chart type="line" [data]="data" [options]="options" />
+        <!-- </p-card> -->
+      </div>
+      <div class="col-3">
+        <p-table
+          stripedRows
+          [columns]="allLibraryReviews"
+          [value]="allLibraryReviewsData.slice(first, first + rows)"
+          [tableStyle]="{ 'min-width': '10rem', 'min-height': '33rem' }"
+          [scrollable]="true"
+          scrollHeight="33rem"
+        >
+          <ng-template #header let-columns>
+            <tr>
+              <th
+                *ngFor="let col of columns"
+                [style.width]="col?.width"
+                [style.min-width]="col?.minWidth"
+              >
+                {{ col?.header }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-rowData let-columns="columns">
+            <tr>
+              <td
+                *ngFor="let col of columns"
+                style="height: 4rem; vertical-align: middle"
+                [style.width]="col?.width"
+                [style.min-width]="col?.minWidth"
+              >
+                {{ rowData[col?.field] }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <p-paginator
+          (onPageChange)="onPageChange($event)"
+          [first]="first"
+          [rows]="rows"
+          [totalRecords]="allLibraryReviewsData.length"
+          [rowsPerPageOptions]="[5, 10, 20]"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+        />
+        <!-- </p-card> -->
+      </div>
+    </div>
+    <!-- No Data Message -->
+    @if(reviews.length === 0){
+    <div class="parent flex justify-content-center">
+      <div class="flex flex-column justify-content-center md:w-3 sm:w-5">
+        <img class="selectImg w-full" src="images/select.svg" alt="SVG Image" />
+        <p class="text-4xl">Select a library to start</p>
+      </div>
+    </div>
+    } @else{
+    <div
+      class="w-full border border-surface rounded-2xl flex flex-col justify-between mx-0 mb-5"
+    >
+      <div class="flex-1 text-primary text-3xl font-semibold leading-normal">
+        {{ selectedLibrary }}
+      </div>
+      <div class="card flex justify-center">
+        <p-treeselect
+          class="w-full md:w-180"
+          [(ngModel)]="selectedNodes"
+          [options]="nodes"
+          display="chip"
+          [metaKeySelection]="false"
+          selectionMode="checkbox"
+          placeholder="Select Item"
+          [virtualScroll]="true"
+          [virtualScrollItemSize]="46"
+          [virtualScrollOptions]="{ scrollHeight: '200px' }"
+        >
+          <ng-template #footer>
+            <div class="px-3 pt-1 pb-2 flex justify-between">
+              <p-button
+                label="Apply"
+                severity="secondary"
+                text
+                size="small"
+                icon="pi pi-plus"
+                (onClick)="applyFilter()"
+              />
+              <p-button
+                label="Clear"
+                severity="danger"
+                text
+                size="small"
+                icon="pi pi-plus"
+                (onClick)="clearFilter()"
+              />
+            </div>
+          </ng-template>
+        </p-treeselect>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <p-table
+      stripedRows
+      [columns]="libraryReviewColumns"
+      [value]="filteredReviews.slice(first, first + rows)"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [scrollable]="true"
+      scrollHeight="28.8rem"
+    >
+      <ng-template #header let-columns>
+        <tr>
+          <th
+            *ngFor="let col of columns"
+            [style.width]="col?.width"
+            [style.min-width]="col?.minWidth"
+          >
+            {{ col?.header }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-rowData let-columns="columns">
+        <tr>
+          <td
+            *ngFor="let col of columns"
+            style="height: 4rem; vertical-align: middle"
+            [style.width]="col?.width"
+            [style.min-width]="col?.minWidth"
+          >
+            @if(col?.field?.includes('helpfulUsers') &&
+            rowData[col?.field]?.length > 0 ||
+            col?.field.includes('notHelpfulUsers') &&
+            rowData[col?.field]?.length > 0) {
+            <p-button
+              label="View"
+              [raised]="true"
+              [rounded]="true"
+              [text]="true"
+              variant="outlined"
+              severity="info"
+              (onClick)="viewHelpfulUsers(rowData[col?.field], col?.header)"
+            />
+            } @else {
+            {{ rowData[col?.field] }}}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <!-- Pagination -->
+    <p-paginator
+      (onPageChange)="onPageChange($event)"
+      [first]="first"
+      [rows]="rows"
+      [totalRecords]="filteredReviews.length"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+    />
+    }
+  </div>
+</div>
+@if(loading){
+<app-loader />
+}
+
+<!-- View Details modal -->
+<div class="card flex justify-center">
+  <p-dialog
+    header="{{ popupName }}"
+    [modal]="true"
+    [(visible)]="viewModal"
+    [style]="{ width: '30rem' }"
+  >
+    <p-panel class="">
+      <ng-template #icons> </ng-template>
+      <p-table
+        stripedRows
+        [columns]="popupColumns"
+        [value]="popupData.slice(first, first + rows)"
+        [scrollable]="true"
+        scrollHeight="24.8rem"
+      >
+        <ng-template #header let-columns>
+          <tr>
+            <th
+              *ngFor="let col of columns"
+              [style.width]="col?.width"
+              [style.min-width]="col?.minWidth"
+            >
+              {{ col?.header }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-rowData let-columns="columns">
+          <tr>
+            <td
+              *ngFor="let col of columns"
+              style="height: 4rem; vertical-align: middle"
+              [style.width]="col?.width"
+              [style.min-width]="col?.minWidth"
+            >
+              {{ rowData[col?.field] }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <p-paginator
+        (onPageChange)="onPageChange($event)"
+        [first]="first"
+        [rows]="rows"
+        [totalRecords]="popupData.length"
+        [rowsPerPageOptions]="[5, 10, 20]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+      />
+    </p-panel>
+  </p-dialog>
+</div>

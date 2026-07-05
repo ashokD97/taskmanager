@@ -1,0 +1,104 @@
+.chart-glass {
+  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Skeleton Container */
+.chart-skeleton {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Shimmer Animation */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: chart-shimmer 2s infinite linear;
+  border-radius: 4px;
+}
+
+@keyframes chart-shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-title-loader,
+.skeleton-legend-loader,
+.skeleton-tick {
+  @extend .shimmer;
+}
+
+.skeleton-chart-area {
+  flex: 1;
+  position: relative;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  border-left: 2px solid rgba(255, 255, 255, 0.1);
+  margin: 10px 0;
+  overflow: hidden;
+
+  .skeleton-line-path {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(6, 182, 212, 0.1) 0%,
+      transparent 100%
+    );
+    clip-path: polygon(0% 80%, 20% 60%, 40% 75%, 60% 40%, 80% 55%, 100% 30%, 100% 100%, 0% 100%);
+    @extend .shimmer;
+    opacity: 0.3;
+  }
+}
+
+.h-8px { height: 8px; }
+
+/* Empty State */
+.chart-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.empty-chart-icon {
+  margin-bottom: 1.5rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.icon-xl {
+  width: 64px;
+  height: 64px;
+}
+
+.empty-title {
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.empty-desc {
+  font-size: 0.875rem;
+  max-width: 200px;
+  margin: 0 auto;
+}

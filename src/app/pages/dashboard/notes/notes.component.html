@@ -1,0 +1,193 @@
+<div class="notes-container">
+  <p-confirmDialog></p-confirmDialog>
+
+  <div class="notes-header">
+    <span class="font-semibold">Notes</span>
+    <div class="flex gap-2">
+      <p-button
+        icon="pi pi-list"
+        [rounded]="true"
+        [text]="true"
+        severity="secondary"
+        pTooltip="View All Notes"
+        tooltipPosition="bottom"
+        [routerLink]="['/all-notes']"
+      />
+      <p-button
+        icon="pi pi-plus"
+        [rounded]="true"
+        severity="primary"
+        (click)="openAddNote()"
+        pTooltip="Add Note"
+      />
+    </div>
+  </div>
+
+  <div class="notes-list-scroll">
+    <div *ngIf="activeNotes && activeNotes.length; else noPanelNotes">
+      <div
+        *ngFor="let n of activeNotes"
+        class="premium-note-card"
+        [ngClass]="{
+          'pinned-note': n.pinned,
+          'archived-note': n.archived,
+        }"
+      >
+        <div *ngIf="n.pinned" class="pinned-indicator">Pinned</div>
+
+        <div class="card-title-row">
+          <div class="note-title">{{ n.title || "Untitled" }}</div>
+          <div class="card-actions">
+            <p-button
+              icon="pi pi-bookmark"
+              [text]="true"
+              [severity]="n.pinned ? 'primary' : 'secondary'"
+              (click)="togglePin(n)"
+              [pTooltip]="n.pinned ? 'Unpin' : 'Pin'"
+              size="small"
+            />
+            <p-button
+              icon="pi pi-file-import"
+              [text]="true"
+              [severity]="n.archived ? 'warn' : 'secondary'"
+              (click)="toggleArchive(n)"
+              [pTooltip]="n.archived ? 'Unarchive' : 'Archive'"
+              size="small"
+            />
+            <p-button
+              icon="pi pi-pencil"
+              [text]="true"
+              severity="info"
+              (click)="startEdit(n)"
+              pTooltip="Edit"
+              size="small"
+            />
+            <p-button
+              icon="pi pi-trash"
+              [text]="true"
+              severity="danger"
+              (click)="deleteNote(n)"
+              pTooltip="Delete"
+              size="small"
+            />
+          </div>
+        </div>
+
+        <div class="note-body">{{ n.content }}</div>
+
+        <div class="card-footer">
+          <div class="tag-list">
+            <span *ngIf="n.tag" class="premium-tag">#{{ n.tag }}</span>
+            <ng-container *ngIf="n.tags && n.tags.length">
+              <span *ngFor="let tag of n.tags" class="premium-tag"
+                >#{{ tag }}</span
+              >
+            </ng-container>
+          </div>
+          <div class="note-date">
+            <i class="pi pi-calendar"></i>
+            {{
+              convertToIST(
+                n.created_at || n.createdAt || n.updated_at || n.updatedAt
+              )
+            }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noPanelNotes>
+      <div class="empty-notes-view py-4">
+        <i class="pi pi-inbox"></i>
+        <p>No active notes for this business.</p>
+        <p-button
+          label="Create Note"
+          [text]="true"
+          severity="primary"
+          icon="pi pi-plus"
+          (click)="openAddNote()"
+        />
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- Drawer Implementation remains mostly same but styled via SCSS -->
+<p-drawer
+  [(visible)]="addEditNoteVisible"
+  [closable]="false"
+  position="right"
+  styleClass="lg:w-36rem md:w-32rem w-28rem edit-drawer"
+>
+  <ng-template #header>
+    <div class="flex items-center justify-content-between w-full">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-clipboard text-primary text-xl"></i>
+        <span class="font-bold text-xl">{{
+          editingNote ? "Edit Note" : "Create New Note"
+        }}</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-column gap-4 py-2">
+    <div class="form-section">
+      <label class="font-bold block mb-2 text-secondary">Title</label>
+      <input
+        pInputText
+        placeholder="Enter a descriptive title"
+        [(ngModel)]="noteTitle"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-section">
+      <label class="font-bold block mb-2 text-secondary">Content</label>
+      <textarea
+        rows="8"
+        pTextarea
+        [(ngModel)]="noteContent"
+        placeholder="Write your thoughts here..."
+        class="w-full"
+        [autoResize]="true"
+        style="min-height: 12rem"
+      ></textarea>
+    </div>
+
+    <div class="form-section">
+      <label class="font-bold block mb-2 text-secondary">Tags</label>
+      <div class="flex gap-2 mb-3">
+        <input
+          pInputText
+          placeholder="Add a tag"
+          [(ngModel)]="tagName"
+          class="flex-grow-1"
+          (keydown.enter)="addTag()"
+        />
+        <p-button icon="pi pi-plus" severity="secondary" (click)="addTag()" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <p-chip *ngFor="let tag of noteTags" [label]="tag" [removable]="true" />
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center gap-3 w-full">
+      <p-button
+        label="Discard"
+        class="flex-1"
+        severity="secondary"
+        [text]="true"
+        (click)="cancelEdit()"
+      />
+      <p-button
+        label="{{ editingNote ? 'Update Note' : 'Save Note' }}"
+        class="flex-1"
+        severity="primary"
+        (click)="saveNote()"
+        [disabled]="!noteTitle || !noteContent"
+      />
+    </div>
+  </ng-template>
+</p-drawer>

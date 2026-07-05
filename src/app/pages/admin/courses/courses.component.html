@@ -1,0 +1,1734 @@
+<div class="surface-ground py-5 px-5">
+  <div class="flex justify-content-between flex-wrap">
+    <div class="flex-1 mb-5 pl-3">
+      <div class="text-primary text-3xl font-semibold leading-normal">
+        Courses Details
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="grid">
+    <div class="col-12 md:col-12">
+      <p-panel class="">
+        <ng-template #icons> </ng-template>
+        <div
+          class="w-full border border-surface rounded-2xl flex flex-col justify-between mx-0 mb-5"
+        >
+          <div
+            class="flex-1 text-color font-semibold text-xl leading-6 align-content-center"
+          >
+            All Items
+          </div>
+
+          <div class="">
+            <p-button
+              label="Add New Item"
+              icon="pi pi-plus"
+              [rounded]="true"
+              severity="info"
+              (click)="onAddCourse()"
+            />
+          </div>
+        </div>
+        <!-- Tab Navigation -->
+        <p-tabs
+          [value]="activeTabIndex"
+          (onChange)="onTabChange($event)"
+          class="mb-4"
+        >
+          <p-tablist>
+            @for (tab of tabs; track tab.value) {
+            <p-tab [value]="tabs.indexOf(tab)">
+              <i [class]="tab.icon"></i>
+              {{ getTabHeader(tab) }}
+            </p-tab>
+            }
+          </p-tablist>
+          <p-tabpanels>
+            @for (tab of tabs; track tab.value) {
+            <p-tabpanel [value]="tabs.indexOf(tab)">
+              <div class="tab-content">
+                <!-- No Data Message -->
+                @if(getTabDataByType(tab.value).length === 0){
+                <div class="parent flex justify-content-center">
+                  <div
+                    class="flex flex-column justify-content-center md:w-3 sm:w-5"
+                  >
+                    <img
+                      class="selectImg w-full"
+                      src="images/select.svg"
+                      alt="SVG Image"
+                    />
+                    <p class="text-4xl">
+                      No {{ tab.label.toLowerCase() }} Found
+                    </p>
+                  </div>
+                </div>
+                } @else{
+                <!-- Data Table -->
+                <p-table
+                  stripedRows
+                  [columns]="printOrdersColumns"
+                  [value]="
+                    getTabDataByType(tab.value).slice(first, first + rows)
+                  "
+                  [tableStyle]="{ 'min-width': '50rem' }"
+                  [scrollable]="true"
+                  scrollHeight="28.8rem"
+                >
+                  <ng-template #header let-columns>
+                    <tr>
+                      <th
+                        *ngFor="let col of columns"
+                        [style.width]="col?.width"
+                        [style.min-width]="col?.minWidth"
+                      >
+                        {{ col?.header }}
+                      </th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-rowData let-columns="columns">
+                    <tr>
+                      <td
+                        *ngFor="let col of columns"
+                        style="height: 4rem; vertical-align: middle"
+                        [style.width]="col?.width"
+                        [style.min-width]="col?.minWidth"
+                      >
+                        @if(col?.field?.includes('Image') ||
+                        col?.field.includes('instituteAvatar')){
+                        <img
+                          [src]="rowData[col?.field]"
+                          [alt]="col?.field"
+                          class="preview-image"
+                          class="w-12 rounded"
+                          (click)="
+                            openImagePreview(
+                              rowData[col?.field],
+                              col?.field,
+                              col?.field
+                            )
+                          "
+                        />
+                        } @else if (col?.field?.includes('instructor') ||
+                        col?.field.includes('inclusion') ||
+                        col?.field.includes('demoVideo') ||
+                        col?.field.includes('coupon') ||
+                        col?.field.includes('faqs')) {
+                        <p-button
+                          label="View"
+                          [raised]="true"
+                          [rounded]="true"
+                          [text]="true"
+                          variant="outlined"
+                          severity="info"
+                          (onClick)="
+                            viewInstructor(
+                              rowData[col?.field],
+                              col?.field,
+                              col?.header
+                            )
+                          "
+                        />
+                        } @else if (col?.field?.includes('link')) {
+                        <a
+                          [href]="rowData[col?.field]"
+                          target="_blank"
+                          class="text-blue-500 hover:underline"
+                        >
+                          {{ rowData[col?.field] }}
+                        </a>
+                        } @else if (col?.field?.includes('action')) {
+                        <div class="flex gap-2">
+                          <p-button
+                            icon="pi pi-pen-to-square"
+                            [rounded]="true"
+                            [text]="true"
+                            [raised]="true"
+                            severity="info"
+                            (click)="onEditCourse(rowData)"
+                          />
+                          @if (rowData['isPublished'] === false) {
+                          <p-button
+                            icon="pi pi-check"
+                            [rounded]="true"
+                            [text]="true"
+                            [raised]="true"
+                            severity="success"
+                            (click)="courseStatus(rowData, 'publish')"
+                          />
+                          } @else {
+                          <p-button
+                            icon="pi pi-times"
+                            [rounded]="true"
+                            [text]="true"
+                            [raised]="true"
+                            severity="danger"
+                            (click)="courseStatus(rowData, 'unpublish')"
+                          />
+                          }
+                        </div>
+                        } @else {
+                        {{ rowData[col?.field] }}
+                        }
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+
+                <!-- Pagination -->
+                <p-paginator
+                  (onPageChange)="onPageChange($event)"
+                  [first]="first"
+                  [rows]="rows"
+                  [totalRecords]="getTabDataByType(tab.value).length"
+                  [rowsPerPageOptions]="[5, 10, 20]"
+                  [showCurrentPageReport]="true"
+                  currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+                />
+                }
+              </div>
+            </p-tabpanel>
+            }
+          </p-tabpanels>
+        </p-tabs>
+      </p-panel>
+    </div>
+  </div>
+</div>
+@if(loading){
+<app-loader />
+}
+
+<!-- View Details modal -->
+<div class="card flex justify-center">
+  <p-dialog
+    header="{{ popupName }}"
+    [modal]="true"
+    [(visible)]="viewModal"
+    [style]="{ width: '30rem' }"
+  >
+    <p-panel class="">
+      <ng-template #icons> </ng-template>
+      <p-table
+        stripedRows
+        [columns]="popupColumns"
+        [value]="popupData.slice(first, first + rows)"
+        [scrollable]="true"
+        scrollHeight="24.8rem"
+      >
+        <ng-template #header let-columns>
+          <tr>
+            <th
+              *ngFor="let col of columns"
+              [style.width]="col?.width"
+              [style.min-width]="col?.minWidth"
+            >
+              {{ col?.header }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-rowData let-columns="columns">
+          <tr>
+            <td
+              *ngFor="let col of columns"
+              style="height: 4rem; vertical-align: middle"
+              [style.width]="col?.width"
+              [style.min-width]="col?.minWidth"
+            >
+              @if(col?.field?.includes('instructorAvatar') ||
+              col?.field?.includes('image')){
+              <img
+                [src]="rowData[col?.field]"
+                [alt]="rowData[col?.field]"
+                class="w-10 rounded"
+                (click)="
+                  openImagePreview(rowData[col?.field], col?.field, col?.field)
+                "
+              />
+              } @else if (col?.field?.includes('link')) {
+              <a
+                [href]="rowData[col?.field]"
+                target="_blank"
+                class="text-blue-500 hover:underline"
+              >
+                {{ rowData[col?.field] }}
+              </a>
+              }@else {
+              {{ rowData[col?.field] }}
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <p-paginator
+        (onPageChange)="onPageChange($event)"
+        [first]="first"
+        [rows]="rows"
+        [totalRecords]="popupData.length"
+        [rowsPerPageOptions]="[5, 10, 20]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+      />
+    </p-panel>
+  </p-dialog>
+</div>
+
+<!-- Add Exit Details modal -->
+<div class="card flex justify-center">
+  <p-dialog
+    header="{{ popupName }}"
+    [modal]="true"
+    [(visible)]="changeModal"
+    [style]="{ width: '90vw', maxWidth: '1200px' }"
+    [breakpoints]="{ '960px': '95vw', '641px': '98vw' }"
+    [draggable]="false"
+    [resizable]="false"
+  >
+    <div class="modal-content-wrapper">
+      <p-scrollpanel
+        [style]="{ width: '100%', height: '70vh', maxHeight: '600px' }"
+        class="custom-scrollpanel"
+      >
+        <div class="modal-form-container">
+          <!-- Basic Information Section -->
+          <div class="form-section">
+            <h3 class="section-title">Basic Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="title" class="field-label">Title *</label>
+                <input
+                  type="text"
+                  pInputText
+                  id="title"
+                  [(ngModel)]="payloadData.title"
+                  placeholder="Enter course title"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="description" class="field-label">Description</label>
+                <textarea
+                  pInputTextarea
+                  id="description"
+                  [(ngModel)]="payloadData.description"
+                  placeholder="Enter course description"
+                  [rows]="3"
+                  class="w-full"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="code" class="field-label">Course Code *</label>
+                <div class="course-code-container">
+                  <input
+                    type="text"
+                    pInputText
+                    id="code"
+                    [(ngModel)]="payloadData.code"
+                    placeholder="Enter course code"
+                    class="w-full"
+                    (blur)="validateCourseCode()"
+                  />
+                  <small class="text-gray-500">
+                    Enter a unique course code (e.g., PD101, CS202, etc.)
+                  </small>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="type" class="field-label">Type</label>
+                <p-dropdown
+                  [(ngModel)]="payloadData.type"
+                  [options]="itemType"
+                  placeholder="Select type"
+                  class="w-full"
+                ></p-dropdown>
+              </div>
+
+              <div class="form-field">
+                <label for="variant" class="field-label">Variant</label>
+                <p-dropdown
+                  [(ngModel)]="payloadData.variant"
+                  [options]="itemVariant"
+                  placeholder="Select variant"
+                  class="w-full"
+                ></p-dropdown>
+              </div>
+            </div>
+          </div>
+
+          <!-- Institute Information Section -->
+          <div class="form-section">
+            <h3 class="section-title">Institute Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="instituteCode" class="field-label"
+                  >Institute Code</label
+                >
+                <input
+                  type="text"
+                  pInputText
+                  id="instituteCode"
+                  [(ngModel)]="payloadData.instituteCode"
+                  placeholder="Enter institute code"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="instituteName" class="field-label"
+                  >Institute Name</label
+                >
+                <input
+                  type="text"
+                  pInputText
+                  id="instituteName"
+                  [(ngModel)]="payloadData.instituteName"
+                  placeholder="Enter institute name"
+                  class="w-full"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Details Section -->
+          <div class="form-section">
+            <h3 class="section-title">Course Details</h3>
+            <div class="form-grid course-details-grid">
+              <div class="form-field">
+                <label for="rating" class="field-label">Rating</label>
+                <input
+                  type="number"
+                  pInputText
+                  id="rating"
+                  [(ngModel)]="payloadData.rating"
+                  placeholder="Enter rating"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="price" class="field-label">Price</label>
+                <input
+                  type="number"
+                  pInputText
+                  id="price"
+                  [(ngModel)]="payloadData.price"
+                  placeholder="Course price"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="lesson" class="field-label">Lessons</label>
+                <input
+                  type="number"
+                  pInputText
+                  id="lesson"
+                  [(ngModel)]="payloadData.lesson"
+                  placeholder="Number of lessons"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="lessonType" class="field-label">Lessons Type</label>
+                <input
+                  type="Text"
+                  pInputText
+                  id="lessonType"
+                  [(ngModel)]="payloadData.lessonType"
+                  placeholder="Lessons Type (e.g., Lecture, Videos)"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="duration" class="field-label">Duration</label>
+                <input
+                  type="number"
+                  pInputText
+                  id="duration"
+                  [(ngModel)]="payloadData.duration"
+                  placeholder="Course duration"
+                  class="w-full"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="durationType" class="field-label"
+                  >Duration Type</label
+                >
+                <input
+                  type="text"
+                  pInputText
+                  id="durationType"
+                  [(ngModel)]="payloadData.durationType"
+                  placeholder="Duration Type (e.g., Hours, Days, Months)"
+                  class="w-full"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Media Section -->
+          <div class="form-section">
+            <h3 class="section-title">Media</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Course Image</label>
+                <div class="image-upload-container">
+                  <div
+                    class="image-comparison"
+                    [ngClass]="{ 'edit-mode': popupName === 'Edit Item' }"
+                  >
+                    <!-- Add Mode: Show only new image or no image -->
+                    <div *ngIf="popupName === 'Add Item'">
+                      <!-- New Image (in add mode) -->
+                      <div class="image-item" *ngIf="newCourseImage">
+                        <img
+                          [src]="newCourseImage"
+                          alt="Course Image"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              newCourseImage,
+                              'Course Image',
+                              'Course Image'
+                            )
+                          "
+                        />
+                        <span class="image-label">Course Image</span>
+                      </div>
+
+                      <!-- No Image Message (in add mode) -->
+                      <div class="image-item no-image" *ngIf="!newCourseImage">
+                        <div class="no-image-placeholder">
+                          <i class="pi pi-image"></i>
+                          <span>No image selected</span>
+                        </div>
+                        <span class="image-label">No Image</span>
+                      </div>
+                    </div>
+
+                    <!-- Edit Mode: Show old vs new comparison -->
+                    <div
+                      *ngIf="popupName === 'Edit Item'"
+                      class="edit-mode-container"
+                    >
+                      <!-- Current/Old Image (always show when exists) -->
+                      <div
+                        class="image-item"
+                        *ngIf="payloadData.courseImage || oldCourseImage"
+                      >
+                        <img
+                          [src]="oldCourseImage || payloadData.courseImage"
+                          alt="Current Course Image"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              oldCourseImage || payloadData.courseImage,
+                              'Current Course Image',
+                              oldCourseImage
+                                ? 'Old Course Image'
+                                : 'Current Course Image'
+                            )
+                          "
+                        />
+                        <span class="image-label">{{
+                          oldCourseImage ? "Old Image" : "Current Image"
+                        }}</span>
+                      </div>
+
+                      <!-- New Image -->
+                      <div class="image-item" *ngIf="newCourseImage">
+                        <img
+                          [src]="newCourseImage"
+                          alt="New Course Image"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              newCourseImage,
+                              'New Course Image',
+                              'New Course Image'
+                            )
+                          "
+                        />
+                        <span class="image-label">New Image</span>
+                      </div>
+
+                      <!-- No Image Message -->
+                      <div
+                        class="image-item no-image"
+                        *ngIf="
+                          !payloadData.courseImage &&
+                          !oldCourseImage &&
+                          !newCourseImage
+                        "
+                      >
+                        <div class="no-image-placeholder">
+                          <i class="pi pi-image"></i>
+                          <span>No image selected</span>
+                        </div>
+                        <span class="image-label">No Image</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="upload-controls">
+                    <p-fileupload
+                      name="courseImage-{{ payloadData.code }}"
+                      url="/courses/course-image/{{
+                        payloadData.code
+                      }}/courseImage"
+                      (onUpload)="onImageUpload($event, 'courseImage')"
+                      (onSelect)="onFileSelect($event, 'courseImage')"
+                      (onCancel)="onFileUploadCancel($event, 'courseImage')"
+                      (onError)="onFileUploadError($event, 'courseImage')"
+                      accept="image/*"
+                      maxFileSize="1000000"
+                      mode="advanced"
+                      [multiple]="false"
+                      class="w-full"
+                      [disabled]="!payloadData.code"
+                    >
+                      <ng-template pTemplate="empty">
+                        <div>Drag and drop files to here to upload.</div>
+                      </ng-template>
+                    </p-fileupload>
+                    <small *ngIf="!payloadData.code" class="text-red-500">
+                      Please enter a course code before uploading images
+                    </small>
+                    <!-- Selected file preview -->
+                    <div
+                      *ngIf="selectedCourseImage"
+                      class="selected-file-preview"
+                    >
+                      <div class="file-info">
+                        <i class="pi pi-image"></i>
+                        <span class="file-name">{{
+                          selectedCourseImage.name
+                        }}</span>
+                        <span class="file-size"
+                          >({{
+                            (selectedCourseImage.size / 1024).toFixed(1)
+                          }}
+                          KB)</span
+                        >
+                      </div>
+                      <p-button
+                        icon="pi pi-times"
+                        severity="danger"
+                        [rounded]="true"
+                        [text]="true"
+                        size="small"
+                        (click)="clearSelectedFile('courseImage')"
+                        pTooltip="Remove selected file"
+                      ></p-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Institute Avatar</label>
+                <div class="image-upload-container">
+                  <div
+                    class="image-comparison"
+                    [ngClass]="{ 'edit-mode': popupName === 'Edit Item' }"
+                  >
+                    <!-- Add Mode: Show only new image or no image -->
+                    <div *ngIf="popupName === 'Add Item'">
+                      <!-- New Image (in add mode) -->
+                      <div class="image-item" *ngIf="newInstituteAvatar">
+                        <img
+                          [src]="newInstituteAvatar"
+                          alt="Institute Avatar"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              newInstituteAvatar,
+                              'Institute Avatar',
+                              'Institute Avatar'
+                            )
+                          "
+                        />
+                        <span class="image-label">Institute Avatar</span>
+                      </div>
+
+                      <!-- No Image Message (in add mode) -->
+                      <div
+                        class="image-item no-image"
+                        *ngIf="!newInstituteAvatar"
+                      >
+                        <div class="no-image-placeholder">
+                          <i class="pi pi-image"></i>
+                          <span>No image selected</span>
+                        </div>
+                        <span class="image-label">No Image</span>
+                      </div>
+                    </div>
+
+                    <!-- Edit Mode: Show old vs new comparison -->
+                    <div
+                      *ngIf="popupName === 'Edit Item'"
+                      class="edit-mode-container"
+                    >
+                      <!-- Current/Old Image (always show when exists) -->
+                      <div
+                        class="image-item"
+                        *ngIf="
+                          payloadData.instituteAvatar || oldInstituteAvatar
+                        "
+                      >
+                        <img
+                          [src]="
+                            oldInstituteAvatar || payloadData.instituteAvatar
+                          "
+                          alt="Current Institute Avatar"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              oldInstituteAvatar || payloadData.instituteAvatar,
+                              'Current Institute Avatar',
+                              oldInstituteAvatar
+                                ? 'Old Institute Avatar'
+                                : 'Current Institute Avatar'
+                            )
+                          "
+                        />
+                        <span class="image-label">{{
+                          oldInstituteAvatar ? "Old Image" : "Current Image"
+                        }}</span>
+                      </div>
+
+                      <!-- New Image -->
+                      <div class="image-item" *ngIf="newInstituteAvatar">
+                        <img
+                          [src]="newInstituteAvatar"
+                          alt="New Institute Avatar"
+                          class="preview-image"
+                          (click)="
+                            openImagePreview(
+                              newInstituteAvatar,
+                              'New Institute Avatar',
+                              'New Institute Avatar'
+                            )
+                          "
+                        />
+                        <span class="image-label">New Image</span>
+                      </div>
+
+                      <!-- No Image Message -->
+                      <div
+                        class="image-item no-image"
+                        *ngIf="
+                          !payloadData.instituteAvatar &&
+                          !oldInstituteAvatar &&
+                          !newInstituteAvatar
+                        "
+                      >
+                        <div class="no-image-placeholder">
+                          <i class="pi pi-image"></i>
+                          <span>No image selected</span>
+                        </div>
+                        <span class="image-label">No Image</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="upload-controls">
+                    <p-fileupload
+                      name="instituteAvatar-{{ payloadData.code }}"
+                      url="/courses/course-image/{{
+                        payloadData.code
+                      }}/instituteAvatar"
+                      (onUpload)="onImageUpload($event, 'instituteAvatar')"
+                      (onSelect)="onFileSelect($event, 'instituteAvatar')"
+                      (onCancel)="onFileUploadCancel($event, 'instituteAvatar')"
+                      (onError)="onFileUploadError($event, 'instituteAvatar')"
+                      accept="image/*"
+                      maxFileSize="1000000"
+                      mode="advanced"
+                      [multiple]="false"
+                      class="w-full"
+                      [disabled]="!payloadData.code"
+                    >
+                      <ng-template pTemplate="empty">
+                        <div>Drag and drop files to here to upload.</div>
+                      </ng-template>
+                    </p-fileupload>
+                    <small *ngIf="!payloadData.code" class="text-red-500">
+                      Please enter a course code before uploading images
+                    </small>
+                    <!-- Selected file preview -->
+                    <div
+                      *ngIf="selectedInstituteAvatar"
+                      class="selected-file-preview"
+                    >
+                      <div class="file-info">
+                        <i class="pi pi-image"></i>
+                        <span class="file-name">{{
+                          selectedInstituteAvatar.name
+                        }}</span>
+                        <span class="file-size"
+                          >({{
+                            (selectedInstituteAvatar.size / 1024).toFixed(1)
+                          }}
+                          KB)</span
+                        >
+                      </div>
+                      <p-button
+                        icon="pi pi-times"
+                        severity="danger"
+                        [rounded]="true"
+                        [text]="true"
+                        size="small"
+                        (click)="clearSelectedFile('instituteAvatar')"
+                        pTooltip="Remove selected file"
+                      ></p-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories Section -->
+          <div class="form-section">
+            <h3 class="section-title">Categories</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Category</label>
+                <p-multiselect
+                  [options]="categoryoptions"
+                  [(ngModel)]="payloadData.category"
+                  placeholder="Select or add category"
+                  optionLabel="name"
+                  class="w-full"
+                  display="chip"
+                >
+                  <ng-template #footer>
+                    <div class="p-3 flex justify-between">
+                      <p-button
+                        label="Add New"
+                        severity="secondary"
+                        text
+                        size="small"
+                        icon="pi pi-plus"
+                        (click)="showAddCategoryDialog()"
+                      />
+                      <p-button
+                        label="Remove All"
+                        severity="danger"
+                        text
+                        size="small"
+                        icon="pi pi-times"
+                        (click)="clearSelectedCategories()"
+                      />
+                    </div>
+                  </ng-template>
+                </p-multiselect>
+                <small class="text-gray-500">
+                  Select from list or click 'Add New' to add a new category.
+                </small>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Sub Category</label>
+                <p-multiselect
+                  [options]="subCategoryOptions"
+                  [(ngModel)]="payloadData.subcategory"
+                  placeholder="Select or add subcategory"
+                  optionLabel="name"
+                  class="w-full"
+                  display="chip"
+                >
+                  <ng-template #footer>
+                    <div class="p-3 flex justify-between">
+                      <p-button
+                        label="Add New"
+                        severity="secondary"
+                        text
+                        size="small"
+                        icon="pi pi-plus"
+                        (click)="showAddSubCategoryDialog()"
+                      />
+                      <p-button
+                        label="Remove All"
+                        severity="danger"
+                        text
+                        size="small"
+                        icon="pi pi-times"
+                        (click)="clearSelectedSubCategories()"
+                      />
+                    </div>
+                  </ng-template>
+                </p-multiselect>
+                <small class="text-gray-500">
+                  Select from list or click 'Add New' to add a new subcategory.
+                </small>
+              </div>
+            </div>
+            <!-- Add Category Dialog -->
+            <p-dialog
+              header="Add New Category"
+              [(visible)]="addCategoryDialogVisible"
+              [modal]="true"
+              [closable]="true"
+            >
+              <div class="p-fluid">
+                <div class="field">
+                  <label for="categoryName">Category Name</label>
+                  <input
+                    id="categoryName"
+                    type="text"
+                    pInputText
+                    [(ngModel)]="newCategoryName"
+                  />
+                </div>
+                <p-button
+                  label="Add"
+                  icon="pi pi-check"
+                  (click)="addCategory()"
+                  [disabled]="!newCategoryName"
+                ></p-button>
+              </div>
+            </p-dialog>
+            <!-- Add SubCategory Dialog -->
+            <p-dialog
+              header="Add New Sub Category"
+              [(visible)]="addSubCategoryDialogVisible"
+              [modal]="true"
+              [closable]="true"
+            >
+              <div class="p-fluid">
+                <div class="field">
+                  <label for="subCategoryName">Sub Category Name</label>
+                  <input
+                    id="subCategoryName"
+                    type="text"
+                    pInputText
+                    [(ngModel)]="newSubCategoryName"
+                  />
+                </div>
+                <p-button
+                  label="Add"
+                  icon="pi pi-check"
+                  (click)="addSubCategory()"
+                  [disabled]="!newSubCategoryName"
+                ></p-button>
+              </div>
+            </p-dialog>
+          </div>
+
+          <!-- Instructors Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Instructors</h3>
+              <p-button
+                label="Add Instructor"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addInstructor()"
+              />
+            </div>
+            <div class="scrollable-content instructor-scroll">
+              <div
+                *ngFor="let inst of payloadData.instructor; let i = index"
+                class="instructor-item"
+              >
+                <div class="instructor-header">
+                  <h4 class="instructor-title">Instructor {{ i + 1 }}</h4>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="danger"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    (click)="removeInstructor(i)"
+                    *ngIf="payloadData.instructor.length > 1"
+                    pTooltip="Delete Instructor"
+                  ></p-button>
+                </div>
+                <div class="instructor-layout">
+                  <div class="instructor-info">
+                    <div class="form-field">
+                      <label class="field-label">Name</label>
+                      <input
+                        type="text"
+                        pInputText
+                        [(ngModel)]="inst.instructorName"
+                        placeholder="Instructor Name"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <div class="form-field">
+                      <label class="field-label">Experience (years)</label>
+                      <input
+                        type="number"
+                        pInputText
+                        [(ngModel)]="inst.experience"
+                        placeholder="Experience"
+                        class="w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="instructor-avatar">
+                    <label class="field-label">Avatar</label>
+                    <div class="image-upload-container">
+                      <div
+                        class="image-comparison"
+                        [ngClass]="{ 'edit-mode': popupName === 'Edit Item' }"
+                      >
+                        <!-- Add Mode: Show only new image or no image -->
+                        <div *ngIf="popupName === 'Add Item'">
+                          <!-- New Image (in add mode) -->
+                          <div
+                            class="image-item"
+                            *ngIf="newInstructorAvatars[i]"
+                          >
+                            <img
+                              [src]="newInstructorAvatars[i]"
+                              alt="Instructor Avatar"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  newInstructorAvatars[i],
+                                  'Instructor Avatar',
+                                  'Instructor Avatar'
+                                )
+                              "
+                            />
+                            <span class="image-label">Instructor Avatar</span>
+                          </div>
+
+                          <!-- No Image Message (in add mode) -->
+                          <div
+                            class="image-item no-image"
+                            *ngIf="!newInstructorAvatars[i]"
+                          >
+                            <div class="no-image-placeholder">
+                              <i class="pi pi-image"></i>
+                              <span>No image selected</span>
+                            </div>
+                            <span class="image-label">No Image</span>
+                          </div>
+                        </div>
+
+                        <!-- Edit Mode: Show old vs new comparison -->
+                        <div
+                          *ngIf="popupName === 'Edit Item'"
+                          class="edit-mode-container"
+                        >
+                          <!-- Current/Old Image (always show when exists) -->
+                          <div
+                            class="image-item"
+                            *ngIf="
+                              inst.instructorAvatar || oldInstructorAvatars[i]
+                            "
+                          >
+                            <img
+                              [src]="
+                                oldInstructorAvatars[i] || inst.instructorAvatar
+                              "
+                              alt="Current Instructor Avatar"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  oldInstructorAvatars[i] ||
+                                    inst.instructorAvatar,
+                                  'Current Instructor Avatar',
+                                  oldInstructorAvatars[i]
+                                    ? 'Old Instructor Avatar'
+                                    : 'Current Instructor Avatar'
+                                )
+                              "
+                            />
+                            <span class="image-label">{{
+                              oldInstructorAvatars[i]
+                                ? "Old Image"
+                                : "Current Image"
+                            }}</span>
+                          </div>
+
+                          <!-- New Image -->
+                          <div
+                            class="image-item"
+                            *ngIf="newInstructorAvatars[i]"
+                          >
+                            <img
+                              [src]="newInstructorAvatars[i]"
+                              alt="New Instructor Avatar"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  newInstructorAvatars[i],
+                                  'New Instructor Avatar',
+                                  'New Instructor Avatar'
+                                )
+                              "
+                            />
+                            <span class="image-label">New Image</span>
+                          </div>
+
+                          <!-- No Image Message -->
+                          <div
+                            class="image-item no-image"
+                            *ngIf="
+                              !inst.instructorAvatar &&
+                              !oldInstructorAvatars[i] &&
+                              !newInstructorAvatars[i]
+                            "
+                          >
+                            <div class="no-image-placeholder">
+                              <i class="pi pi-image"></i>
+                              <span>No image selected</span>
+                            </div>
+                            <span class="image-label">No Image</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="upload-controls">
+                        <p-fileupload
+                          name="instructor-avatar-{{ payloadData.code }}"
+                          url="/courses/course-image/{{
+                            payloadData.code
+                          }}/instructorAvatar"
+                          (onUpload)="
+                            onImageUpload($event, 'instructorAvatar', i)
+                          "
+                          (onSelect)="
+                            onFileSelect($event, 'instructorAvatar', i)
+                          "
+                          (onCancel)="
+                            onFileUploadCancel($event, 'instructorAvatar', i)
+                          "
+                          (onError)="
+                            onFileUploadError($event, 'instructorAvatar', i)
+                          "
+                          accept="image/*"
+                          maxFileSize="1000000"
+                          mode="advanced"
+                          [multiple]="false"
+                          class="w-full"
+                          [disabled]="!payloadData.code"
+                        >
+                          <ng-template pTemplate="empty">
+                            <div>Drag and drop files to here to upload.</div>
+                          </ng-template>
+                        </p-fileupload>
+                        <small *ngIf="!payloadData.code" class="text-red-500">
+                          Please enter a course code before uploading images
+                        </small>
+                        <!-- Selected file preview -->
+                        <div
+                          *ngIf="
+                            selectedInstructorAvatars[i] &&
+                            i < selectedInstructorAvatars.length
+                          "
+                          class="selected-file-preview"
+                        >
+                          <div class="file-info">
+                            <i class="pi pi-image"></i>
+                            <span class="file-name">{{
+                              getSelectedFileName(selectedInstructorAvatars, i)
+                            }}</span>
+                            <span class="file-size"
+                              >({{
+                                getSelectedFileSize(
+                                  selectedInstructorAvatars,
+                                  i
+                                )
+                              }}
+                              KB)</span
+                            >
+                          </div>
+                          <p-button
+                            icon="pi pi-times"
+                            severity="danger"
+                            [rounded]="true"
+                            [text]="true"
+                            size="small"
+                            (click)="clearSelectedFile('instructorAvatar', i)"
+                            pTooltip="Remove selected file"
+                          ></p-button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inclusions Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Inclusions</h3>
+              <p-button
+                label="Add Inclusion"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addInclusion()"
+              />
+            </div>
+            <div class="scrollable-content inclusion-scroll">
+              <div
+                *ngFor="let incl of payloadData.inclusion; let i = index"
+                class="inclusion-item"
+              >
+                <div class="inclusion-header">
+                  <h4 class="inclusion-title">Inclusion {{ i + 1 }}</h4>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="danger"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    (click)="removeInclusion(i)"
+                    *ngIf="payloadData.inclusion.length > 1"
+                    pTooltip="Delete Inclusion"
+                  ></p-button>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="field-label">Icon</label>
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="incl.icon"
+                      placeholder="Icon class or name"
+                      class="w-full"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Text</label>
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="incl.text"
+                      placeholder="Inclusion text"
+                      class="w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo Videos Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Demo Videos</h3>
+              <p-button
+                label="Add Video"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addDemoVideo()"
+              />
+            </div>
+            <div class="scrollable-content video-scroll">
+              <div
+                *ngFor="let vid of payloadData.demoVideo; let i = index"
+                class="video-item"
+              >
+                <div class="video-header">
+                  <h4 class="video-title">Video {{ i + 1 }}</h4>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="danger"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    (click)="removeDemoVideo(i)"
+                    *ngIf="payloadData.demoVideo.length > 1"
+                    pTooltip="Delete Video"
+                  ></p-button>
+                </div>
+                <div class="video-layout">
+                  <div class="video-info">
+                    <div class="form-field">
+                      <label class="field-label">Name</label>
+                      <input
+                        type="text"
+                        pInputText
+                        [(ngModel)]="vid.name"
+                        placeholder="Video Name"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <div class="form-field">
+                      <label class="field-label">Category</label>
+                      <input
+                        type="text"
+                        pInputText
+                        [(ngModel)]="vid.category"
+                        placeholder="Category"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <div class="form-field">
+                      <label class="field-label">Link</label>
+                      <input
+                        type="text"
+                        pInputText
+                        [(ngModel)]="vid.link"
+                        placeholder="Video Link"
+                        class="w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="video-thumbnail">
+                    <label class="field-label">Thumbnail</label>
+                    <div class="image-upload-container">
+                      <div
+                        class="image-comparison"
+                        [ngClass]="{ 'edit-mode': popupName === 'Edit Item' }"
+                      >
+                        <!-- Add Mode: Show only new image or no image -->
+                        <div *ngIf="popupName === 'Add Item'">
+                          <!-- New Image (in add mode) -->
+                          <div
+                            class="image-item"
+                            *ngIf="newDemoVideoThumbnails[i]"
+                          >
+                            <img
+                              [src]="newDemoVideoThumbnails[i]"
+                              alt="Video Thumbnail"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  newDemoVideoThumbnails[i],
+                                  'Video Thumbnail',
+                                  'Video Thumbnail'
+                                )
+                              "
+                            />
+                            <span class="image-label">Video Thumbnail</span>
+                          </div>
+
+                          <!-- No Image Message (in add mode) -->
+                          <div
+                            class="image-item no-image"
+                            *ngIf="!newDemoVideoThumbnails[i]"
+                          >
+                            <div class="no-image-placeholder">
+                              <i class="pi pi-image"></i>
+                              <span>No image selected</span>
+                            </div>
+                            <span class="image-label">No Image</span>
+                          </div>
+                        </div>
+
+                        <!-- Edit Mode: Show old vs new comparison -->
+                        <div
+                          *ngIf="popupName === 'Edit Item'"
+                          class="edit-mode-container"
+                        >
+                          <!-- Current/Old Image (always show when exists) -->
+                          <div
+                            class="image-item"
+                            *ngIf="vid.image || oldDemoVideoThumbnails[i]"
+                          >
+                            <img
+                              [src]="oldDemoVideoThumbnails[i] || vid.image"
+                              alt="Current Video Thumbnail"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  oldDemoVideoThumbnails[i] || vid.image,
+                                  'Current Video Thumbnail',
+                                  oldDemoVideoThumbnails[i]
+                                    ? 'Old Video Thumbnail'
+                                    : 'Current Video Thumbnail'
+                                )
+                              "
+                            />
+                            <span class="image-label">{{
+                              oldDemoVideoThumbnails[i]
+                                ? "Old Image"
+                                : "Current Image"
+                            }}</span>
+                          </div>
+
+                          <!-- New Image -->
+                          <div
+                            class="image-item"
+                            *ngIf="newDemoVideoThumbnails[i]"
+                          >
+                            <img
+                              [src]="newDemoVideoThumbnails[i]"
+                              alt="New Video Thumbnail"
+                              class="preview-image"
+                              (click)="
+                                openImagePreview(
+                                  newDemoVideoThumbnails[i],
+                                  'New Video Thumbnail',
+                                  'New Video Thumbnail'
+                                )
+                              "
+                            />
+                            <span class="image-label">New Image</span>
+                          </div>
+
+                          <!-- No Image Message -->
+                          <div
+                            class="image-item no-image"
+                            *ngIf="
+                              !vid.image &&
+                              !oldDemoVideoThumbnails[i] &&
+                              !newDemoVideoThumbnails[i]
+                            "
+                          >
+                            <div class="no-image-placeholder">
+                              <i class="pi pi-image"></i>
+                              <span>No image selected</span>
+                            </div>
+                            <span class="image-label">No Image</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="upload-controls">
+                        <p-fileupload
+                          name="video-thumbnail-{{ payloadData.code }}"
+                          url="/courses/course-image/{{
+                            payloadData.code
+                          }}/videoThumbnail"
+                          (onUpload)="
+                            onImageUpload($event, 'demoVideoThumbnail', i)
+                          "
+                          (onSelect)="
+                            onFileSelect($event, 'demoVideoThumbnail', i)
+                          "
+                          (onCancel)="
+                            onFileUploadCancel($event, 'demoVideoThumbnail', i)
+                          "
+                          (onError)="
+                            onFileUploadError($event, 'demoVideoThumbnail', i)
+                          "
+                          accept="image/*"
+                          maxFileSize="1000000"
+                          mode="advanced"
+                          [multiple]="false"
+                          class="w-full"
+                          [disabled]="!payloadData.code"
+                        >
+                          <ng-template pTemplate="empty">
+                            <div>Drag and drop files to here to upload.</div>
+                          </ng-template>
+                        </p-fileupload>
+                        <small *ngIf="!payloadData.code" class="text-red-500">
+                          Please enter a course code before uploading images
+                        </small>
+                        <!-- Selected file preview -->
+                        <div
+                          *ngIf="
+                            selectedDemoVideoThumbnails[i] &&
+                            i < selectedDemoVideoThumbnails.length
+                          "
+                          class="selected-file-preview"
+                        >
+                          <div class="file-info">
+                            <i class="pi pi-image"></i>
+                            <span class="file-name">{{
+                              getSelectedFileName(
+                                selectedDemoVideoThumbnails,
+                                i
+                              )
+                            }}</span>
+                            <span class="file-size"
+                              >({{
+                                getSelectedFileSize(
+                                  selectedDemoVideoThumbnails,
+                                  i
+                                )
+                              }}
+                              KB)</span
+                            >
+                          </div>
+                          <p-button
+                            icon="pi pi-times"
+                            severity="danger"
+                            [rounded]="true"
+                            [text]="true"
+                            size="small"
+                            (click)="clearSelectedFile('demoVideoThumbnail', i)"
+                            pTooltip="Remove selected file"
+                          ></p-button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coupons Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Coupons</h3>
+              <p-button
+                label="Add Coupon"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addCoupon()"
+              />
+            </div>
+            <div class="scrollable-content">
+              <div
+                *ngFor="let coup of payloadData.coupon; let i = index"
+                class="coupon-item"
+              >
+                <div class="coupon-header">
+                  <h4 class="coupon-title">Coupon {{ i + 1 }}</h4>
+                  <div class="coupon-actions">
+                    <p-button
+                      icon="pi pi-times"
+                      severity="danger"
+                      [rounded]="true"
+                      [text]="true"
+                      size="small"
+                      (click)="removeCoupon(i)"
+                      *ngIf="payloadData.coupon.length > 1"
+                      pTooltip="Delete Coupon"
+                    ></p-button>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="field-label">Type</label>
+                    <p-dropdown
+                      [options]="couponTypeOptions"
+                      [(ngModel)]="coup.type"
+                      placeholder="Select Coupon Type"
+                      class="w-full"
+                      appendTo="body"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Value</label>
+                    <input
+                      type="number"
+                      pInputText
+                      [(ngModel)]="coup.value"
+                      placeholder="Coupon value"
+                      class="w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQs Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Frequently Asked Questions</h3>
+              <p-button
+                label="Add FAQ"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addFaq()"
+              />
+            </div>
+            <div class="scrollable-content">
+              <div
+                *ngFor="let faq of payloadData.faqs; let i = index"
+                class="faq-item"
+              >
+                <div class="faq-header">
+                  <h4 class="faq-title">FAQ {{ i + 1 }}</h4>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="danger"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    (click)="removeFaq(i)"
+                    *ngIf="payloadData.faqs.length > 1"
+                    pTooltip="Delete Faq"
+                  ></p-button>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="field-label">Question</label>
+                    <textarea
+                      pInputTextarea
+                      [(ngModel)]="faq.question"
+                      placeholder="Enter question"
+                      [rows]="2"
+                      class="w-full"
+                    ></textarea>
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Answer</label>
+                    <textarea
+                      pInputTextarea
+                      [(ngModel)]="faq.answer"
+                      placeholder="Enter answer"
+                      [rows]="3"
+                      class="w-full"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Additional Information Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Additional Information</h3>
+              <p-button
+                label="Add Additional Information"
+                icon="pi pi-plus"
+                [rounded]="true"
+                severity="info"
+                size="small"
+                (click)="addAdditionalInfo()"
+              />
+            </div>
+            <div class="scrollable-content inclusion-scroll">
+              <div
+                *ngFor="
+                  let info of payloadData.additionalDescription;
+                  let i = index
+                "
+                class="inclusion-item"
+              >
+                <div class="inclusion-header">
+                  <h4 class="inclusion-title">Additional Info {{ i + 1 }}</h4>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="danger"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    (click)="removeAdditionalInfo(i)"
+                    *ngIf="payloadData.additionalDescription.length > 1"
+                    pTooltip="Delete Additional Info"
+                  ></p-button>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="field-label">Type</label>
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="info.type"
+                      placeholder="coupon - how to redeem, otherwise - any"
+                      class="w-full"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Icon</label>
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="info.icon"
+                      placeholder="Icon class or name"
+                      class="w-full"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label class="field-label">Text</label>
+                    <input
+                      type="text"
+                      pInputText
+                      [(ngModel)]="info.text"
+                      placeholder="Additional Info text"
+                      class="w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-header">
+              <h3 class="section-title">Course Link</h3>
+            </div>
+            <div class="form-field full-width">
+              <input
+                type="text"
+                pInputText
+                id="link"
+                [(ngModel)]="payloadData.link"
+                placeholder="Enter course link"
+                class="w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </p-scrollpanel>
+    </div>
+
+    <div class="modal-footer">
+      <p-button
+        label="Save Changes"
+        [rounded]="true"
+        severity="success"
+        (click)="onSaveChanges()"
+        [disabled]="isSaveDisabled()"
+        icon="pi pi-check"
+      />
+      <p-button
+        label="Cancel"
+        [rounded]="true"
+        severity="warn"
+        (click)="onCloseModal()"
+        icon="pi pi-times"
+      />
+    </div>
+  </p-dialog>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="card flex justify-center">
+  <p-dialog
+    [header]="previewImageName || 'Image Preview'"
+    [modal]="true"
+    [(visible)]="imagePreviewModal"
+    [style]="{ width: '90vw', maxWidth: '800px' }"
+    [draggable]="false"
+    [resizable]="false"
+    (onHide)="closeImagePreview()"
+  >
+    <div class="image-preview-container">
+      <img
+        [src]="previewImageUrl"
+        [alt]="previewImageAlt"
+        class="preview-full-image"
+        (click)="
+          openImagePreview(previewImageUrl, previewImageAlt, previewImageName)
+        "
+      />
+    </div>
+  </p-dialog>
+</div>

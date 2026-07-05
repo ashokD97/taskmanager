@@ -1,0 +1,35 @@
+<div class="nav-card">
+  <div class="nav-content">
+    <!-- Classes -->
+    <div class="group">
+      <label class="group-label">Select Class</label>
+
+      <div class="button-row">
+        @for (cls of classes; track cls.id) {
+          <button
+            (click)="selectClass(cls)"
+            [class.active-class]="selectedClass === cls.name"
+          >
+            Class {{ cls.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <div class="group">
+      <label class="group-label">Select Section</label>
+
+      <div class="button-row">
+        @for (sec of sections; track sec.id) {
+          <button
+            (click)="selectSection(sec)"
+            [class.active-section]="selectedSection === sec.name"
+          >
+            Section {{ sec.name }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>

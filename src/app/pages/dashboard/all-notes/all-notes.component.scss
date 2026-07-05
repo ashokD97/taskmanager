@@ -1,0 +1,302 @@
+@use "../notes/notes.component.scss";
+
+.premium-container {
+  padding: 2rem;
+  background: var(--p-surface-50);
+  min-height: 100vh;
+}
+
+// Header Styling
+.premium-header {
+  margin-bottom: 3rem;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .title-section {
+    h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(
+        135deg,
+        var(--p-primary-600),
+        var(--p-primary-400)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    p {
+      color: var(--p-text-color-secondary);
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+  }
+}
+
+// Controls (Search & Filter)
+.premium-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+
+  .search-wrapper {
+    flex: 1;
+    min-width: 300px;
+    max-width: 500px;
+    position: relative;
+
+    ::ng-deep .p-inputtext {
+      width: 100%;
+      padding: 1rem 1.5rem 1rem 3rem;
+      border-radius: 16px;
+      border: 1px solid var(--p-surface-200);
+      background: var(--p-surface-0);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      transition: all 0.3s ease;
+
+      &:focus {
+        border-color: var(--p-primary-400);
+        box-shadow: 0 8px 30px rgba(var(--p-primary-rgb), 0.1);
+      }
+    }
+
+    .pi-search {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--p-text-color-secondary);
+      pointer-events: none;
+    }
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    background: var(--p-surface-100);
+    border-radius: 20px;
+  }
+}
+
+// Note Cards
+.premium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 2rem;
+}
+
+.premium-card {
+  background: var(--p-surface-0);
+  border: 1px solid var(--p-surface-border);
+  border-radius: 24px;
+  padding: 1.75rem;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: transparent;
+    transition: all 0.3s ease;
+  }
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+    border-color: var(--p-surface-300);
+
+    .note-actions {
+      opacity: 1;
+      border-color: var(--p-primary-200);
+    }
+  }
+
+  &.library-target::before {
+    background: linear-gradient(to right, #6366f1, #a855f7);
+  }
+  &.seat-target::before {
+    background: linear-gradient(to right, #0ea5e9, #22d3ee);
+  }
+  &.subscription-target::before {
+    background: linear-gradient(to right, #10b981, #34d399);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .target-badge {
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    &.library {
+      background: rgba(99, 102, 241, 0.1);
+      color: #6366f1;
+    }
+    &.seat {
+      background: rgba(14, 165, 233, 0.1);
+      color: #0ea5e9;
+    }
+    &.subscription {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+  }
+
+  .note-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--p-surface-900);
+    line-height: 1.4;
+  }
+
+  .note-content {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--p-text-color-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-surface-50);
+  }
+
+  .note-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--p-text-color-secondary);
+    font-size: 0.8rem;
+  }
+
+  .note-actions {
+    display: flex;
+    gap: 0.25rem;
+    opacity: 1;
+    transition: all 0.2s ease;
+    background: var(--p-surface-0);
+    border-radius: 12px;
+    padding: 2px;
+    border: 1px solid var(--p-surface-100);
+    box-shadow: var(--p-shadow-sm);
+  }
+
+  &.pinned-card {
+    background: linear-gradient(
+      to bottom right,
+      var(--p-surface-0),
+      var(--p-primary-50)
+    );
+    border-color: var(--p-primary-200);
+
+    .pin-indicator {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      color: var(--p-primary-500);
+    }
+  }
+
+  &.archived-card {
+    opacity: 0.6;
+    background: var(--p-surface-100);
+    filter: grayscale(0.5);
+  }
+}
+
+// Empty State
+.premium-empty {
+  text-align: center;
+  padding: 5rem 2rem;
+  background: var(--p-surface-0);
+  border-radius: 32px;
+  border: 2px dashed var(--p-surface-200);
+
+  i {
+    font-size: 4rem;
+    color: var(--p-surface-300);
+    margin-bottom: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--p-surface-900);
+    margin-bottom: 0.5rem;
+  }
+}
+
+// Drawer Customization
+::ng-deep .edit-drawer {
+  .p-drawer-content {
+    padding: 2rem !important;
+  }
+
+  .form-section {
+    label {
+      font-size: 0.9rem;
+      color: var(--p-text-color-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    ::ng-deep .p-inputtext,
+    ::ng-deep .p-textarea {
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--p-surface-200);
+
+      &:focus {
+        border-color: var(--p-primary-400);
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .premium-container {
+    padding: 1rem;
+  }
+  .premium-header .title-section h2 {
+    font-size: 2rem;
+  }
+  .premium-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .premium-grid {
+    grid-template-columns: 1fr;
+  }
+}

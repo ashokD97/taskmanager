@@ -1,0 +1,46 @@
+<section class="hero">
+  <!-- Animated Background -->
+  <div class="bg-grid"></div>
+
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+
+  <div class="hero-content">
+    <!-- Left -->
+    <div class="text">
+      <h1 *ngIf="!loading">{{ title }}</h1>
+      <div class="skeleton-h1 skeleton" *ngIf="loading"></div>
+
+      <p *ngIf="!loading">{{ subtitle }}</p>
+      <div class="skeleton-p skeleton" *ngIf="loading"></div>
+
+      <div class="actions">
+        <button class="btn primary" [routerLink]="['/students']">
+          View Students
+        </button>
+        <button class="btn secondary" [routerLink]="['/school-attendance']">
+          View Attendance
+        </button>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="illustration">
+      <div class="card delay-1" [class.loading]="loading">
+        <strong *ngIf="!loading">{{ totalStudents | number }}</strong>
+        <div class="skeleton-stat skeleton" *ngIf="loading"></div>
+        <span>Total Students</span>
+      </div>
+      <div class="card delay-2" [class.loading]="loading">
+        <strong *ngIf="!loading">{{ totalClasses }}</strong>
+        <div class="skeleton-stat skeleton" *ngIf="loading"></div>
+        <span>Classes</span>
+      </div>
+      <div class="card delay-3" [class.loading]="loading">
+        <strong *ngIf="!loading">{{ attendanceRate }}%</strong>
+        <div class="skeleton-stat skeleton" *ngIf="loading"></div>
+        <span>Attendance</span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+<div class="card">
+  <div class="header">
+    <h3>Quick Insights</h3>
+    <p>Key attendance metrics at a glance</p>
+  </div>
+
+  <div class="insights">
+    <div
+      *ngFor="let insight of insights"
+      class="insight"
+      [ngClass]="insight.type"
+    >
+      <div class="icon-wrapper">
+        <!-- Replace with lucide-angular / svg / icon component -->
+        <i class="icon" [ngClass]="insight.icon"></i>
+      </div>
+
+      <div class="content">
+        <h4>{{ insight.title }}</h4>
+        <p>{{ insight.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendation">
+    <h4>💡 Recommendation</h4>
+    <p>
+      Consider conducting parent-teacher meetings for students with attendance
+      below 80% to understand and address underlying issues.
+    </p>
+  </div>
+</div>

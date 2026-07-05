@@ -1,0 +1,208 @@
+<div class="surface-ground px-4 py-5 md:px-6 lg:px-8">
+  <p-toast></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <!-- Header -->
+  <div class="flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center mb-5 gap-3">
+    <div>
+      <div class="text-900 font-bold text-3xl mb-2">Print Orders</div>
+      <div class="text-500 font-medium">{{ selectedLibrary?.name }}</div>
+    </div>
+    <p-button
+      label="Back to Dashboard"
+      icon="pi pi-arrow-left"
+      [link]="true"
+      routerLink=""
+      styleClass="p-0"
+    />
+  </div>
+
+  <!-- Stats & Settings -->
+  <div class="grid mb-5">
+    <div class="col-12 md:col-4">
+      <div class="surface-card shadow-1 p-3 border-round h-full flex align-items-center justify-content-between">
+        <div>
+          <span class="block text-500 font-medium mb-2">Pending Prints</span>
+          <div class="text-900 font-medium text-2xl">{{ printOrderCount["pending"] }}</div>
+        </div>
+        <div class="flex align-items-center justify-content-center bg-orange-100 border-round" style="width: 2.5rem; height: 2.5rem">
+          <i class="pi pi-clock text-orange-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-4">
+      <div class="surface-card shadow-1 p-3 border-round h-full flex align-items-center justify-content-between">
+        <div>
+          <span class="block text-500 font-medium mb-2">Completed Prints</span>
+          <div class="text-900 font-medium text-2xl">{{ printOrderCount["completed"] }}</div>
+        </div>
+        <div class="flex align-items-center justify-content-center bg-green-100 border-round" style="width: 2.5rem; height: 2.5rem">
+          <i class="pi pi-check-circle text-green-500 text-xl"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-4">
+      <div class="surface-card shadow-1 p-3 border-round h-full flex flex-column justify-content-center">
+        <div class="flex justify-content-between align-items-center mb-2">
+           <span class="text-500 font-medium">Print Service</span>
+           <span [class]="'px-2 py-1 border-round text-xs font-bold ' + (printSettings.is_print_service_enabled ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')">
+             {{ printSettings.is_print_service_enabled ? 'ACTIVE' : 'INACTIVE' }}
+           </span>
+        </div>
+        <div class="flex align-items-center justify-content-between" *ngIf="printSettings.is_print_service_enabled">
+             <div class="text-sm text-600">B&W: <span class="text-900 font-bold">{{ printSettings.bw_print_rate | currency:'INR' }}</span></div>
+             <div class="text-sm text-600">Color: <span class="text-900 font-bold">{{ printSettings.color_print_rate | currency:'INR' }}</span></div>
+             <p-button icon="pi pi-cog" (onClick)="openEditModal()" [text]="true" size="small"></p-button>
+        </div>
+        <div *ngIf="!printSettings.is_print_service_enabled" class="flex justify-content-end">
+            <p-button label="Configure" icon="pi pi-cog" (onClick)="openEditModal()" [text]="true" size="small"></p-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="surface-card shadow-1 border-round p-4">
+    <p-table
+      [value]="printOrders?.slice(first, first + rows)"
+      [columns]="printOrdersColumns"
+      [tableStyle]="{ 'min-width': '60rem' }"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let col of columns" class="uppercase text-xs text-500 font-medium surface-ground border-bottom-1 border-200">
+            {{ col.header }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr class="hover:surface-600 transition-colors transition-duration-200">
+          <td *ngFor="let col of columns" class="py-3 border-bottom-1 border-200">
+            
+            <!-- Customer Name -->
+            <ng-container *ngIf="col.field === 'customer_name'">
+              <span class="font-medium text-900">{{ rowData[col.field] }}</span>
+            </ng-container>
+
+            <!-- Contact -->
+            <ng-container *ngIf="col.field === 'customer_phone'">
+              <span class="text-900">{{ rowData[col.field] }}</span>
+            </ng-container>
+
+            <!-- File -->
+            <ng-container *ngIf="col.field === 'pdf_name'">
+              <div class="flex align-items-center gap-2">
+                <i class="pi pi-file-pdf text-red-500 text-xl"></i>
+                <a
+                  href="javascript:void(0)"
+                  (click)="downloadPDF(rowData)"
+                  class="text-900 hover:text-primary font-medium no-underline white-space-nowrap overflow-hidden text-overflow-ellipsis"
+                  style="max-width: 150px;"
+                  [pTooltip]="rowData[col.field]"
+                  tooltipPosition="top"
+                >
+                  {{ rowData[col.field] }}
+                </a>
+              </div>
+            </ng-container>
+
+            <!-- Print Specs -->
+            <ng-container *ngIf="col.field === 'print_specs'">
+              <div class="flex flex-column gap-1">
+                <div class="flex gap-2">
+                    <span class="inline-flex align-items-center gap-1 px-2 py-1 border-round-2xl surface-100 text-600 text-xs">
+                        <i class="pi pi-copy"></i> {{ rowData['copies'] }} Copies
+                    </span>
+                    <span class="inline-flex align-items-center gap-1 px-2 py-1 border-round-2xl surface-100 text-600 text-xs">
+                        <i class="pi pi-file"></i> {{ rowData['total_pages'] }} Pages
+                    </span>
+                </div>
+                <div class="flex gap-2 mt-1">
+                    <span class="inline-flex align-items-center gap-1 px-2 py-1 border-round-2xl text-xs"
+                        [ngClass]="{'bg-blue-50 text-blue-600': rowData['color_option'] === 'Color', 'bg-gray-100 text-gray-600': rowData['color_option'] !== 'Color'}">
+                        <i class="pi pi-palette"></i> {{ rowData['color_option'] }}
+                    </span>
+                    <span *ngIf="rowData['double_sided']" class="inline-flex align-items-center gap-1 px-2 py-1 border-round-2xl bg-purple-50 text-purple-600 text-xs">
+                        <i class="pi pi-book"></i> Double Sided
+                    </span>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- Date -->
+            <ng-container *ngIf="col.field === 'created_at'">
+              <span class="text-900">{{ rowData[col.field] | date:'mediumDate' }}</span>
+            </ng-container>
+
+            <!-- Amount -->
+            <ng-container *ngIf="col.field === 'price'">
+              <span class="font-medium text-900">{{ rowData[col.field] | currency:'INR' }}</span>
+            </ng-container>
+
+            <!-- Status -->
+            <ng-container *ngIf="col.field === 'print_status'">
+              <span [class]="'px-2 py-1 border-round text-xs font-bold ' + (rowData[col.field] === 'completed' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700')">
+                {{ rowData[col.field] | uppercase }}
+              </span>
+            </ng-container>
+
+            <!-- Action -->
+            <ng-container *ngIf="col.field === 'action'">
+              <p-button
+                *ngIf="rowData['print_status'] !== 'completed'"
+                (onClick)="confirm1(rowData)"
+                label="Complete"
+                size="small"
+                [outlined]="true"
+                severity="success"
+              />
+              <span *ngIf="rowData['print_status'] === 'completed'" class="text-green-600">
+                  <i class="pi pi-check"></i> Done
+              </span>
+            </ng-container>
+
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <p-paginator
+      (onPageChange)="onPageChange($event)"
+      [first]="first"
+      [rows]="rows"
+      [totalRecords]="printOrders?.length"
+      [rowsPerPageOptions]="[5, 10, 20]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+      styleClass="border-none"
+    />
+  </div>
+</div>
+
+<!-- Edit Settings Modal -->
+<p-dialog header="Print Service Settings" [(visible)]="showEditModal" [modal]="true" [style]="{ width: '400px' }" [draggable]="false" [resizable]="false">
+    <div class="flex flex-column gap-4 pt-2">
+      <div class="flex align-items-center justify-content-between surface-100 p-3 border-round">
+        <label for="printStatus" class="font-medium text-900">Enable Service</label>
+        <p-inputSwitch [(ngModel)]="tempPrintSettings.is_print_service_enabled" inputId="printStatus"></p-inputSwitch>
+      </div>
+      
+      <div *ngIf="tempPrintSettings.is_print_service_enabled" class="flex flex-column gap-3">
+        <div class="field">
+            <label for="bwRate" class="block text-sm font-medium text-700 mb-1">Black & White Rate (per page)</label>
+            <p-inputNumber [(ngModel)]="tempPrintSettings.bw_print_rate" inputId="bwRate" mode="currency" currency="INR" locale="en-IN" [min]="0" class="w-full" styleClass="w-full"></p-inputNumber>
+        </div>
+
+        <div class="field">
+            <label for="colorRate" class="block text-sm font-medium text-700 mb-1">Color Rate (per page)</label>
+            <p-inputNumber [(ngModel)]="tempPrintSettings.color_print_rate" inputId="colorRate" mode="currency" currency="INR" locale="en-IN" [min]="0" class="w-full" styleClass="w-full"></p-inputNumber>
+        </div>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-end gap-2">
+        <p-button label="Cancel" (onClick)="showEditModal = false" [text]="true" severity="secondary"></p-button>
+        <p-button label="Save Changes" (onClick)="savePrintSettings()" [autofocus]="true"></p-button>
+      </div>
+    </ng-template>
+</p-dialog>

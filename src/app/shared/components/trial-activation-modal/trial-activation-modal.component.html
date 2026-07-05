@@ -1,0 +1,63 @@
+<div *ngIf="tourService.showTrialActivationModal()" class="overlay p-2 sm:px-0">
+  <div class="popup">
+    <!-- Close Button -->
+    <button class="close-btn" (click)="onClose()" aria-label="Close dialog">
+      <span>✕</span>
+    </button>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="badge">
+        <span class="sparkle">✨</span>
+        Success!
+      </div>
+      <h2>Trial Activated</h2>
+      <p>Your 7-day full access trial is now live</p>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="illustration-container">
+        <div class="trial-days-circle">
+          <span class="days-num">7</span>
+          <span class="days-text">Days</span>
+        </div>
+        <div class="floating-icons">
+          <i class="pi pi-bolt icon-1"></i>
+          <i class="pi pi-shield icon-2"></i>
+          <i class="pi pi-star icon-3"></i>
+        </div>
+      </div>
+
+      <div class="info-text">
+        <h3>Enjoy Full Access</h3>
+        <p>
+          You have unlocked all premium features for the next 7 days. Explore
+          everything BMS Partner has to offer!
+        </p>
+      </div>
+
+      <!-- Feature List -->
+      <div class="features">
+        <div class="feature-item">
+          <i class="pi pi-check-circle"></i>
+          <span>Unlimited Seatings & Management</span>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-check-circle"></i>
+          <span>Advanced Analytics & Reports</span>
+        </div>
+        <div class="feature-item">
+          <i class="pi pi-check-circle"></i>
+          <span>Smart Attendance Tracking</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button class="cta" (click)="getStarted()">
+        Get Started
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>

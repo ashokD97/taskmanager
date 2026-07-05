@@ -1,0 +1,365 @@
+<div class="premium-container">
+  <!-- Premium Header -->
+  <header class="premium-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h2>All Notes</h2>
+        <p>Managing insights for {{ libraryName }}</p>
+      </div>
+      <p-button
+        label="Back"
+        icon="pi pi-arrow-left"
+        [text]="true"
+        routerLink="/dashboard"
+        class="p-button-secondary"
+      />
+    </div>
+  </header>
+
+  <p-confirmDialog></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <!-- Premium Controls -->
+  <div class="premium-controls">
+    <div class="search-wrapper">
+      <i class="pi pi-search"></i>
+      <input
+        pInputText
+        type="text"
+        [(ngModel)]="searchQuery"
+        placeholder="Search by title, content, or tags..."
+      />
+    </div>
+
+    <div class="filter-chips">
+      <p-button
+        label="All"
+        [text]="activeFilter !== 'all'"
+        [severity]="activeFilter === 'all' ? 'primary' : 'secondary'"
+        (click)="activeFilter = 'all'"
+        rounded="true"
+      />
+      <p-button
+        label="General"
+        [text]="activeFilter !== 'library'"
+        [severity]="activeFilter === 'library' ? 'primary' : 'secondary'"
+        (click)="activeFilter = 'library'"
+        rounded="true"
+      />
+      <p-button
+        label="Seats"
+        [text]="activeFilter !== 'seat'"
+        [severity]="activeFilter === 'seat' ? 'primary' : 'secondary'"
+        (click)="activeFilter = 'seat'"
+        rounded="true"
+      />
+      <p-button
+        label="Subscriptions"
+        [text]="activeFilter !== 'subscription'"
+        [severity]="activeFilter === 'subscription' ? 'primary' : 'secondary'"
+        (click)="activeFilter = 'subscription'"
+        rounded="true"
+      />
+    </div>
+
+    <p-button
+      icon="pi pi-plus"
+      label="New Note"
+      (click)="openAddNote('library')"
+      rounded="true"
+    />
+  </div>
+
+  <!-- Unified Premium Grid -->
+  <div
+    class="premium-grid"
+    *ngIf="getFilteredActiveNotes().length > 0; else emptyState"
+  >
+    <div
+      *ngFor="let n of getFilteredActiveNotes()"
+      class="premium-card"
+      [ngClass]="{
+        'pinned-card': n.pinned,
+        'library-target': n.target === 'library',
+        'seat-target': n.target === 'seat',
+        'subscription-target': n.target === 'subscription',
+      }"
+    >
+      <div class="card-header">
+        <span class="target-badge" [ngClass]="n.target">
+          {{ n.target === "library" ? "General" : n.target }}
+        </span>
+        <div class="note-actions">
+          <button
+            pButton
+            [icon]="n.pinned ? 'pi pi-bookmark-fill' : 'pi pi-bookmark'"
+            [text]="true"
+            [severity]="n.pinned ? 'success' : 'secondary'"
+            (click)="togglePin(n, n.target)"
+            [attr.title]="n.pinned ? 'Unpin' : 'Pin'"
+          ></button>
+          <button
+            pButton
+            icon="pi pi-file-import"
+            [text]="true"
+            severity="secondary"
+            (click)="toggleArchive(n, n.target)"
+            title="Archive"
+          ></button>
+        </div>
+      </div>
+
+      <div class="note-title">{{ n.title || "Untitled" }}</div>
+      <div class="note-content pb-4">{{ n.content }}</div>
+
+      <div class="card-footer">
+        <div class="flex flex-column gap-1">
+          <div class="note-meta">
+            <i class="pi pi-calendar"></i>
+            <span>{{ convertToIST(n.created_at || n.createdAt) }}</span>
+          </div>
+          <div *ngIf="n.tag" class="note-meta">
+            <span class="text-primary font-medium">#{{ n.tag }}</span>
+          </div>
+          <div *ngIf="n.seatNumber" class="note-meta">
+            <span class="text-info font-medium">Seat: {{ n.seatNumber }}</span>
+          </div>
+          <div *ngIf="n.subscriptionId" class="note-meta">
+            <span class="text-success font-medium"
+              >Member Name:
+              {{ getSubscription(n.subscriptionId)?.customer_name }}</span
+            >
+          </div>
+          <div *ngIf="n.subscriptionId" class="note-meta">
+            <span class="text-success font-medium"
+              >Member Phone:
+              {{ getSubscription(n.subscriptionId)?.customer_phone }}</span
+            >
+          </div>
+          <div *ngIf="n.subscriptionId" class="note-meta">
+            <span class="text-success font-medium"
+              >Member Email:
+              {{ getSubscription(n.subscriptionId)?.customer_email }}</span
+            >
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button
+            pButton
+            icon="pi pi-pencil"
+            [rounded]="true"
+            [text]="true"
+            severity="info"
+            (click)="openAddNote(n.target, n)"
+          ></button>
+          <button
+            pButton
+            icon="pi pi-trash"
+            [rounded]="true"
+            [text]="true"
+            severity="danger"
+            (click)="deleteNote(n, n.target)"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archived Section (Subtle) -->
+  <div *ngIf="getFilteredArchivedNotes().length > 0" class="mt-8">
+    <div class="flex align-items-center gap-3 mb-4">
+      <span class="text-xl font-bold text-500">Archived Notes</span>
+      <p-divider class="flex-grow-1" />
+    </div>
+    <div class="premium-grid">
+      <div
+        *ngFor="let n of getFilteredArchivedNotes()"
+        class="premium-card archived-card"
+      >
+        <div class="card-header">
+          <span class="target-badge">{{ n.target }}</span>
+          <div class="note-actions">
+            <button
+              pButton
+              icon="pi pi-refresh"
+              [text]="true"
+              severity="secondary"
+              (click)="toggleArchive(n, n.target)"
+              title="Unarchive"
+            ></button>
+            <button
+              pButton
+              icon="pi pi-trash"
+              [text]="true"
+              severity="danger"
+              (click)="deleteNote(n, n.target)"
+              class="surface-500"
+            ></button>
+          </div>
+        </div>
+        <div class="note-title">{{ n.title || "Untitled" }}</div>
+        <div class="note-content">{{ n.content }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State Template -->
+  <ng-template #emptyState>
+    <div class="premium-empty">
+      <i class="pi pi-clipboard"></i>
+      <h3>No notes found</h3>
+      <p class="text-500">
+        Try adjusting your search or filters, or create a new note.
+      </p>
+      <p-button
+        label="Add Your First Note"
+        icon="pi pi-plus"
+        class="mt-4"
+        (click)="openAddNote('library')"
+      />
+    </div>
+  </ng-template>
+</div>
+
+<!-- Add/Edit Note Drawer -->
+<p-drawer
+  [(visible)]="addEditNoteVisible"
+  [closable]="false"
+  position="right"
+  styleClass="lg:w-36rem md:w-32rem w-28rem edit-drawer"
+>
+  <ng-template #header>
+    <div class="flex items-center justify-content-between w-full">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-clipboard"></i>
+        <span class="font-bold">{{
+          editingNote ? "Edit Note" : "Add Note"
+        }}</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-column gap-2">
+    <div
+      class="flex justify-content-between align-items-center surface-100 p-3 border-round header-card"
+    >
+      <div class="flex align-items-center gap-3">
+        <span class="p-badge p-badge-info seat-badge">
+          <i
+            class="pi"
+            [class.pi-building]="currentTarget === 'library'"
+            [class.pi-shop]="currentTarget === 'seat'"
+            [class.pi-id-card]="currentTarget === 'subscription'"
+          ></i>
+        </span>
+        <div>
+          <div class="text-sm text-500">
+            {{
+              currentTarget === "library"
+                ? "Library"
+                : currentTarget === "seat"
+                  ? "Seat"
+                  : "Subscription"
+            }}
+          </div>
+          <div class="text-xl font-semibold">
+            {{
+              currentTarget === "library"
+                ? "General Note"
+                : currentTarget === "seat"
+                  ? "Seat Note"
+                  : "Subscription Note"
+            }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-column gap-3">
+      <div *ngIf="currentTarget === 'seat'" class="form-section">
+        <label class="font-semibold block mb-2">Seat Number</label>
+        <input
+          type="number"
+          pInputText
+          [(ngModel)]="currentSeatNumber"
+          placeholder="Enter seat number"
+          class="w-full"
+        />
+      </div>
+
+      <div *ngIf="currentTarget === 'subscription'" class="form-section">
+        <label class="font-semibold block mb-2">Subscription ID</label>
+        <input
+          type="number"
+          pInputText
+          [(ngModel)]="currentSubscriptionId"
+          placeholder="Enter subscription ID"
+          class="w-full"
+        />
+      </div>
+
+      <div class="form-section">
+        <label class="font-semibold block mb-2">Title</label>
+        <input
+          pInputText
+          placeholder="Enter note title"
+          [(ngModel)]="noteTitle"
+          class="w-full"
+        />
+      </div>
+
+      <div class="form-section">
+        <label class="font-semibold block mb-2">Content</label>
+        <textarea
+          rows="6"
+          pTextarea
+          [(ngModel)]="noteContent"
+          placeholder="Write your note here..."
+          class="w-full"
+          [autoResize]="true"
+          style="min-height: 8rem"
+        ></textarea>
+      </div>
+
+      <div class="form-section">
+        <label class="font-semibold block mb-2">Tag (optional)</label>
+        <input
+          pInputText
+          placeholder="Enter tag name"
+          [(ngModel)]="tagName"
+          class="w-full"
+        />
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center gap-2">
+      <button
+        pButton
+        label="Cancel"
+        icon="pi pi-sign-out"
+        class="w-full"
+        severity="danger"
+        text
+        (click)="cancelEdit()"
+      ></button>
+      <button
+        pButton
+        label="Save"
+        icon="pi pi-check"
+        class="w-full"
+        outlined
+        (click)="saveNote()"
+        [disabled]="
+          !noteTitle ||
+          !noteContent ||
+          (currentTarget === 'seat' && !currentSeatNumber) ||
+          (currentTarget === 'subscription' && !currentSubscriptionId)
+        "
+      ></button>
+    </div>
+  </ng-template>
+</p-drawer>
+
+<app-loader *ngIf="loading" />

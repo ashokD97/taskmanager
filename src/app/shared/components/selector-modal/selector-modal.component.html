@@ -1,0 +1,27 @@
+@if(visible){
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-backdrop"></div>
+
+  <div class="modal-content" onClick="(e) => e.stopPropagation()">
+    <button (click)="closeModal()" class="close-button" aria-label="Close">
+      <svg class="close-icon" viewBox="0 0 24 24">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <div class="cards-grid flex flex-column mt-4">
+      @for (card of items; track $index) {
+      <div
+        class="icon-card"
+        [class.icon-card-selected]="card.id == selectedItemId"
+        (click)="setSelected(card)"
+      >
+        <!-- <span class="icon">{{ card.name }}</span> -->
+        <span class="icon-label">{{ card.name }}</span>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+}

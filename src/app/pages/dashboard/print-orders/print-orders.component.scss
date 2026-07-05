@@ -1,0 +1,13 @@
+:host ::ng-deep {
+    .p-datatable-tbody>tr:hover {
+        .text-900 {
+            color: #ffffff !important;
+            transition: color 0.2s;
+        }
+
+        // Also target the link in the file column if it's black
+        a.text-900 {
+            color: #ffffff !important;
+        }
+    }
+}

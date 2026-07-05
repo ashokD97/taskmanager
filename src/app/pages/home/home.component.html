@@ -1,0 +1,239 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- Logo -->
+    <div class="logo">
+      <span class="brand">BMS<span>Partner</span></span>
+    </div>
+
+    <!-- Desktop Menu -->
+    <!-- <ul class="nav-links">
+      <li><a href="#">Dashboard</a></li>
+      <li><a href="#">Students</a></li>
+      <li><a href="#">Attendance</a></li>
+      <li><a href="#">Reports</a></li>
+    </ul> -->
+    <ul class="nav-links">
+      @for (acc of availableAccounts; track $index) {
+        <li
+          class="cursor-pointer"
+          [ngClass]="{ 'text-blue-700': acc.entityId === account.entityId }"
+          (click)="changeCurrentSelection(acc)"
+        >
+          {{ acc.name }}
+        </li>
+      }
+    </ul>
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn-glass hidden md:block lg:block" (click)="logout()">
+        Logout
+      </button>
+
+      <!-- Mobile Toggle -->
+      <button class="menu-btn" (click)="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" [class.open]="menuOpen()">
+    <!-- <a href="#">Dashboard</a>
+    <a href="#">Students</a>
+    <a href="#">Attendance</a>
+    <a href="#">Reports</a> -->
+    @for (acc of availableAccounts; track $index) {
+      <li
+        class="cursor-pointer"
+        [ngClass]="{ 'text-blue-700': acc.entityId === account.entityId }"
+        (click)="changeCurrentSelection(acc)"
+      >
+        {{ acc.name }}
+      </li>
+    }
+    <button class="btn-glass full" (click)="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="upsell-banner m-2">
+  <div class="banner-content">
+    <div class="banner-text">
+      <h2><i class="pi pi-crown mr-2 text-xl"></i>Upgrade to Premium</h2>
+      <p>
+        Unlock advanced analytics, priority support, and more exclusive
+        features.
+      </p>
+    </div>
+    <div class="banner-image">
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 200 150"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M20 130 H180"
+          stroke="url(#grad1)"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M40 130 V80"
+          stroke="url(#grad2)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <path
+          d="M70 130 V60"
+          stroke="url(#grad2)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <path
+          d="M100 130 V90"
+          stroke="url(#grad2)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <path
+          d="M130 130 V40"
+          stroke="url(#grad2)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <path
+          d="M160 130 V20"
+          stroke="url(#grad2)"
+          stroke-width="8"
+          stroke-linecap="round"
+        />
+        <defs>
+          <linearGradient
+            id="grad1"
+            x1="20"
+            y1="130"
+            x2="180"
+            y2="130"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stop-color="#80ded9" />
+            <stop offset="1" stop-color="#4eccc4" />
+          </linearGradient>
+          <linearGradient
+            id="grad2"
+            x1="100"
+            y1="130"
+            x2="100"
+            y2="20"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stop-color="#80ded9" />
+            <stop offset="1" stop-color="#4eccc4" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="banner-action">
+      <span class="learn-more mr-2" (click)="openUpsellModal()"
+        ><i class="pi pi-crown"></i
+        >{{ trialAvailable ? "Start Free Trial" : "Unlock Now" }}
+      </span>
+      <!-- <span class="learn-more" (click)="openUpsellModal()"
+        >Learn More <i class="pi pi-arrow-right"></i
+      ></span> -->
+    </div>
+  </div>
+</div>
+
+<div class="data-tabs-container m-2">
+  <div class="card">
+    <p-tabs value="0">
+      <p-tablist>
+        <p-tab value="0"> Subscriptions </p-tab>
+        <p-tab value="1"> Attendance </p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+        <p-tabpanel value="0">
+          <app-subscriptions></app-subscriptions>
+        </p-tabpanel>
+        <p-tabpanel value="1">
+          <app-attendance></app-attendance>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="showUpsellModal"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  styleClass="premium-dialog-trial"
+  [showHeader]="false"
+>
+  <div class="premium-modal-content">
+    <!-- Header/Hero Section -->
+    <div class="modal-header">
+      <div class="crown-icon-container">
+        <i class="pi pi-crown"></i>
+      </div>
+      <h2>Unlock Premium</h2>
+      @if (trialAvailable) {
+        <p class="trial-text">
+          Start your <span>7-Day Free Trial</span> today!
+        </p>
+      } @else {
+        <p class="trial-text">
+          Unlock <span>advanced analytics, priority support,</span> and more
+          exclusive features today!
+        </p>
+      }
+    </div>
+
+    <!-- Benefits Carousel -->
+    <!-- <div class="benefits-section">
+      <p-carousel
+        [value]="upsellBenefits"
+        [numVisible]="1"
+        [numScroll]="1"
+        [circular]="true"
+        [autoplayInterval]="4000"
+        [showIndicators]="true"
+        [showNavigators]="false"
+      >
+        <ng-template let-benefit pTemplate="item">
+          <div class="benefit-card">
+            <div class="icon-box">
+              <i [class]="benefit.icon"></i>
+            </div>
+            <h4>{{ benefit.title }}</h4>
+            <p>{{ benefit.description }}</p>
+          </div>
+        </ng-template>
+      </p-carousel>
+    </div> -->
+
+    <!-- Action Buttons -->
+    <div class="modal-footer">
+      <button class="btn-activate" (click)="activateTrial()">
+        {{ trialAvailable ? "Start Free Trial" : "Unlock Now" }}
+        <i class="pi pi-arrow-right"></i>
+      </button>
+      <button class="btn-cancel" (click)="showUpsellModal.set(false)">
+        Maybe Later
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<app-offer-dialog
+  [isOpen]="offerVisible"
+  (close)="offerVisible = false"
+></app-offer-dialog>

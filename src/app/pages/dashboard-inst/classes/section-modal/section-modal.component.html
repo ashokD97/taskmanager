@@ -1,0 +1,82 @@
+<div class="backdrop" *ngIf="open" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="header">
+      <h2>
+        {{ initialData ? "Edit Section" : "Add New Section" }}
+      </h2>
+      <button class="icon-btn" (click)="close.emit()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form class="content" (ngSubmit)="submit()">
+      <!-- Section Letter -->
+      <div class="field">
+        <label for="sectionLetter">Section Letter</label>
+
+        <div class="section-input">
+          <div class="prefix">
+            {{ gradeName }}
+          </div>
+
+          <input
+            id="sectionLetter"
+            type="text"
+            maxlength="1"
+            placeholder="A"
+            [(ngModel)]="sectionLetter"
+            name="sectionLetter"
+            required
+          />
+        </div>
+
+        <p class="hint">
+          Preview:
+          <strong>
+            {{ gradeName }}{{ sectionLetter.toUpperCase() || "_" }}
+          </strong>
+        </p>
+      </div>
+
+      <!-- Teacher -->
+      <div class="field">
+        <label for="teacher">Class Teacher</label>
+        <input
+          id="teacher"
+          type="text"
+          placeholder="e.g., Ms. Sarah Johnson"
+          [(ngModel)]="teacher"
+          name="teacher"
+          required
+        />
+      </div>
+
+      <!-- Students -->
+      <div class="field">
+        <label for="students">Number of Students</label>
+        <input
+          id="students"
+          type="number"
+          min="1"
+          placeholder="e.g., 35"
+          [(ngModel)]="students"
+          name="students"
+          required
+        />
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button type="button" class="outline" (click)="close.emit()">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary">
+          {{ initialData ? "Update" : "Add" }} Section
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

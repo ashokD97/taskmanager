@@ -1,0 +1,289 @@
+<section class="page">
+  <!-- Header -->
+  <!-- Background Effects -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <!-- Header -->
+  <!-- Header -->
+  <header class="glass-header">
+    <div class="brand">
+      <div class="logo-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+      </div>
+      <span class="brand-name">BMSPartner</span>
+    </div>
+
+    <div class="steps">
+      <div class="step active">
+        <span class="step-num">1</span>
+        <span class="step-label">Plan</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span class="step-label">Checkout</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span class="step-label">Confirm</span>
+      </div>
+    </div>
+
+    <button class="btn-ghost" [routerLink]="['/']">Back</button>
+  </header>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <span class="badge-premium">Pricing Plans</span>
+      <h1>Scale Your Business Operations</h1>
+      <p>
+        Unlock advanced management features, real-time analytics, and seamless
+        customer tracking. Choose the plan that fits your growth.
+      </p>
+    </div>
+  </div>
+
+  <!-- Billing Cycle Toggle -->
+  <div class="pricing-toggle-container">
+    <div class="pricing-toggle">
+      <button
+        class="toggle-btn"
+        [class.active]="billingCycle === 'quarterly'"
+        (click)="billingCycle = 'quarterly'"
+      >
+        Quarterly
+      </button>
+      <button
+        class="toggle-btn"
+        [class.active]="billingCycle === 'sixMonths'"
+        (click)="billingCycle = 'sixMonths'"
+      >
+        6 Months <span class="discount-pill">Popular</span>
+      </button>
+      <button
+        class="toggle-btn"
+        [class.active]="billingCycle === 'annual'"
+        (click)="billingCycle = 'annual'"
+      >
+        Annual <span class="discount-pill">Save 40%</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pricing Cards Grid -->
+  <div class="pricing-grid">
+    <!-- Starter Plan -->
+    <article class="pricing-card">
+      <div class="card-header">
+        <h3>Starter</h3>
+        <p>Essential for basic attendance management.</p>
+      </div>
+      <div class="card-price-container">
+        <div class="card-price">
+          <span class="currency">₹</span>
+          <span class="amount">0</span>
+          <span class="period">/month</span>
+        </div>
+      </div>
+      <button class="card-btn secondary">Current Plan</button>
+      <ul class="feature-list">
+        <li>
+          <i class="pi pi-check-circle"></i> Real Time Attendance Dashboard
+        </li>
+        <li><i class="pi pi-check-circle"></i> Every Check In Data</li>
+        <li><i class="pi pi-check-circle"></i> Unlimited QR Check Ins</li>
+        <li><i class="pi pi-check-circle"></i> Unlimited New Registration</li>
+        <li><i class="pi pi-check-circle"></i> Shift based entry tracking</li>
+        <li><i class="pi pi-check-circle"></i> Subscription Management</li>
+        <li class="disabled">
+          <i class="pi pi-times-circle"></i> Advanced Seatings
+        </li>
+        <li class="disabled">
+          <i class="pi pi-times-circle"></i> Revenue Dashboard
+        </li>
+      </ul>
+    </article>
+
+    <!-- Pro Plan -->
+    <article class="pricing-card featured">
+      <div class="popular-badge">Advanced Tools</div>
+      <div class="card-header">
+        <h3>Professional</h3>
+        <p>Advanced tools for scaling businesses.</p>
+      </div>
+      <div class="card-price-container">
+        <div class="slashed-price">
+          ₹{{ getOriginalPrice() }}
+          <span class="discount-tag">-{{ getDiscountPercent() }}%</span>
+        </div>
+        <div class="card-price">
+          <span class="currency">₹</span>
+          <span class="amount">{{ getPrice() }}</span>
+          <span class="period">/month</span>
+        </div>
+      </div>
+      <button
+        class="card-btn primary"
+        [routerLink]="['/checkout', 'Professional', billingCycle]"
+      >
+        Upgrade to Pro
+      </button>
+      <ul class="feature-list">
+        <li><i class="pi pi-check-circle"></i> Everything in Starter</li>
+        <li><i class="pi pi-check-circle"></i> Seating Management</li>
+        <li><i class="pi pi-check-circle"></i> Revenue Dashboard</li>
+        <li><i class="pi pi-check-circle"></i> Custom Offers & Discounts</li>
+        <li><i class="pi pi-check-circle"></i> Business Profile Management</li>
+        <li>
+          <i class="pi pi-check-circle"></i> App Listing & Online Seat Booking
+        </li>
+        <li><i class="pi pi-check-circle"></i> Fees Due Reminder</li>
+        <li><i class="pi pi-check-circle"></i> Separate Reception Account</li>
+        <li>
+          <i class="pi pi-check-circle"></i> Seat Based Pricing & Customized
+          Seat Layout
+        </li>
+        <li><i class="pi pi-check-circle"></i> Ratings and Reviews</li>
+        <li>
+          <i class="pi pi-check-circle"></i> Printer Integration and much
+          more...
+        </li>
+      </ul>
+    </article>
+
+    <!-- Elite Plan -->
+    <article class="pricing-card">
+      <div class="card-header">
+        <h3>Enterprise</h3>
+        <p>Full control and security for large scale.</p>
+      </div>
+      <div class="card-price-container">
+        <div class="slashed-price">
+          <!-- ₹1299
+          <span class="discount-tag"
+            >-{{
+              billingCycle === "quarterly"
+                ? "15"
+                : billingCycle === "sixMonths"
+                  ? "23"
+                  : "38"
+            }}%</span
+          > -->
+        </div>
+        <div class="card-price">
+          <!-- <span class="currency">₹</span> -->
+          <!-- <span class="amount">{{
+            billingCycle === "sixMonths"
+              ? "999"
+              : billingCycle === "annual"
+                ? "799"
+                : "1099"
+          }}</span> -->
+          <!-- <span class="period">/month</span> -->
+          <span class="amount mr-2">Custom </span>
+          <span class="currency"> Plan</span>
+        </div>
+      </div>
+      <button class="card-btn secondary" (click)="openContactModal()">
+        Contact Sales
+      </button>
+      <ul class="feature-list">
+        <li><i class="pi pi-check-circle"></i> Everything in Professional</li>
+        <li>
+          <i class="pi pi-check-circle"></i> Multiple Business Integration
+        </li>
+        <li><i class="pi pi-check-circle"></i> Advanced Reports</li>
+        <li><i class="pi pi-check-circle"></i> Revenue Analytics</li>
+        <li>
+          <i class="pi pi-check-circle"></i> Priority On Call & Whatsapp Support
+        </li>
+      </ul>
+    </article>
+  </div>
+
+  <!-- FAQ Section/Footer CTA -->
+  <div class="support-cta">
+    <div class="glass-panel">
+      <h3>Need a custom solution?</h3>
+      <p>
+        We offer specialized plans for multi-location institutions and large
+        enterprises.
+      </p>
+      <div class="cta-actions">
+        <button class="btn-primary" (click)="openContactModal()">
+          Talk to an Expert
+        </button>
+        <button class="btn-outline">View FAQ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (showContactModal) {
+  <div class="modal-overlay" (click)="closeContactModal()">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button
+        class="close-button"
+        (click)="closeContactModal()"
+        aria-label="Close"
+      >
+        <i class="pi pi-times"></i>
+      </button>
+
+      <div class="modal-header">
+        <h3>Contact Sales</h3>
+        <p>Get in touch with our team for a custom solution.</p>
+      </div>
+
+      <div class="contact-options">
+        <a href="mailto:sales@mywebsite.com" class="contact-option">
+          <div class="icon-box email">
+            <i class="pi pi-envelope"></i>
+          </div>
+          <div class="details">
+            <span class="label">Email Us</span>
+            <span class="value">sales&#64;mywebsite.com</span>
+          </div>
+          <i class="pi pi-arrow-right action-icon"></i>
+        </a>
+
+        <a href="tel:+919999999999" class="contact-option">
+          <div class="icon-box phone">
+            <i class="pi pi-phone"></i>
+          </div>
+          <div class="details">
+            <span class="label">Call Us</span>
+            <span class="value">+91 9999999999</span>
+          </div>
+          <i class="pi pi-arrow-right action-icon"></i>
+        </a>
+
+        <a
+          href="https://wa.me/919999999999"
+          target="_blank"
+          class="contact-option"
+        >
+          <div class="icon-box whatsapp">
+            <i class="pi pi-whatsapp"></i>
+          </div>
+          <div class="details">
+            <span class="label">WhatsApp</span>
+            <span class="value">Chat with us</span>
+          </div>
+          <i class="pi pi-arrow-right action-icon"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+}

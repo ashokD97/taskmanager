@@ -1,0 +1,106 @@
+@if (students.length > 0) {
+  <div class="list-card">
+    <!-- Header -->
+    <div class="header">
+      <h2>
+        Students List
+        <span>({{ students.length }} students)</span>
+      </h2>
+
+      <div class="header-right">
+        <div class="sort">
+          <label>Sort by</label>
+          <select [(ngModel)]="sortBy">
+            <option value="rollNo">Roll Number</option>
+            <option value="name">Name</option>
+            <option value="attendance">Attendance</option>
+            <option value="grade">Grade</option>
+          </select>
+        </div>
+
+        <div class="view-toggle">
+          <button
+            [class.active]="viewMode === 'grid'"
+            (click)="viewMode = 'grid'"
+            title="Grid View"
+          >
+            <i class="pi pi-th-large"></i>
+          </button>
+          <button
+            [class.active]="viewMode === 'table'"
+            (click)="viewMode = 'table'"
+            title="Table View"
+          >
+            <i class="pi pi-list"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    @if (viewMode === "grid") {
+      <div class="grid">
+        @for (student of sortedStudents; track student.id) {
+          <div class="student-card">
+            <!-- Roll badge -->
+            <span class="roll-badge">{{ student.rollNo }}</span>
+
+            <!-- Header -->
+            <div class="student-header">
+              <div class="avatar">
+                {{ student.name.charAt(0) }}
+              </div>
+
+              <div class="info">
+                <h3>{{ student.name }}</h3>
+                <p>Class {{ student.class }}-{{ student.section }}</p>
+
+                <div class="meta">
+                  <span [class]="gradeClass(student.grade)">
+                    Grade {{ student.grade }}
+                  </span>
+                  <span [class]="attendanceClass(student.attendance)">
+                    {{ student.attendance }}% Attendance
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Details -->
+            <div class="details">
+              <div><strong>Parent:</strong> {{ student.parentName }}</div>
+
+              <div>
+                <strong>Phone:</strong>
+                <a [href]="'tel:' + student.parentPhone">
+                  {{ student.parentPhone }}
+                </a>
+              </div>
+
+              <div>
+                <strong>Email:</strong>
+                <a [href]="'mailto:' + student.email">
+                  {{ student.email }}
+                </a>
+              </div>
+
+              <div class="extra">
+                <span><strong>Blood:</strong> {{ student.bloodGroup }}</span>
+                <span><strong>Gender:</strong> {{ student.gender }}</span>
+              </div>
+            </div>
+
+            <!-- Glow -->
+            <div class="hover-glow"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <app-student-table [students]="sortedStudents" />
+    }
+  </div>
+} @else {
+  <div class="empty">No students found</div>
+}

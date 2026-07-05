@@ -1,0 +1,33 @@
+<div @fadeUp class="card-wrapper group" (click)="onClick()">
+  <div class="card" [ngClass]="isSchool ? 'school' : 'library'">
+    <!-- Background Icon -->
+    <div class="bg-icon">
+      <i class="pi" [ngClass]="isSchool ? 'pi-graduation-cap' : 'pi-book'"></i>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="top">
+        <div class="icon-box" [ngClass]="isSchool ? 'school' : 'library'">
+          <!-- GraduationCap / Library icon -->
+          <i
+            class="pi text-xl"
+            [ngClass]="isSchool ? 'pi-graduation-cap' : 'pi-book'"
+          ></i>
+        </div>
+
+        <div class="chevron" [ngClass]="isSchool ? 'school' : 'library'">
+          <!-- ChevronRight icon -->
+          <i class="pi pi-chevron-right"></i>
+        </div>
+      </div>
+
+      <div class="details">
+        <h3>{{ name }}</h3>
+      </div>
+    </div>
+
+    <!-- Shine Effect -->
+    <div class="shine"></div>
+  </div>
+</div>

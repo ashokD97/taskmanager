@@ -1,0 +1,107 @@
+<div *ngIf="isOpen && offerVisible" class="overlay p-2 sm:px-0">
+  <div class="popup">
+    <!-- Close Button -->
+    <button class="close-btn" (click)="onClose()" aria-label="Close dialog">
+      <span>✕</span>
+    </button>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="badge">
+        <span class="sparkle">✨</span>
+        Exclusive Upgrade Offer
+      </div>
+      <h2>Upgrade to Annual Plan</h2>
+      <p>Unlock full access with our exclusive limited offer pricing</p>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Social Proof -->
+      <div class="social-proof">
+        <div class="users-group">
+          <div class="users">
+            <div class="avatar blue"></div>
+            <div class="avatar purple"></div>
+            <div class="avatar pink"></div>
+          </div>
+          <div class="proof-text">
+            <p class="bold">127+ users upgraded today</p>
+            <small>Limited time special pricing</small>
+          </div>
+        </div>
+        <div class="live-indicator">
+          <div class="live-dot"></div>
+          Live
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="countdown">
+        <p class="count-label">Special Offer Expires In</p>
+
+        <div class="timer">
+          <div class="time-box">
+            <span>{{ timeLeft.hours | number: "2.0" }}</span>
+            <small>Hours</small>
+          </div>
+          <div class="separator">:</div>
+          <div class="time-box">
+            <span>{{ timeLeft.minutes | number: "2.0" }}</span>
+            <small>Mins</small>
+          </div>
+          <div class="separator">:</div>
+          <div class="time-box">
+            <span>{{ timeLeft.seconds | number: "2.0" }}</span>
+            <small>Secs</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="pricing">
+        <div class="original">
+          <span>₹{{ originalPrice }}</span>
+          <div class="discount-tag">Save {{ discountPercentage }}% OFF</div>
+        </div>
+
+        <div class="price">
+          ₹{{ discountedPrice }}
+          <span>/year</span>
+        </div>
+
+        <div class="savings-banner">
+          Save ₹{{ originalPrice - discountedPrice }} on your subscription
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button class="cta" (click)="handleClaim()">
+        Claim Your Upgrade Now
+        <span class="arrow">→</span>
+      </button>
+      <button class="cta-notnow mt-2" (click)="onClose()">
+        Not Now, Maybe Later
+        <!-- <span class="arrow">→</span> -->
+      </button>
+      <!-- Footer -->
+      <div class="footer-info">
+        <p class="note">
+          This special pricing is available for the next 24 hours only. Standard
+          price of ₹{{ originalPrice }}/year applies thereafter.
+        </p>
+
+        <!-- <div class="urgency-box">
+          <div class="icon">⏳</div>
+          <div class="text">
+            <strong>Limited-time opportunity</strong>
+            <p>
+              Exclusive trial user pricing expires soon. Don't miss out on this
+              one-time discount.
+            </p>
+          </div>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+@if (visible) {
+  <div class="overlay">
+    <div class="modal">
+      <div class="header">
+        <h3>Seat Layout</h3>
+        <button class="close-btn" (click)="close.emit()">✕</button>
+      </div>
+
+      <div class="map-container">
+        @if (isLoading) {
+          <div class="loading">
+            <div class="spinner"></div>
+            <p>Loading Layout...</p>
+          </div>
+        }
+
+        @if (!isLoading && layoutData && layoutData.map.size === 0) {
+          <div class="empty-state">
+            <div class="empty-icon-wrapper">
+              <i class="pi pi-map"></i>
+            </div>
+            <h4>No Layout Available</h4>
+            <p>
+              The seat mapping is currently empty. Please configure the layout
+              to view it here.
+            </p>
+          </div>
+        }
+
+        @if (!isLoading && layoutData && layoutData.map.size > 0) {
+          <div
+            class="grid-wrapper"
+            (wheel)="zoom($event)"
+            (mousedown)="startDragging($event)"
+            (mousemove)="moveEvent($event)"
+            (mouseup)="stopDragging()"
+            (mouseleave)="stopDragging()"
+            [class.grabbing]="isDragging"
+          >
+            <div class="grid" [style.transform]="'scale(' + scale + ')'">
+              @for (row of layoutData.rows; track row) {
+                <div class="row">
+                  @for (col of layoutData.cols; track col) {
+                    <div class="cell">
+                      @if (layoutData.map.get(row + "-" + col); as item) {
+                        <div
+                          class="layout-item"
+                          [class]="item.itemType"
+                          [class.selected]="selectedSeat === item.id"
+                          [class.disabled]="
+                            item.itemType === 'seat' && !isAvailable(item.id)
+                          "
+                          [class.has-left]="item.neighbors?.left"
+                          [class.has-right]="item.neighbors?.right"
+                          [class.has-top]="item.neighbors?.top"
+                          [class.has-bottom]="item.neighbors?.bottom"
+                          [style.borderColor]="
+                            item.itemType === 'table'
+                              ? item.itemColor || '#e2e8f0'
+                              : null
+                          "
+                          [style.backgroundColor]="
+                            item.itemType !== 'table'
+                              ? item.itemColor ||
+                                (item.itemType === 'seat'
+                                  ? item.color
+                                  : '#f1f5f9')
+                              : '#fff'
+                          "
+                          (click)="
+                            item.itemType === 'seat'
+                              ? onSeatClick(item.id)
+                              : null
+                          "
+                        >
+                          @if (item.itemType === "seat") {
+                            <span class="seat-number">{{ item.id }}</span>
+                          } @else if (item.itemType !== "table") {
+                            <i [class]="item.icon"></i>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (layoutData?.usedIcons && layoutData.map.size > 0) {
+        <div class="legend">
+          @for (item of layoutData.usedIcons; track item.type) {
+            <div class="legend-item">
+              <div class="legend-box" [class]="item.type">
+                @if (item.type === "seat") {
+                  <span class="seat-number">A1</span>
+                } @else {
+                  <i [class]="item.icon"></i>
+                }
+              </div>
+              <span>{{ item.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

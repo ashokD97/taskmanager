@@ -1,0 +1,196 @@
+<div class="command-deck-container">
+  <p-toast></p-toast>
+
+  <div class="deck-wrapper">
+    <!-- Condensed Control Bar Header -->
+    <header class="deck-header animate-fade-in">
+      <div class="header-left">
+        <h1>Command Deck</h1>
+        <span class="tagline">Venue Control Center</span>
+      </div>
+      <div class="flex align-items-center gap-4">
+        <div class="status-badge">
+          <span class="online-dot"></span>
+          Operational
+        </div>
+      </div>
+    </header>
+
+    <!-- Feature List (Categorized) -->
+    <div class="category-container">
+      @for (category of groupedFeatures; track category.id) {
+        <section
+          class="feature-group"
+          [class.grid-layout]="category.id === 'app'"
+        >
+          <div class="category-header">
+            <span class="category-label">{{ category.label }}</span>
+          </div>
+
+          <div class="feature-list">
+            @for (feature of category.items; track feature.id) {
+              <div class="feature-row" [class.feature-active]="feature.enabled">
+                <div class="row-icon-box">
+                  <i [class]="feature.icon"></i>
+                </div>
+
+                <div class="row-content">
+                  <h3>{{ feature.label }}</h3>
+                  <p>{{ feature.description }}</p>
+                </div>
+
+                <div class="flex align-items-center gap-2">
+                  @if (feature.hasSettings) {
+                    <button
+                      class="config-btn"
+                      (click)="openSettings(feature)"
+                      title="Settings"
+                    >
+                      <i class="pi pi-cog"></i>
+                    </button>
+                  }
+
+                  <div class="custom-switch-wrapper">
+                    <p-toggleswitch
+                      [(ngModel)]="feature.enabled"
+                      (onChange)="toggleFeature(feature)"
+                    >
+                    </p-toggleswitch>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Footer Stats -->
+    <footer
+      class="mt-8 pt-6 border-top-1"
+      style="border-color: var(--deck-border)"
+    >
+      <div
+        class="flex flex-wrap gap-4 justify-content-between align-items-center"
+      >
+        <div class="flex gap-4">
+          <div class="flex flex-column">
+            <span
+              class="text-[10px] uppercase font-bold text-slate-400 tracking-tighter"
+              >Active Modules</span
+            >
+            <span class="text-xl font-bold text-slate-700">{{
+              enabledFeaturesCount
+            }}</span>
+          </div>
+          <div class="flex flex-column">
+            <span
+              class="text-[10px] uppercase font-bold text-slate-400 tracking-tighter"
+              >System Health</span
+            >
+            <span class="text-xl font-bold text-emerald-600">Stable</span>
+          </div>
+        </div>
+
+        <div class="text-[10px] text-slate-400 font-mono">
+          REF_ID: {{ selectedLibrary?.id || "GLOBAL_ROOT" }}
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Print Settings Modal -->
+  <p-dialog
+    header="Print Service Configuration"
+    [(visible)]="showPrintSettingsModal"
+    [modal]="true"
+    [style]="{ width: '450px' }"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="deck-modal"
+  >
+    <div class="flex flex-column gap-4 pt-4">
+      <!-- Status Toggle inside Modal -->
+      <div
+        class="flex align-items-center justify-content-between p-3 border-round-xl"
+        style="background: #f8fafc; border: 1px solid var(--deck-border)"
+      >
+        <div class="flex flex-column gap-1">
+          <span class="font-bold text-slate-700">Enable Service</span>
+          <span class="text-xs text-slate-500"
+            >Master switch for printing modules</span
+          >
+        </div>
+        <p-toggleswitch [(ngModel)]="tempPrintEnabled"></p-toggleswitch>
+      </div>
+
+      <!-- Rates -->
+      <div class="grid">
+        <div class="col-6">
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2"
+            >B&W Rate</label
+          >
+          <p-inputnumber
+            [(ngModel)]="bwRate"
+            mode="currency"
+            currency="INR"
+            locale="en-IN"
+            [min]="0"
+            styleClass="w-full deck-input"
+            inputStyleClass="w-full"
+          >
+          </p-inputnumber>
+        </div>
+        <div class="col-6">
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2"
+            >Color Rate</label
+          >
+          <p-inputnumber
+            [(ngModel)]="colorRate"
+            mode="currency"
+            currency="INR"
+            locale="en-IN"
+            [min]="0"
+            styleClass="w-full deck-input"
+            inputStyleClass="w-full"
+          >
+          </p-inputnumber>
+        </div>
+      </div>
+
+      <div
+        class="info-note p-3 border-round-lg text-xs leading-relaxed"
+        style="background: #f0f9ff; color: #0369a1; border: 1px dashed #bae6fd"
+      >
+        <i class="pi pi-info-circle mr-2 text-sky-500"></i>
+        Rates configured here will be applied globally to all new print orders.
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-content-end gap-2 pt-2">
+        <button
+          pButton
+          label="Cancel"
+          class="p-button-text p-button-secondary"
+          (click)="showPrintSettingsModal = false"
+        ></button>
+        <button
+          pButton
+          label="Save Changes"
+          class="p-button-indigo"
+          (click)="savePrintSettings()"
+        ></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Loading Overlay -->
+  @if (loading) {
+    <div
+      class="absolute inset-0 bg-white-alpha-80 flex align-items-center justify-content-center z-5"
+    >
+      <i class="pi pi-spin pi-spinner text-4xl text-indigo-500"></i>
+    </div>
+  }
+</div>

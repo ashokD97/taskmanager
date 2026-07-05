@@ -1,0 +1,78 @@
+<div class="surface-ground py-5 px-5">
+  <div class="flex justify-content-between flex-wrap">
+    <div class="flex-1 mb-5 pl-3">
+      <div class="text-primary text-3xl font-semibold leading-normal">
+        Analytics
+      </div>
+    </div>
+    <div class="md:w-3">
+      <p-floatlabel>
+        <p-autocomplete
+          [(ngModel)]="selectedLibrary"
+          minLength="3"
+          inputId="multiple-ac-1"
+          fluid
+          inputId="searchLibrary"
+          [suggestions]="libraries"
+          (completeMethod)="searchLibraries($event)"
+          (onSelect)="onLibrarySelect($event)"
+          optionLabel="title"
+        >
+          <ng-template let-library #item>
+            <div class="flex items-center gap-2">
+              <div>
+                <span>{{ library.id }} - </span>
+                <span class="font-semibold">{{ library.title }}</span>
+                <span> - {{ library.city }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autocomplete>
+        <label for="searchLibrary">Search Library</label>
+      </p-floatlabel>
+    </div>
+  </div>
+</div>
+@if (!currentLibraries.length) {
+  <div class="parent flex justify-content-center">
+    <div class="flex flex-column justify-content-center md:w-3 sm:w-5">
+      <img class="selectImg w-full" src="images/select.svg" alt="SVG Image" />
+      <p class="text-4xl">Select a library to start</p>
+    </div>
+  </div>
+} @else {
+  <div class="flex gap-3 flex-wrap px-5 mb-5">
+    @for (item of currentLibraries; let i = $index; track $index) {
+      <div class="surface-card shadow-2 p-3 border-round w-20rem">
+        <div class="flex justify-content-between mb-3">
+          <div>
+            <span class="block text-500 font-medium mb-3">
+              <i class="pi pi-shop text-orange-800 mr-1"></i>
+              <span class="text-orange-800 mr-2">{{ item.seats }}</span>
+              {{ item.title }}</span
+            >
+            <div class="text-900 font-medium text-xl">
+              {{ getPaymentCount(item.id) }}
+            </div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-red-100 border-round ml-2 cursor-pointer"
+            style="width: 2.5rem; height: 2.5rem"
+            (click)="removeLibraryData(item)"
+          >
+            <i class="pi pi-trash text-red-500 text-xl"></i>
+          </div>
+        </div>
+        <span class="text-500">payments count last</span>
+        <span class="text-green-500 font-medium ml-1"> 60 Days</span>
+      </div>
+    }
+  </div>
+  <div class="card">
+    <app-line-chart [dataSet]="librariesChartDataset" [loading]="loading" />
+  </div>
+}
+
+@if (loading) {
+  <app-loader />
+}

@@ -1,0 +1,80 @@
+<p-toast />
+<div class="add-business-wrapper">
+  <!-- Light Premium Background -->
+  <div class="background-decor">
+    <div class="mesh-shape shape-1"></div>
+    <div class="mesh-shape shape-2"></div>
+  </div>
+
+  <div class="content-container">
+    <div class="form-card animate-slide-up">
+      <div class="header">
+        <span class="badge">Business Setup</span>
+        <h2>Complete Your Profile</h2>
+        <p>Let's organize your business details for the workspace</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Business Name</label>
+          <p-iconfield iconPosition="left">
+            <!-- <p-inputicon styleClass="pi pi-briefcase" /> -->
+            <input
+              type="text"
+              pInputText
+              [(ngModel)]="businessName"
+              placeholder="Enter business name"
+            />
+          </p-iconfield>
+        </div>
+
+        <div class="form-field">
+          <label>Category</label>
+          <p-selectButton
+            [options]="businessTypes"
+            [(ngModel)]="selectedType"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="custom-select-button"
+          >
+            <ng-template let-item pTemplate="item">
+              <div class="type-item">
+                <i [class]="item.icon"></i>
+                <span>{{ item.label }}</span>
+              </div>
+            </ng-template>
+          </p-selectButton>
+        </div>
+
+        <div
+          class="form-field"
+          *ngIf="selectedType === 'library' || selectedType === 'coaching'"
+        >
+          <label>Number of Seats</label>
+          <p-inputNumber
+            [(ngModel)]="numberOfSeats"
+            placeholder="e.g. 50"
+            [max]="999"
+            [min]="1"
+            styleClass="w-full"
+            [useGrouping]="false"
+          />
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="spacer"></div>
+        <button
+          pButton
+          label="Setup Workspace"
+          [loading]="isLoading"
+          (click)="submitBusiness()"
+        ></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (isLoading) {
+  <app-loader />
+}

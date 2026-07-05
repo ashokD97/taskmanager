@@ -1,0 +1,336 @@
+<p-toast></p-toast>
+<div class="settings-page">
+  <!-- Background Effects -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="container">
+    <header class="header">
+      <h1>Settings</h1>
+      <p class="subtitle">
+        Manage and customize your partner portal experience
+      </p>
+    </header>
+
+    <div class="settings-layout">
+      <!-- Sidebar Navigation -->
+      <aside class="settings-sidebar">
+        <div
+          class="sidebar-item"
+          [class.active]="activeTab === 'profile'"
+          (click)="setTab('profile')"
+        >
+          <i class="pi pi-user"></i>
+          <span>My Profile</span>
+        </div>
+        <div
+          class="sidebar-item"
+          [class.active]="activeTab === 'subscription'"
+          (click)="setTab('subscription')"
+        >
+          <i class="pi pi-credit-card"></i>
+          <span>Subscription</span>
+        </div>
+        <div
+          class="sidebar-item"
+          [class.active]="activeTab === 'security'"
+          (click)="setTab('security')"
+        >
+          <i class="pi pi-shield"></i>
+          <span>Security</span>
+        </div>
+        <div
+          class="sidebar-item"
+          [class.active]="activeTab === 'preferences'"
+          (click)="setTab('preferences')"
+        >
+          <i class="pi pi-cog"></i>
+          <span>Preferences</span>
+        </div>
+        <div
+          class="sidebar-item"
+          [class.active]="activeTab === 'support'"
+          (click)="setTab('support')"
+        >
+          <i class="pi pi-question-circle"></i>
+          <span>Support</span>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="settings-content">
+        <!-- Profile Tab -->
+        @if (activeTab === "profile") {
+          @if (isProfileIncomplete) {
+            <div class="completion-banner">
+              <div class="banner-content">
+                <i class="pi pi-exclamation-triangle"></i>
+                <div class="banner-text">
+                  <h3>Complete your profile</h3>
+                  <p>
+                    Please provide your name and email address to get the best
+                    experience.
+                  </p>
+                </div>
+              </div>
+              <button class="btn-banner-action" (click)="openProfileModal()">
+                Add Details
+              </button>
+            </div>
+          }
+          <div class="glass-card">
+            <h2>Profile Information</h2>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-icon"><i class="pi pi-id-card"></i></div>
+                <div class="info-details">
+                  <p class="info-label">Full Name</p>
+                  <p class="info-value">{{ user?.name }}</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"><i class="pi pi-envelope"></i></div>
+                <div class="info-details">
+                  <p class="info-label">Email Address</p>
+                  <p class="info-value">{{ user?.email }}</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"><i class="pi pi-phone"></i></div>
+                <div class="info-details">
+                  <p class="info-label">Contact Number</p>
+                  <p class="info-value">{{ user?.phone || "-" }}</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"><i class="pi pi-lock"></i></div>
+                <div class="info-details">
+                  <p class="info-label">Account Role</p>
+                  <p class="info-value">{{ getRole(user?.role) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Subscription Tab -->
+        @if (activeTab === "subscription") {
+          <div class="glass-card">
+            <div class="subscription-header">
+              <div>
+                <h2>Active Plan</h2>
+                <p class="text-muted">
+                  You are currently on the <strong>Professional</strong> plan
+                </p>
+              </div>
+              <button
+                class="btn-action-primary"
+                (click)="renewSubscription()"
+                [disabled]="renewLoading"
+              >
+                <i class="pi pi-refresh mr-2"></i>
+                {{ renewLoading ? "Processing..." : "Renew Subscription" }}
+              </button>
+            </div>
+
+            <div class="feature-grid">
+              <div class="feature-card">
+                <i class="pi pi-th-large"></i>
+                <div class="feature-info">
+                  <h4>Advanced Seat Management</h4>
+                  <p>Flexible layouts and real-time availability tracking</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-chart-bar"></i>
+                <div class="feature-info">
+                  <h4>Revenue Dashboards</h4>
+                  <p>Detailed insights into your business financial growth</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-globe"></i>
+                <div class="feature-info">
+                  <h4>Online Seat Booking</h4>
+                  <p>Enable customers to book directly from the BMS app</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-users"></i>
+                <div class="feature-info">
+                  <h4>Reception Management</h4>
+                  <p>Multi-user access for separate staff accounts</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-whatsapp"></i>
+                <div class="feature-info">
+                  <h4>Priority Support</h4>
+                  <p>Dedicated assistance via WhatsApp and Direct Call</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-print"></i>
+                <div class="feature-info">
+                  <h4>Printer Integration</h4>
+                  <p>Support for thermal receipt and document printing</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-bell"></i>
+                <div class="feature-info">
+                  <h4>Automated Reminders</h4>
+                  <p>Send fees due and renewal alerts automatically</p>
+                </div>
+              </div>
+              <div class="feature-card">
+                <i class="pi pi-star"></i>
+                <div class="feature-info">
+                  <h4>Ratings & Reviews</h4>
+                  <p>Collect and manage customer feedback effectively</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Security Tab -->
+        @if (activeTab === "security") {
+          <div class="glass-card">
+            <h2>Security Settings</h2>
+            <div class="security-item">
+              <div class="item-info">
+                <h4>Password</h4>
+                <p>Ensure your account is using a strong password</p>
+              </div>
+              <button class="btn-action-primary">Change Password</button>
+            </div>
+            <div class="security-item">
+              <div class="item-info">
+                <h4>Two-Factor Authentication</h4>
+                <p>Add an extra layer of security to your account</p>
+              </div>
+              <span class="status-badge">Disabled</span>
+            </div>
+            <div class="security-item">
+              <div class="item-info">
+                <h4>Recent Login Activities</h4>
+                <p>Last login from Chrome on Windows - Today, 10:45 AM</p>
+              </div>
+              <i class="pi pi-chevron-right text-muted"></i>
+            </div>
+          </div>
+        }
+
+        <!-- Preferences Tab -->
+        @if (activeTab === "preferences") {
+          <div class="glass-card">
+            <h2>Portal Preferences</h2>
+            <div class="settings-list">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Legacy Layout</strong>
+                  <small>Switch back to the classic portal interface</small>
+                </div>
+                <input
+                  type="checkbox"
+                  class="toggle-input"
+                  [(ngModel)]="oldLayoutEnabled"
+                  (change)="layoutChange($event)"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        }
+
+        <!-- Support Tab -->
+        @if (activeTab === "support") {
+          <div class="glass-card">
+            <h2>Help & Support</h2>
+            <div class="support-grid">
+              <a href="tel:+919999999999" class="contact-option">
+                <div class="icon-box phone"><i class="pi pi-phone"></i></div>
+                <div class="details">
+                  <span class="label">Call Us</span>
+                  <span class="value">+91 9999999999</span>
+                </div>
+              </a>
+              <a href="mailto:info@mywebsite.com" class="contact-option">
+                <div class="icon-box email"><i class="pi pi-envelope"></i></div>
+                <div class="details">
+                  <span class="label">Email Sales</span>
+                  <span class="value">info&#64;mywebsite.com</span>
+                </div>
+              </a>
+              <a
+                href="https://wa.me/919999999999"
+                target="_blank"
+                class="contact-option"
+              >
+                <div class="icon-box whatsapp">
+                  <i class="pi pi-whatsapp"></i>
+                </div>
+                <div class="details">
+                  <span class="label">WhatsApp</span>
+                  <span class="value">Chat Now</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        }
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Edit Modal -->
+@if (profileModalVisible) {
+  <div class="modal-overlay" (click)="closeProfileModal()">
+    <div class="modal-container glass-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Complete Your Profile</h2>
+        <button class="btn-close" (click)="closeProfileModal()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <div class="input-wrapper">
+            <i class="pi pi-user"></i>
+            <input
+              type="text"
+              id="name"
+              [(ngModel)]="editUser.name"
+              placeholder="Enter your full name"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <i class="pi pi-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="editUser.email"
+              placeholder="Enter your email address"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeProfileModal()">
+          Cancel
+        </button>
+        <button class="btn-primary" (click)="saveProfile()">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+}

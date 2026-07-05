@@ -1,0 +1,358 @@
+<div class="card p-4">
+  <div class="flex justify-content-between align-items-center mb-4">
+    <h1 class="text-2xl font-bold m-0">Partner Subscriptions</h1>
+    <p-button
+      label="New Subscription"
+      icon="pi pi-plus"
+      (click)="openAddModal()"
+    ></p-button>
+  </div>
+
+  <!-- Insights Section -->
+  <div class="grid mb-4">
+    <div class="col-12 md:col-4">
+      <p-card styleClass="h-full bg-blue-50 border-blue-200">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Total Revenue</div>
+            <div class="text-900 font-bold text-2xl">
+              {{ totalRevenue | currency: "INR" }}
+            </div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-blue-100 border-circle"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-dollar text-blue-500 text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+    <div class="col-12 md:col-4">
+      <p-card styleClass="h-full bg-green-50 border-green-200">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Active Subscriptions</div>
+            <div class="text-900 font-bold text-2xl">
+              {{ activeSubscriptions }}
+            </div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-green-100 border-circle"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-check-circle text-green-500 text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+    <div class="col-12 md:col-4">
+      <p-card styleClass="h-full bg-orange-50 border-orange-200">
+        <div class="flex justify-content-between align-items-center">
+          <div>
+            <div class="text-500 font-medium mb-2">Total Subscriptions</div>
+            <div class="text-900 font-bold text-2xl">
+              {{ totalSubscriptions }}
+            </div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-orange-100 border-circle"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-users text-orange-500 text-xl"></i>
+          </div>
+        </div>
+      </p-card>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <p-table
+    #dt
+    [value]="subscriptions"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="[
+      'place_name',
+      'partner_id',
+      'plan_name',
+      'order_id',
+      'status',
+    ]"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [showCurrentPageReport]="true"
+  >
+    <ng-template pTemplate="caption">
+      <div class="flex align-items-center justify-content-between">
+        <h5 class="m-0">Manage Subscriptions</h5>
+        <p-iconField iconPosition="left">
+          <p-inputIcon>
+            <i class="pi pi-search"></i>
+          </p-inputIcon>
+          <input
+            pInputText
+            type="text"
+            (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+            placeholder="Search..."
+          />
+        </p-iconField>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="created_at" style="width: 15%">
+          Created At <p-sortIcon field="created_at"></p-sortIcon>
+        </th>
+        <th pSortableColumn="place_name" style="width: 20%">
+          Place / Partner <p-sortIcon field="place_name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="plan_name" style="width: 20%">
+          Plan <p-sortIcon field="plan_name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="status" style="width: 10%">
+          Status <p-sortIcon field="status"></p-sortIcon>
+        </th>
+        <th pSortableColumn="payment_amount" style="width: 15%">
+          Amount <p-sortIcon field="payment_amount"></p-sortIcon>
+        </th>
+        <th pSortableColumn="subscription_end_date" style="width: 15%">
+          Ends On <p-sortIcon field="subscription_end_date"></p-sortIcon>
+        </th>
+        <th style="width: 10%">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-subscription>
+      <tr>
+        <td>
+          {{ subscription.created_at | date: "mediumDate" }}
+          <div class="text-xs text-500">
+            {{ subscription.created_at | date: "shortTime" }}
+          </div>
+        </td>
+        <td>
+          <span class="font-bold">{{ subscription.place_name }}</span>
+          <div class="text-xs text-500">
+            Partner ID: {{ subscription.partner_id }}
+          </div>
+          <div class="text-sm text-500 font-bold">
+            Partner phone: {{ subscription.phone }}
+          </div>
+        </td>
+        <td>
+          <span class="font-medium">{{ subscription.plan_name }}</span>
+          <div class="text-xs text-500">Order: {{ subscription.order_id }}</div>
+        </td>
+        <td>
+          <p-tag
+            [value]="subscription.status === 1 ? 'Active' : 'Inactive'"
+            [severity]="subscription.status === 1 ? 'success' : 'danger'"
+          ></p-tag>
+        </td>
+        <td class="font-bold">
+          {{ subscription.payment_amount | currency: "INR" }}
+        </td>
+        <td>
+          {{ subscription.subscription_end_date | date: "mediumDate" }}
+        </td>
+        <td>
+          <div class="flex gap-2">
+            <p-button
+              icon="pi pi-pencil"
+              [rounded]="true"
+              [text]="true"
+              pTooltip="Edit Dates"
+              tooltipPosition="bottom"
+              (click)="editSubscription(subscription)"
+            ></p-button>
+            <p-button
+              [icon]="
+                subscription.status === 1
+                  ? 'pi pi-times-circle'
+                  : 'pi pi-check-circle'
+              "
+              [rounded]="true"
+              [text]="true"
+              [severity]="subscription.status === 1 ? 'danger' : 'success'"
+              [pTooltip]="subscription.status === 1 ? 'Disable' : 'Enable'"
+              tooltipPosition="bottom"
+              (click)="toggleStatus(subscription)"
+            ></p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7">No subscriptions found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Edit Subscription Modal -->
+<p-dialog
+  [(visible)]="displayEditModal"
+  [style]="{ width: '450px' }"
+  header="Edit Subscription Dates"
+  [modal]="true"
+  styleClass="p-fluid"
+>
+  <ng-template pTemplate="content">
+    <div class="field mb-4">
+      <label for="place" class="font-bold block mb-2">Place Name</label>
+      <input
+        type="text"
+        pInputText
+        id="place"
+        [value]="selectedSubscription?.place_name"
+        [disabled]="true"
+      />
+    </div>
+    <div class="grid">
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="start_date" class="font-bold block mb-2">Start Date</label>
+        <p-calendar
+          id="start_date"
+          [(ngModel)]="startDate"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="end_date" class="font-bold block mb-2">End Date</label>
+        <p-calendar
+          id="end_date"
+          [(ngModel)]="endDate"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancel"
+      icon="pi pi-times"
+      [text]="true"
+      (click)="displayEditModal = false"
+    ></p-button>
+    <p-button
+      label="Save Changes"
+      icon="pi pi-check"
+      (click)="saveDates()"
+    ></p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Add New Subscription Modal -->
+<p-dialog
+  [(visible)]="displayAddModal"
+  [style]="{ width: '550px' }"
+  header="Add New Subscription"
+  [modal]="true"
+  styleClass="p-fluid"
+>
+  <ng-template pTemplate="content">
+    <div class="grid">
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="searchLibrary" class="font-bold block mb-2"
+          >Search Place</label
+        >
+        <p-floatLabel variant="on">
+          <p-autoComplete
+            [(ngModel)]="selectedLibrary"
+            [suggestions]="libraries"
+            (completeMethod)="searchLibraries($event)"
+            field="title"
+            [minLength]="3"
+            placeholder="Search by name or city"
+            appendTo="body"
+            inputId="searchLibrary"
+          >
+            <ng-template let-library pTemplate="item">
+              <div class="flex align-items-center gap-2">
+                <div>
+                  <span class="font-bold">{{ library.title }}</span>
+                  <span class="text-sm text-500 ml-2">{{ library.city }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-autoComplete>
+        </p-floatLabel>
+      </div>
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="planName" class="font-bold block mb-2">Place Type</label>
+        <input type="text" pInputText id="amount" [(ngModel)]="placeType" />
+      </div>
+
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="planName" class="font-bold block mb-2">Plan Name</label>
+        <p-select
+          id="planName"
+          [options]="planOptions"
+          [(ngModel)]="newPlanName"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select a Plan"
+          appendTo="body"
+        ></p-select>
+      </div>
+
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="amount" class="font-bold block mb-2">Amount Paid</label>
+        <input type="text" pInputText id="amount" [(ngModel)]="newAmount" />
+      </div>
+
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="new_start_date" class="font-bold block mb-2"
+          >Start Date</label
+        >
+        <p-calendar
+          id="new_start_date"
+          [(ngModel)]="newStartDate"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+
+      <div class="col-12 md:col-6 field mb-4">
+        <label for="new_end_date" class="font-bold block mb-2">End Date</label>
+        <p-calendar
+          id="new_end_date"
+          [(ngModel)]="newEndDate"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancel"
+      icon="pi pi-times"
+      [text]="true"
+      (click)="displayAddModal = false"
+    ></p-button>
+    <p-button
+      label="Add Subscription"
+      icon="pi pi-check"
+      (click)="addSubscription()"
+      [disabled]="
+        !selectedLibrary ||
+        !newPlanName ||
+        !newAmount ||
+        !newStartDate ||
+        !newEndDate
+      "
+    ></p-button>
+  </ng-template>
+</p-dialog>

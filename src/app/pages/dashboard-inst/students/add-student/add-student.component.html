@@ -1,0 +1,103 @@
+<div class="modal-overlay" (click)="close.emit()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Add New Student</h2>
+      <button class="close-btn" (click)="close.emit()">×</button>
+    </div>
+
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First Name</label>
+          <input
+            type="text"
+            formControlName="firstName"
+            placeholder="Enter first name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Last Name</label>
+          <input
+            type="text"
+            formControlName="lastName"
+            placeholder="Enter last name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="dob" />
+        </div>
+
+        <div class="form-group">
+          <label>Gender</label>
+          <select formControlName="gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Admission No.</label>
+          <input
+            type="text"
+            formControlName="admissionNo"
+            placeholder="Enter admission number"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Class</label>
+          <select formControlName="classId" (change)="onClassChange()">
+            <option value="">Select Class</option>
+            @for (cls of classes; track cls.id) {
+              <option [value]="cls.id">{{ cls.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Section</label>
+          <select formControlName="sectionId">
+            <option value="">Select Section</option>
+            @for (sec of sections; track sec.id) {
+              <option [value]="sec.id">{{ sec.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Roll No.</label>
+          <input
+            type="text"
+            formControlName="rollNo"
+            placeholder="Enter roll number"
+          />
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="error-message">{{ error }}</div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" (click)="close.emit()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="studentForm.invalid || loading"
+        >
+          @if (loading) {
+            Adding...
+          } @else {
+            Add Student
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

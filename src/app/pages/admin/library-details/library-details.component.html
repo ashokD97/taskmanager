@@ -1,0 +1,1261 @@
+@if (!currentLibrary.id && !isLibraryProfile) {
+  <div class="selection-scene">
+    <div class="scene-card animate-fade-in">
+      <img src="/images/select-library.png" alt="Select Library" class="mb-8" />
+      <h2 class="text-3xl font-bold text-slate-800 mb-2">Select a Library</h2>
+      <p class="text-slate-500 text-lg">
+        Please choose a library from the search above to manage its pricing,
+        slots, and add-ons.
+      </p>
+    </div>
+  </div>
+} @else {
+  @if (currentLibrary.id) {
+    <!-- Premium Sticky Header - Simplified for integration -->
+    <header class="sticky-header">
+      <div
+        class="flex flex-column md:flex-row justify-content-between align-items-start md:items-center gap-6 px-5"
+      >
+        <div class="flex items-center gap-4">
+          @if (!isLibraryProfile) {
+            <div class="p-2 bg-indigo-50 rounded-xl">
+              <i class="pi pi-building text-2xl text-indigo-600"></i>
+            </div>
+          }
+          <div>
+            <h1 class="text-2xl md:text-3xl m-0 premium-gradient-text mt-3">
+              {{ currentLibrary.name }}
+            </h1>
+            <!-- <div class="flex flex-wrap items-center gap-2 mt-2">
+              <div class="info-badge">
+                <i class="pi pi-id-card"></i>
+                <span>ID: {{ currentLibrary.id }}</span>
+              </div>
+              <div class="info-badge">
+                <i class="pi pi-map-marker"></i>
+                <span>{{ currentLibrary.city }}</span>
+              </div>
+            </div> -->
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 w-full md:w-auto">
+          @if (!isLibraryProfile) {
+            <div class="relative flex-1 md:w-80 w-full">
+              <i
+                class="pi pi-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"
+              ></i>
+              <p-autocomplete
+                [(ngModel)]="selectedLibrary"
+                [suggestions]="libraries"
+                (completeMethod)="searchLibraries($event)"
+                (onSelect)="onLibrarySelect()"
+                field="name"
+                placeholder="Search another library..."
+                class="w-full premium-search"
+                [style]="{ width: '100%' }"
+                [inputStyle]="{
+                  'padding-left': '3rem',
+                  'border-radius': '1rem',
+                }"
+              >
+                <ng-template #item let-item>
+                  <div class="flex items-center gap-3 py-1">
+                    <i class="pi pi-building text-slate-400"></i>
+                    <div class="flex flex-column">
+                      <span class="font-bold text-slate-700">{{
+                        item.name
+                      }}</span>
+                      <span class="text-xs text-slate-400"
+                        >{{ item.city }} | ID: {{ item.id }}</span
+                      >
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autocomplete>
+            </div>
+          }
+
+          <!-- <div
+            class="flex items-center gap-3 bg-slate-50 p-2 rounded-xl border border-slate-100"
+          >
+            <span
+              class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1"
+              >Show All</span
+            >
+            <p-toggleswitch
+              [(ngModel)]="includeUnpublished"
+              (onChange)="getLibraryDetails()"
+            />
+          </div> -->
+        </div>
+      </div>
+    </header>
+
+    <div class="px-3 md:px-6 pb-8">
+      <p-tabs [value]="activeTabIndex" (valueChange)="setActiveTab($event)">
+        <p-tablist>
+          <p-tab [value]="0">
+            <i class="pi pi-home text-lg"></i>
+            <span>Overview</span>
+          </p-tab>
+          <p-tab [value]="1">
+            <i class="pi pi-clock text-lg"></i>
+            <span>Standard Pricing</span>
+          </p-tab>
+          <p-tab [value]="2">
+            <i class="pi pi-user text-lg"></i>
+            <span>Premium Seats</span>
+          </p-tab>
+          <p-tab [value]="3">
+            <i class="pi pi-plus text-lg"></i>
+            <span>Add-Ons</span>
+          </p-tab>
+          <p-tab [value]="4">
+            <i class="pi pi-cog text-lg"></i>
+            <span>Configurations</span>
+          </p-tab>
+        </p-tablist>
+
+        <div class="tab-content-container">
+          @if (activeTabIndex === 0) {
+            <div class="flex flex-column gap-4">
+              <div>
+                <h2 class="text-3xl font-bold text-slate-800 m-0">
+                  Library Summary
+                </h2>
+                <p class="section-desc">
+                  Quick overview of your library's current configuration and
+                  active management areas.
+                </p>
+              </div>
+              <div class="grid">
+                <div class="col-12 md:col-12">
+                  <p-card class="h-full premium-discount-card">
+                    <div class="flex flex-column gap-3">
+                      <div
+                        class="flex justify-content-between align-items-center"
+                      >
+                        <div class="flex align-items-center gap-2">
+                          <i
+                            class="pi pi-percentage text-2xl text-indigo-600"
+                          ></i>
+                          <h3 class="text-xl font-bold m-0">
+                            Library Discount
+                          </h3>
+                        </div>
+                        @if (discounts.length) {
+                          <p-tag
+                            [severity]="
+                              discounts[0].is_active ? 'success' : 'danger'
+                            "
+                            [value]="
+                              discounts[0].is_active ? 'Live' : 'Inactive'
+                            "
+                            [rounded]="true"
+                          />
+                        }
+                      </div>
+
+                      @if (discounts.length) {
+                        @for (discount of discounts; track $index) {
+                          <div class="discount-container animate-fade-in">
+                            <div class="grid align-items-center">
+                              <div class="col-12 md:col-4">
+                                <div class="discount-stat">
+                                  <span class="label">Discount</span>
+                                  <span class="value text-indigo-600"
+                                    >{{ discount.discount_percentage }}%</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="col-12 md:col-4">
+                                <div class="discount-stat">
+                                  <span class="label">Max Limit</span>
+                                  <span class="value"
+                                    >₹{{ discount.max_limit }}</span
+                                  >
+                                </div>
+                              </div>
+                              <div
+                                class="col-12 md:col-4 flex justify-content-end"
+                              >
+                                <p-button
+                                  icon="pi pi-pencil"
+                                  label="Edit Discount"
+                                  [rounded]="true"
+                                  [text]="true"
+                                  severity="info"
+                                  (click)="editDiscount(discount)"
+                                  class="premium-edit-btn"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        }
+                      } @else {
+                        <div
+                          class="flex flex-column align-items-center py-4 gap-3"
+                        >
+                          <div class="p-3 bg-slate-50 rounded-circle">
+                            <i class="pi pi-ticket text-3xl text-slate-300"></i>
+                          </div>
+                          <p class="text-slate-500 m-0">
+                            No active discounts for this library.
+                          </p>
+                          @if (currentLibrary.id) {
+                            <p-button
+                              label="Start Discount"
+                              icon="pi pi-plus"
+                              [rounded]="true"
+                              severity="info"
+                              (click)="
+                                editDiscount({
+                                  library_id: currentLibrary.id,
+                                  discount_percentage: 0,
+                                  max_limit: 0,
+                                  is_active: true,
+                                })
+                              "
+                              class="premium-btn"
+                            />
+                          }
+                        </div>
+                      }
+                    </div>
+                  </p-card>
+                </div>
+              </div>
+
+              <div class="stat-grid">
+                <div class="stat-card primary">
+                  <div class="stat-icon"><i class="pi pi-clock"></i></div>
+                  <div class="stat-info">
+                    <span class="stat-label">Time Slots</span>
+                    <span class="stat-value">{{ slots.length }} Slots</span>
+                  </div>
+                </div>
+                <div class="stat-card success">
+                  <div class="stat-icon"><i class="pi pi-users"></i></div>
+                  <div class="stat-info">
+                    <span class="stat-label">Premium Groups</span>
+                    <span class="stat-value"
+                      >{{ seatPriceTags.length }} Defined</span
+                    >
+                  </div>
+                </div>
+                <div class="stat-card info">
+                  <div class="stat-icon"><i class="pi pi-plus-circle"></i></div>
+                  <div class="stat-info">
+                    <span class="stat-label">Add-Ons</span>
+                    <span class="stat-value"
+                      >{{ libraryAddOns.length }} Add Ons</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid">
+                <div class="col-12 md:col-6">
+                  <p-card header="Standard Setup" class="h-full">
+                    <p class="text-slate-500 mb-4">
+                      You have {{ slots.length }} slots configured for standard
+                      seat pricing. These apply to all seats not explicitly
+                      marked as premium.
+                    </p>
+                    <p-button
+                      label="Manage Slots"
+                      [text]="true"
+                      severity="info"
+                      (click)="setActiveTab(1)"
+                    />
+                  </p-card>
+                </div>
+                <div class="col-12 md:col-6">
+                  <p-card header="Premium Configuration" class="h-full">
+                    <p class="text-slate-500 mb-4">
+                      Premium seats allow you to set different prices for
+                      specific areas or special chairs. Currently,
+                      {{ seatPriceTags.length }} groups are definied.
+                    </p>
+                    <p-button
+                      label="Manage Premium"
+                      [text]="true"
+                      severity="info"
+                      (click)="setActiveTab(2)"
+                    />
+                  </p-card>
+                </div>
+              </div>
+            </div>
+          }
+          @if (activeTabIndex === 1) {
+            <!-- <div class="flex flex-column gap-6"> -->
+
+            <div
+              class="flex flex-wrap justify-content-between align-items-center"
+            >
+              <div>
+                <h2 class="text-2xl font-bold text-slate-800 m-0">
+                  Standard Slot Prices
+                </h2>
+                <p class="section-desc">
+                  Manage standard pricing for different time slots across your
+                  library.
+                </p>
+              </div>
+              @if (currentLibrary.id) {
+                <p-button
+                  label="Add New Slot"
+                  icon="pi pi-plus"
+                  [rounded]="true"
+                  severity="info"
+                  (click)="openAddSlot()"
+                  class="premium-btn"
+                />
+              }
+            </div>
+
+            <div class="overflow-x-auto pb-4 -mx-1 px-1">
+              <p-table
+                [value]="slots"
+                [tableStyle]="{ 'min-width': '50rem' }"
+                class="premium-table"
+              >
+                <ng-template #header>
+                  <tr>
+                    @if (!isLibraryProfile) {
+                      <th style="width: 10%">Slot Id</th>
+                    }
+                    <th style="width: 15%">Timings</th>
+                    <th style="width: 30%">Reserved Prices</th>
+                    <th style="width: 30%">Unreserved Prices</th>
+                    <th style="width: 10%">Status</th>
+                    <th style="width: 10%">Action</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-slot>
+                  <tr>
+                    @if (!isLibraryProfile) {
+                      <td>{{ slot.id }}</td>
+                    }
+                    <td>
+                      <div class="flex flex-column">
+                        <span class="font-bold text-slate-700">{{
+                          slot.slot_start
+                        }}</span>
+                        <span class="text-slate-400">to</span>
+                        <span class="font-bold text-slate-700">{{
+                          slot.slot_end
+                        }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="slot-price-grid">
+                        <div class="price-pill">
+                          <span class="label">Day</span>
+                          <span class="value">₹{{ slot.price_day }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Week</span>
+                          <span class="value">₹{{ slot.price_week }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Month</span>
+                          <span class="value">₹{{ slot.price_month }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Quarter</span>
+                          <span class="value">₹{{ slot.price_quarter }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Half Year</span>
+                          <span class="value">₹{{ slot.price_half_year }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Year</span>
+                          <span class="value">₹{{ slot.price_year }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="slot-price-grid">
+                        <div class="price-pill">
+                          <span class="label">Day</span>
+                          <span class="value">₹{{ slot.price_day_ur }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Week</span>
+                          <span class="value">₹{{ slot.price_week_ur }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Month</span>
+                          <span class="value">₹{{ slot.price_month_ur }}</span>
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Quarter</span>
+                          <span class="value"
+                            >₹{{ slot.price_quarter_ur }}</span
+                          >
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Half Year</span>
+                          <span class="value"
+                            >₹{{ slot.price_half_year_ur }}</span
+                          >
+                        </div>
+                        <div class="price-pill">
+                          <span class="label">Year</span>
+                          <span class="value">₹{{ slot.price_year_ur }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <p-tag
+                        [severity]="slot.status ? 'success' : 'danger'"
+                        [value]="slot.status ? 'Live' : 'Paused'"
+                        [rounded]="true"
+                      />
+                    </td>
+                    <td>
+                      <div class="action-btn-group">
+                        <p-button
+                          icon="pi pi-pencil"
+                          [rounded]="true"
+                          [text]="true"
+                          severity="info"
+                          (click)="editSlot(slot)"
+                        />
+                        <p-button
+                          [icon]="slot.status ? 'pi pi-times' : 'pi pi-check'"
+                          [rounded]="true"
+                          [text]="true"
+                          [severity]="slot.status ? 'danger' : 'success'"
+                          (click)="changeSlotStatus($event, slot)"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          }
+          @if (activeTabIndex === 2) {
+            <div class="flex flex-column gap-6">
+              <div
+                class="flex flex-wrap justify-content-between align-items-center"
+              >
+                <div>
+                  <h2 class="text-2xl font-bold text-slate-800 m-0">
+                    Premium Seat Groups
+                  </h2>
+                  <p class="section-desc">
+                    Create and manage pricing groups for premium areas or
+                    specialized seating.
+                  </p>
+                </div>
+                @if (currentLibrary.id) {
+                  <p-button
+                    label="Define Premium Seats"
+                    icon="pi pi-shield"
+                    [rounded]="true"
+                    severity="info"
+                    (click)="openAddSeatPrice()"
+                  />
+                }
+              </div>
+
+              <div class="grid">
+                @for (item of seatPriceTags; let i = $index; track $index) {
+                  <div class="col-12 md:col-6 lg:col-4 mb-4">
+                    <p-card
+                      [style]="{ 'border-top': '4px solid ' + item.tag_color }"
+                    >
+                      <div
+                        class="flex justify-content-between align-items-start mb-4"
+                      >
+                        <div>
+                          <h3 class="text-xl font-bold m-0">
+                            {{ item.tag_name }}
+                          </h3>
+                          <span class="text-slate-400 text-sm"
+                            >{{ item.count }} Seats Configured</span
+                          >
+                        </div>
+                        <p-button
+                          icon="pi pi-pencil"
+                          [rounded]="true"
+                          [text]="true"
+                          (click)="editTaggedSeats(item)"
+                        />
+                      </div>
+                      <div
+                        class="flex flex-wrap gap-2 max-h-[100px] overflow-y-auto mb-4"
+                      >
+                        @for (seat of getTaggedSeats(item); track seat) {
+                          <p-chip
+                            [label]="seat.seat_number"
+                            [removable]="true"
+                            (onRemove)="onTaggedSeatRemove(seat)"
+                            class="text-xs"
+                          />
+                        }
+                      </div>
+                    </p-card>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @if (activeTabIndex === 3) {
+            <div class="flex flex-column gap-6">
+              <div
+                class="flex flex-wrap justify-content-between align-items-center"
+              >
+                <div>
+                  <h2 class="text-2xl font-bold text-slate-800 m-0">
+                    Subscription Add-Ons
+                  </h2>
+                  <p class="section-desc">
+                    Offer additional services like lockers or premium Wi-Fi with
+                    subscriptions.
+                  </p>
+                </div>
+                @if (currentLibrary.id) {
+                  <p-button
+                    label="Add New Charge"
+                    icon="pi pi-plus"
+                    [rounded]="true"
+                    severity="info"
+                    (click)="librayAddOnPlus()"
+                  />
+                }
+              </div>
+
+              <div class="overflow-x-auto pb-4 -mx-1 px-1">
+                <p-table [value]="libraryAddOns" class="premium-table">
+                  <ng-template #header>
+                    <tr>
+                      <th>Service Code</th>
+                      <th>Label</th>
+                      <th>Amount</th>
+                      <th>Strategy</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-product>
+                    <tr>
+                      <td>
+                        <span class="font-mono text-indigo-600 font-bold">{{
+                          product.code
+                        }}</span>
+                      </td>
+                      <td>
+                        <span class="font-semibold">{{ product.label }}</span>
+                      </td>
+                      <td>
+                        <span class="text-lg font-bold"
+                          >₹{{ product.amount }}</span
+                        >
+                      </td>
+                      <td>
+                        <div class="flex gap-2">
+                          @if (product.mandatory) {
+                            <p-tag value="Mandatory" severity="warn" />
+                          }
+                          @if (product.first_booking) {
+                            <p-tag value="First Booking" severity="info" />
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        <p-tag
+                          [severity]="product.status ? 'success' : 'danger'"
+                          [value]="product.status ? 'Live' : 'Inactive'"
+                        />
+                      </td>
+                      <td>
+                        <p-button
+                          [icon]="
+                            product.status ? 'pi pi-eye-slash' : 'pi pi-eye'
+                          "
+                          [rounded]="true"
+                          [text]="true"
+                          [severity]="product.status ? 'danger' : 'success'"
+                          (click)="changeAddOnStatus(product)"
+                        />
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            </div>
+          }
+          @if (activeTabIndex === 4) {
+            <div class="flex flex-column gap-6">
+              <div
+                class="flex flex-wrap justify-content-between align-items-center"
+              >
+                <div>
+                  <h2 class="text-2xl font-bold text-slate-800 m-0">
+                    Custom Configuration
+                  </h2>
+                  <p class="section-desc">
+                    Manage specialized logic for non-standard booking durations.
+                  </p>
+                </div>
+                @if (currentLibrary.id) {
+                  <p-button
+                    label="New Custom Config"
+                    icon="pi pi-cog"
+                    [rounded]="true"
+                    severity="info"
+                    (click)="openAddCustomDays()"
+                  />
+                }
+              </div>
+
+              <div
+                class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-xl"
+              >
+                <div class="flex items-center gap-3">
+                  <i class="pi pi-info-circle text-indigo-500 text-xl"></i>
+                  <p class="m-0 text-indigo-700 font-medium">
+                    Custom configurations are applied based on specialized logic
+                    for mixed booking durations.
+                  </p>
+                </div>
+              </div>
+
+              <p-card class="text-center py-8">
+                <i class="pi pi-box text-5xl text-slate-200 mb-4"></i>
+                <h3 class="text-xl font-bold text-slate-800">
+                  No Custom Congifurations Active
+                </h3>
+                <p class="text-slate-500">
+                  Add a configuration to start managing custom booking
+                  durations.
+                </p>
+              </p-card>
+            </div>
+          }
+        </div>
+      </p-tabs>
+    </div>
+  }
+}
+
+<p-dialog
+  [header]="addOrEdit + ' Slot'"
+  [modal]="true"
+  [(visible)]="slotEditVisible"
+  [style]="{ width: '90vw', maxWidth: '35rem' }"
+>
+  <div class="font-semibold mb-4">Timings :</div>
+  <div class="grid mt-1">
+    <div class="col-12 md:col-6">
+      <p-floatlabel variant="on">
+        <p-datepicker
+          [(ngModel)]="slot_start"
+          [timeOnly]="true"
+          id="slotStart"
+          [style]="{ width: '100%' }"
+        />
+        <label for="slotStart">Slot Start</label>
+      </p-floatlabel>
+    </div>
+    <div class="col-12 md:col-6">
+      <p-floatlabel variant="on">
+        <p-datepicker
+          [(ngModel)]="slot_end"
+          [timeOnly]="true"
+          id="slotEnd"
+          [style]="{ width: '100%' }"
+        />
+        <label for="slotEnd">Slot End</label>
+      </p-floatlabel>
+    </div>
+  </div>
+  <div class="font-semibold mb-2">Prices :</div>
+  <div class="grid">
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="secondary" value="Category" />
+      </div>
+
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Day" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Week" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Month" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Quarter" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Half Year" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Year" />
+      </div>
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag value="Reserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_day"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_week"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_month"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_quarter"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_half_year"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_year"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag severity="secondary" value="Unreserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_day_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_week_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_month_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_quarter_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_half_year_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="price_year_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+  </div>
+  <div class="flex justify-content-end gap-2 mt-2">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="closeSlotAddEdit()"
+    />
+    <p-button
+      label="Save"
+      (click)="submitSlot()"
+      [disabled]="!slot_start || !slot_end || loading || checkDataChange()"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  [header]="addEditTaggedSeats + ' Seat Price'"
+  [modal]="true"
+  [(visible)]="addSeatPriceVisible"
+  [style]="{ width: '90vw', maxWidth: '40rem' }"
+>
+  <div class="font-semibold mb-2">Seat Selection :</div>
+  <div class="flex gap-2">
+    <input
+      type="text"
+      class="flex-1"
+      pInputText
+      [(ngModel)]="seatNumbersRegex"
+      id="seatNumbersInput"
+      pattern="^[0-9,\-]+$"
+      [style]="{ width: '100%' }"
+      placeholder="Select Seats eg. 1-5 , 10 , 11"
+    />
+    <p-button
+      label="Calculate Seats"
+      (click)="calculateSeats()"
+      [disabled]="!seatNumbersRegex"
+    />
+  </div>
+  <div class="flex gap-2 my-3 w-full flex-wrap">
+    @for (item of seatNumbers; let i = $index; track item) {
+      <p-chip
+        [label]="item"
+        [removable]="true"
+        (onRemove)="onSeatChipRemove(item)"
+        class="bg-yellow-100"
+      />
+    }
+  </div>
+  <div class="font-semibold my-2">Tag Information :</div>
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-6">
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="tag_name"
+        placeholder="Tag Name"
+        [style]="{ width: '100%' }"
+      />
+    </div>
+    <div class="col-12 md:col-6 lg:col-6">
+      <p-inputgroup>
+        <p-inputgroup-addon>
+          <p-colorpicker [(ngModel)]="tag_color" />
+        </p-inputgroup-addon>
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="tag_color"
+          id="tagColor"
+          [style]="{ width: '100%' }"
+          placeholder="Tag Color"
+        />
+      </p-inputgroup>
+    </div>
+  </div>
+  <div class="font-semibold mb-2">Slots :</div>
+  <div class="flex gap-2">
+    @for (item of slots; let i = $index; track $index) {
+      <p-tag
+        [severity]="i == selectedSlotIndex ? undefined : 'secondary'"
+        class="w-3 border-left-3"
+        [ngClass]="{
+          'border-green-400': item.status,
+          'border-red-400': !item.status,
+        }"
+        (click)="selectSlot(i)"
+      >
+        <div class="flex-auto library-slot">
+          <i class="pi pi-clock icon-bg" style="font-size: 1.5rem"></i>
+          <div class="flex-row pl-2">
+            <div class="pb-0">{{ item.slot_start }}</div>
+            <div class="pt-0 pb-0">{{ item.slot_end }}</div>
+          </div>
+        </div>
+      </p-tag>
+    }
+  </div>
+  <div class="font-semibold mb-2 mt-2">Prices :</div>
+  <div class="grid">
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="secondary" value="Category" />
+      </div>
+
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Day" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Week" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Month" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Quarter" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Half Year" />
+      </div>
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Year" />
+      </div>
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag value="Reserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_day"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_week"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_month"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_quarter"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_half_year"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_year"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag severity="secondary" value="Unreserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_day_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_week_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_month_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_quarter_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_half_year_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="seat_price_year_ur"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+  </div>
+  <div class="flex justify-content-end gap-2 mt-2">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="addSeatPriceVisible = false"
+    />
+    <p-button
+      label="Save"
+      [disabled]="
+        !seatNumbers.length || !tag_name || !tag_color || checkSeatOverride()
+      "
+      (click)="saveSeatOverride()"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  header="Add Custom Days"
+  [modal]="true"
+  [(visible)]="addCustomDaysVisible"
+  [style]="{ width: '90vw', maxWidth: '35rem' }"
+>
+  <div class="font-semibold mb-2">Days Count :</div>
+  <div class="flex-auto mb-2">
+    <p-inputnumber
+      [(ngModel)]="customDaysCount"
+      mode="decimal"
+      [useGrouping]="false"
+    />
+  </div>
+  <p-message class="my-2" severity="info"
+    >Note : Please dont add predefined days price here.</p-message
+  >
+  <div class="font-semibold my-2">Slots :</div>
+  <div class="flex gap-2">
+    @for (item of slots; let i = $index; track $index) {
+      <p-tag
+        [severity]="i == selectedSlotIndex ? undefined : 'secondary'"
+        class="w-3 border-left-3"
+        [ngClass]="{
+          'border-green-400': item.status,
+          'border-red-400': !item.status,
+        }"
+        (click)="selectSlot(i)"
+      >
+        <div class="flex-auto library-slot">
+          <i class="pi pi-clock icon-bg" style="font-size: 1.5rem"></i>
+          <div class="flex-row pl-2">
+            <div class="pb-0">{{ item.slot_start }}</div>
+            <div class="pt-0 pb-0">{{ item.slot_end }}</div>
+          </div>
+        </div>
+      </p-tag>
+    }
+  </div>
+  <div class="font-semibold mb-2 mt-2">Prices :</div>
+  <div class="grid">
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="secondary" value="Category" />
+      </div>
+
+      <div class="flex justify-content-center mb-3">
+        <p-tag severity="info" value="Price" />
+      </div>
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag value="Reserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="customDaysPriceReserved"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+    <div class="col-4 md:col-4 lg:col-4">
+      <div class="flex justify-content-center mb-2">
+        <p-tag severity="secondary" value="Unreserved" />
+      </div>
+      <p-inputnumber
+        class="mb-1"
+        [(ngModel)]="customDaysPriceUnreserved"
+        mode="decimal"
+        inputId="withoutgrouping"
+        [useGrouping]="false"
+      />
+    </div>
+  </div>
+  <div class="flex justify-content-end gap-2 mt-2">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="closeAddCustomDays()"
+    />
+    <p-button
+      label="Save"
+      (click)="saveCustomDaysPrice()"
+      [disabled]="!customDaysCount || loading"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  header="Library Add On"
+  [modal]="true"
+  [(visible)]="addLibraryAddOnVisible"
+  [style]="{ width: '90vw', maxWidth: '35rem' }"
+>
+  <p-fluid class="card flex flex-wrap gap-4 mb-5">
+    <div class="grid">
+      <div class="col-6">
+        <label class="font-semibold">Code :</label>
+        <input
+          type="text"
+          pInputText
+          placeholder="Enter Code"
+          [(ngModel)]="addOnCode"
+        />
+      </div>
+      <div class="col-6">
+        <label class="font-semibold" for="withoutgrouping">Label :</label>
+        <input
+          type="text"
+          pInputText
+          placeholder="Enter Label"
+          [(ngModel)]="addOnLabel"
+        />
+      </div>
+      <div class="col-6">
+        <label class="font-semibold" for="minmaxfraction">Amount :</label>
+        <p-inputnumber inputId="minmaxfraction" [(ngModel)]="addOnAmount" />
+      </div>
+      <div class="col-6">
+        <label class="font-semibold" for="minmax">Discount :</label>
+        <p-inputnumber
+          inputId="minmax"
+          mode="decimal"
+          [min]="0"
+          [max]="100"
+          [(ngModel)]="addOnDiscount"
+        />
+      </div>
+      <div class="col-6">
+        <span class="font-semibold">First Booking Only :</span>
+        <p-toggleswitch [(ngModel)]="firstBookingAddOn" />
+      </div>
+      <div class="col-6">
+        <span class="font-semibold">Mandatory :</span>
+        <p-toggleswitch [(ngModel)]="mandatoryAddOn" />
+      </div>
+    </div>
+  </p-fluid>
+  <div class="flex justify-content-end gap-2 mt-2">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="closeAddLibraryAddOn()"
+    />
+    <p-button
+      label="Save"
+      (click)="saveLibraryAddOn()"
+      [disabled]="!addOnCode || !addOnLabel || loading"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  header="Discount Configuration"
+  [modal]="true"
+  [(visible)]="discountEditVisible"
+  [style]="{ width: '90vw', maxWidth: '30rem' }"
+  class="premium-dialog"
+>
+  <div class="flex flex-column gap-5 mt-4">
+    <div class="flex flex-column gap-2">
+      <label for="discount_percent" class="font-bold text-slate-700"
+        >Discount Percentage</label
+      >
+      <p-inputnumber
+        id="discount_percent"
+        [(ngModel)]="selectedDiscount.discount_percentage"
+        suffix="%"
+        [min]="0"
+        [max]="100"
+        class="w-full"
+      />
+      <small class="text-slate-500"
+        >The percentage value to be deducted from the total amount.</small
+      >
+    </div>
+
+    <div class="flex flex-column gap-2">
+      <label for="max_limit" class="font-bold text-slate-700"
+        >Maximum Discount Limit</label
+      >
+      <p-inputnumber
+        id="max_limit"
+        [(ngModel)]="selectedDiscount.max_limit"
+        prefix="₹"
+        [min]="0"
+        class="w-full"
+      />
+      <small class="text-slate-500"
+        >The upper limit for the discount amount in Rupees.</small
+      >
+    </div>
+
+    <div
+      class="flex align-items-center justify-content-between p-3 bg-slate-50 rounded-xl"
+    >
+      <div class="flex flex-column">
+        <span class="font-bold text-slate-700">Active Status</span>
+        <span class="text-xs text-slate-500"
+          >Enable or disable this discount{{ selectedDiscount.is_active }}</span
+        >
+      </div>
+      <p-toggleswitch [(ngModel)]="selectedDiscount.is_active" />
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-2 p-3 border-t-1 border-slate-100">
+      <p-button
+        label="Cancel"
+        [text]="true"
+        severity="secondary"
+        (click)="discountEditVisible = false"
+      />
+      <p-button
+        label="Save Changes"
+        (click)="saveDiscount()"
+        [loading]="loading"
+        class="premium-btn"
+      />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-toast />
+<p-confirmpopup />

@@ -1,0 +1,142 @@
+$transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 1.5rem 2rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: $transition;
+
+  &:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.header {
+  margin-bottom: 2rem;
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #64748b;
+  }
+}
+
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.insight {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  transition: $transition;
+
+  &:hover {
+    transform: translateX(4px);
+  }
+
+  &.success {
+    background: #f0fdf4;
+    border-color: rgba(34, 197, 94, 0.1);
+    h4 { color: #166534; }
+    .icon-wrapper { color: #16a34a; }
+  }
+
+  &.warning {
+    background: #fff7ed;
+    border-color: rgba(249, 115, 22, 0.1);
+    h4 { color: #9a3412; }
+    .icon-wrapper { color: #ea580c; }
+  }
+
+  &.info {
+    background: #eff6ff;
+    border-color: rgba(59, 130, 246, 0.1);
+    h4 { color: #1e40af; }
+    .icon-wrapper { color: #2563eb; }
+  }
+}
+
+.icon-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+
+  .icon {
+    font-size: 1.25rem;
+  }
+}
+
+.content {
+  flex: 1;
+
+  h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+  }
+
+  p {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.5;
+  }
+}
+
+.recommendation {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+  }
+
+  h4 {
+    font-size: 0.9375rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  p {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.6;
+  }
+}

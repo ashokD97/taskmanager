@@ -1,0 +1,281 @@
+<div class="members-page animate-fade-in">
+  <!-- Top Dashboard Header -->
+  <div class="dashboard-header">
+    <div class="header-left">
+      <h1 class="page-title">Members</h1>
+      <span class="page-subtitle">Central Member Directory</span>
+    </div>
+
+    <div class="stats-ticker">
+      <div class="ticker-item">
+        <span class="ticker-label">Total Directory</span>
+        <span class="ticker-value text-indigo-500">{{ totalMembers }}</span>
+      </div>
+      <div class="ticker-divider"></div>
+      <div class="ticker-item">
+        <span class="ticker-label">Active Plans</span>
+        <span class="ticker-value text-emerald-500">{{ activeMembers }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (totalMembers > 0) {
+    <div class="hub-container">
+      <!-- List Side (Member Stream) -->
+      <div class="list-side">
+        <div class="search-compact">
+          <i class="pi pi-search"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            placeholder="Filter members..."
+          />
+        </div>
+
+        <div class="flex gap-2">
+          <p-selectButton
+            [options]="[
+              { label: 'All', value: 'all' },
+              { label: 'Active', value: 'active' },
+              { label: 'Expired', value: 'inactive' },
+            ]"
+            [(ngModel)]="statusFilter"
+            (onChange)="statusChange()"
+            class="compact-select-button"
+          />
+        </div>
+
+        <div class="member-stream custom-scrollbar">
+          @for (member of paginatedMembers; track member.id) {
+            <div
+              class="member-strip"
+              [class.selected]="selectedMember?.id === member.id"
+              (click)="selectMember(member)"
+            >
+              <div class="strip-avatar">
+                <p-avatar [label]="member.initials" shape="circle" />
+              </div>
+              <div class="strip-info">
+                <span class="strip-name">{{ member.name }}</span>
+                <div class="strip-meta">
+                  <span
+                    class="status-dot"
+                    [class.active]="member.isActive"
+                    [class.inactive]="!member.isActive"
+                  ></span>
+                  <span>{{ member.phone }}</span>
+                </div>
+              </div>
+              <div
+                class="strip-count"
+                [title]="member.history.length + ' Subscriptions'"
+              >
+                {{ member.history.length }}
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-mini-state text-center py-5">
+              <i class="pi pi-search text-300 text-3xl mb-2 opacity-50"></i>
+              <p class="text-400 text-sm font-bold">No results found</p>
+            </div>
+          }
+        </div>
+
+        <div class="list-pagination p-2 border-top-1 border-slate-100">
+          <p-paginator
+            [first]="first"
+            [rows]="rows"
+            [totalRecords]="filteredMembers.length"
+            (onPageChange)="onPageChange($event)"
+            [showCurrentPageReport]="false"
+            [showJumpToPageDropdown]="false"
+            [showFirstLastIcon]="false"
+            template="PrevPageLink PageLinks NextPageLink"
+          />
+        </div>
+      </div>
+
+      <!-- Hub Side (Detail View) -->
+      <div class="hub-side-container">
+        @if (selectedMember) {
+          <div class="hub-side animate-fade-in">
+            <div class="executive-identity-hub">
+              <div class="identity-content">
+                <div class="identity-main">
+                  <div class="executive-avatar">
+                    <p-avatar
+                      [label]="selectedMember.initials"
+                      shape="circle"
+                    />
+                  </div>
+                  <div class="identity-text">
+                    <h1 class="executive-name">{{ selectedMember.name }}</h1>
+                    <div class="identity-sub">
+                      <span class="sub-item">
+                        <i class="pi pi-verified text-primary mr-1"></i>
+                        Profile
+                      </span>
+                      <span
+                        class="sub-item border-left-1 border-slate-700 ml-2 pl-2"
+                      >
+                        <i class="pi pi-id-card text-primary mr-1"></i>
+                        #{{ selectedMember.id }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="status-indicator ml-auto">
+                    <span
+                      class="status-dot"
+                      [class.active]="selectedMember.isActive"
+                    ></span>
+                    <span class="status-label">{{
+                      selectedMember.isActive
+                        ? "Active Access"
+                        : "Expired Access"
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-grid">
+              <div class="bento-widget status-widget">
+                <span class="widget-label">Connectivity Status</span>
+                <div
+                  class="status-badge-lg"
+                  [class.active]="selectedMember.isActive"
+                >
+                  {{
+                    selectedMember.isActive
+                      ? "Active Plan"
+                      : "Subscription Expired"
+                  }}
+                </div>
+              </div>
+
+              <div class="bento-widget seat-widget">
+                <span class="widget-label">Primary Seat</span>
+                <div class="seat-number">
+                  {{
+                    selectedMember.history[0]?.library_seat === "0"
+                      ? "UR"
+                      : selectedMember.history[0]?.library_seat
+                  }}
+                </div>
+                <div class="widget-meta">Latest Assignment</div>
+              </div>
+
+              <div class="bento-widget contact-widget">
+                <span class="widget-label">Reach Information</span>
+                <div class="contact-item">
+                  <i class="pi pi-phone"></i>
+                  <span>{{ selectedMember.phone }}</span>
+                </div>
+                <div class="contact-item">
+                  <i class="pi pi-envelope"></i>
+                  <span>{{ selectedMember.email }}</span>
+                </div>
+              </div>
+
+              <div class="bento-widget time-widget">
+                <span class="widget-label">Slot & Expiry</span>
+                <div class="contact-item" *ngIf="selectedMember.history[0]?.library_start_time">
+                  <i class="pi pi-clock"></i>
+                  <span>{{ toAmPm(selectedMember.history[0].library_start_time) }} - {{ toAmPm(selectedMember.history[0].library_end_time) }}</span>
+                </div>
+                <div class="contact-item">
+                  <i class="pi pi-calendar-times"></i>
+                  <span class="font-bold">Expires: {{ selectedMember.lastActiveDate | date:'dd MMM yy' }}</span>
+                </div>
+              </div>
+
+              <div class="bento-widget journey-widget">
+                <h3>Subscription Journey</h3>
+                <div class="timeline-hub">
+                  @for (sub of selectedMember.history; track sub.id) {
+                    <div class="timeline-card">
+                      <div class="left-content">
+                        <span class="t-date">{{
+                          sub.parsedStart | date: "MMM yyyy"
+                        }}</span>
+                        <span class="t-type">{{
+                          sub.library_seat === "0"
+                            ? "Unreserved"
+                            : "Seat " + sub.library_seat
+                        }}</span>
+                      </div>
+                      <div class="right-content">
+                        <div class="t-time text-slate-700 font-bold">
+                          {{ sub.parsedStart | date: "dd MMM" }} -
+                          {{ sub.parsedEnd | date: "dd MMM" }}
+                        </div>
+                        <div
+                          class="t-slot text-xs text-slate-400 font-bold"
+                          *ngIf="sub.library_start_time"
+                        >
+                          {{ toAmPm(sub.library_start_time) }} -
+                          {{ toAmPm(sub.library_end_time) }}
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="no-selection-state">
+            <i class="pi pi-id-card"></i>
+            <h2>Select a member to view details</h2>
+            <p>Comprehensive history and status will appear here</p>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="empty-hub-state animate-fade-in">
+      <div class="state-card-premium">
+        <div class="neutral-orb">
+          <i class="pi pi-users"></i>
+        </div>
+        <h2 class="text-4xl font-black text-slate-900 mb-2">
+          Member Directory
+        </h2>
+        <p class="text-slate-500 mb-6 max-w-22rem text-center line-height-4">
+          Your Directory is currently empty. Initialize your dashboard by
+          establishing new memberships or seating arrangements.
+        </p>
+
+        <div class="flex flex-column gap-3 w-full max-w-18rem">
+          <button
+            pButton
+            pRipple
+            label="New Membership"
+            icon="pi pi-plus"
+            class="btn-noir w-full p-3 font-bold"
+            [routerLink]="['/subscriptions']"
+          ></button>
+          <button
+            pButton
+            pRipple
+            label="Setup Seating"
+            icon="pi pi-map"
+            class="btn-outline-noir w-full p-3 font-bold"
+            [routerLink]="['/seatings']"
+          ></button>
+        </div>
+
+        <div class="premium-footer mt-6 pt-4 border-top-1 border-slate-100">
+          <span
+            class="text-xs text-slate-400 font-black uppercase tracking-widest flex align-items-center gap-2"
+          >
+            <!-- <i class="pi pi-shield text-slate-300"></i> -->
+            {{ selectedLibrary.name }}
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+</div>

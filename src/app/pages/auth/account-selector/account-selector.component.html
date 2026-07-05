@@ -1,0 +1,53 @@
+<div class="page">
+  <!-- Header -->
+  <header @fadeDown class="header">
+    <div class="header-content">
+      <div class="user-info">
+        <div class="avatar">
+          {{ user?.name?.charAt(0) || "U" }}
+        </div>
+        <div class="text-container">
+          <h2>Welcome back, {{ user?.name }}</h2>
+          <p>Choose your account</p>
+        </div>
+      </div>
+
+      <button class="logout-btn">
+        <!-- Logout Icon -->
+        <span (click)="logout()">Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <section @fadeUp class="intro">
+      <h1>Select an Account</h1>
+      <p>
+        You have access to {{ accounts.length }} accounts. Choose one to
+        continue.
+      </p>
+    </section>
+
+    <!-- Accounts Grid -->
+    <div class="accounts-grid">
+      @for (account of accounts; track $index; let i = $index) {
+        <div
+          @fadeUp
+          [style.animationDelay.ms]="100 * (i + 2)"
+          (click)="handleAccountSelect(account)"
+        >
+          <app-account-card [name]="account.name" [type]="account.type" />
+        </div>
+      }
+    </div>
+
+    <!-- Footer -->
+    <div @fade class="footer">
+      <p>
+        Need access to another account?
+        <p-button label="Contact Support" variant="text" severity="info" />
+      </p>
+    </div>
+  </main>
+</div>

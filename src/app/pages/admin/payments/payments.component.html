@@ -1,0 +1,352 @@
+<div class="surface-ground py-5 px-5">
+  <div class="flex justify-content-between flex-wrap mb-3">
+    <div class="text-primary text-3xl font-semibold leading-normal">
+      Payments
+    </div>
+    <div>
+      <div class="">
+        <p-selectbutton
+          [options]="rangeOptions"
+          [(ngModel)]="rangeOptionValue"
+          optionLabel="label"
+          optionValue="value"
+          aria-labelledby="basic"
+          (onChange)="onTimeRangeChange()"
+        />
+      </div>
+      @if(rangeOptionValue == '3'){
+      <div class="ml-2">
+        <p-floatlabel variant="on">
+          <p-datepicker
+            [(ngModel)]="rangeDates"
+            selectionMode="range"
+            [readonlyInput]="true"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            inputId="icondisplay"
+            (onSelect)="onDateSelect($event)"
+          />
+          <label for="on_label">Select Date Range</label>
+        </p-floatlabel>
+      </div>
+      }
+    </div>
+  </div>
+  <div class="grid">
+    <div class="col-12 md:col-6 lg:col-2">
+      <div class="surface-card shadow-2 p-3 border-round">
+        <div class="flex justify-content-between mb-3">
+          <div>
+            <span class="block text-500 font-medium mb-3"
+              >Payment Recieved</span
+            >
+            <div class="text-900 font-medium text-xl">{{ totalPayment }}</div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-orange-100 border-round"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-indian-rupee text-orange-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-6 lg:col-2">
+      <div class="surface-card shadow-2 p-3 border-round">
+        <div class="flex justify-content-between mb-3">
+          <div>
+            <span class="block text-500 font-medium mb-3">Discount Given</span>
+            <div class="text-900 font-medium text-xl">{{ totalDiscount }}</div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-purple-100 border-round"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-percentage text-purple-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-6 lg:col-2">
+      <div class="surface-card shadow-2 p-3 border-round">
+        <div class="flex justify-content-between mb-3">
+          <div>
+            <span class="block text-500 font-medium mb-3">Payment Count</span>
+            <div class="text-900 font-medium text-xl">{{ totalCount }}</div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-blue-100 border-round"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-shopping-cart text-blue-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 md:col-6 lg:col-2">
+      <div class="surface-card shadow-2 p-3 border-round">
+        <div class="flex justify-content-between mb-3">
+          <div>
+            <span class="block text-500 font-medium mb-3">Payable Amount</span>
+            <div class="text-900 font-medium text-xl">
+              {{ totalPayment + totalDiscount }}
+            </div>
+          </div>
+          <div
+            class="flex align-items-center justify-content-center bg-orange-100 border-round"
+            style="width: 2.5rem; height: 2.5rem"
+          >
+            <i class="pi pi-indian-rupee text-orange-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p-tabs value="0">
+    <p-tablist>
+      <p-tab value="0">Library Payments</p-tab>
+      <p-tab value="1">Print Orders</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="0">
+        <div class="grid">
+          <div class="col-12">
+            <div class="card">
+              <p-toast />
+              <p-table
+                [value]="orders"
+                dataKey="library_id"
+                [tableStyle]="{ 'min-width': '60rem' }"
+                [expandedRowKeys]="expandedRows"
+                (onRowExpand)="onRowExpand($event)"
+                (onRowCollapse)="onRowCollapse($event)"
+              >
+                <ng-template #caption>
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <p-button
+                      label="Expand All"
+                      icon="pi pi-plus"
+                      text
+                      (onClick)="expandAll()"
+                    />
+                    <p-button
+                      label="Collapse All"
+                      icon="pi pi-minus"
+                      text
+                      (onClick)="collapseAll()"
+                    />
+                  </div>
+                </ng-template>
+                <ng-template #header>
+                  <tr>
+                    <th style="width: 5rem"></th>
+                    <th>Library Id</th>
+                    <th>Library Name</th>
+                    <th>Payment Total</th>
+                    <th>Discount Total</th>
+                    <th>Payable Amount</th>
+                    <th>Count</th>
+                    <th>Contact Name</th>
+                    <th>Contact Number</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-product let-expanded="expanded">
+                  <tr>
+                    <td>
+                      <p-button
+                        type="button"
+                        pRipple
+                        [pRowToggler]="product"
+                        [text]="true"
+                        [rounded]="true"
+                        [plain]="true"
+                        [icon]="
+                          expanded
+                            ? 'pi pi-chevron-down'
+                            : 'pi pi-chevron-right'
+                        "
+                      />
+                    </td>
+                    <td>{{ product.library_id }}</td>
+                    <td>{{ product.library_name }}</td>
+                    <td>{{ product.payment_total | number : "1.2-2" }}</td>
+                    <!-- <td>{{ product.price | currency : 'USD' }}</td> -->
+                    <td>{{ product.discount_total | number : "1.2-2" }}</td>
+                    <td class="text-orange-500">
+                      {{
+                        product.discount_total + product.payment_total
+                          | number : "1.2-2"
+                      }}
+                    </td>
+                    <td>{{ product.count }}</td>
+                    <td>{{ product.contact_name }}</td>
+                    <td>{{ product.contact_number }}</td>
+                    <!-- <td><p-rating [ngModel]="product.rating" [readonly]="true" /></td> -->
+                    <!-- <td>
+                    <p-tag [value]="product.inventoryStatus" [severity]="getSeverity(product.inventoryStatus)" />
+                </td> -->
+                  </tr>
+                </ng-template>
+                <ng-template #expandedrow let-product>
+                  <tr class="bg-blue-100">
+                    <td colspan="9">
+                      <div class="p-4">
+                        <h4>Orders for {{ product.library_name }}</h4>
+                        <p-table
+                          [value]="product.orders"
+                          dataKey="id"
+                          class="bg-blue-100"
+                        >
+                          <ng-template #header>
+                            <tr>
+                              <th>Id</th>
+                              <th>Customer Name</th>
+                              <th>Customer Phone</th>
+                              <th>Seat</th>
+                              <th>Payment Amount</th>
+                              <th>Discount Amount</th>
+                              <th>Coupon Used</th>
+                            </tr>
+                          </ng-template>
+                          <ng-template #body let-order>
+                            <tr>
+                              <td>{{ order.customer_id }}</td>
+                              <td>{{ order.customer_name }}</td>
+                              <td>{{ order.customer_phone }}</td>
+                              <td>{{ order.library_seat }}</td>
+                              <td>{{ order.payment_amount }}</td>
+                              <td>{{ order.discount_amount }}</td>
+                              <td>{{ order.coupon_used }}</td>
+                              <!-- <td>
+                                        <p-tag [value]="order.status" [severity]="getStatusSeverity(order.status)" />
+                                    </td>
+                                    <td><p-button type="button" icon="pi pi-search" /></td> -->
+                            </tr>
+                          </ng-template>
+                          <ng-template #emptymessage>
+                            <tr>
+                              <td colspan="6">
+                                There are no order for this product yet.
+                              </td>
+                            </tr>
+                          </ng-template>
+                        </p-table>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </div>
+      </p-tabpanel>
+      <p-tabpanel value="1">
+        <div class="grid">
+          <div class="col-12">
+            <div class="card">
+              <p-toast />
+              <p-table
+                [value]="printOrders"
+                dataKey="library_id"
+                [tableStyle]="{ 'min-width': '60rem' }"
+                [expandedRowKeys]="expandedRows"
+                (onRowExpand)="onRowExpand($event)"
+                (onRowCollapse)="onRowCollapse($event)"
+              >
+                <ng-template #header>
+                  <tr>
+                    <th style="width: 5rem"></th>
+                    <th>Library Id</th>
+                    <th>Library Name</th>
+                    <th>Payment Total</th>
+                    <th>Discount Total</th>
+                    <th>Payable Amount</th>
+                    <th>Count</th>
+                    <th>Contact Name</th>
+                    <th>Contact Number</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-product let-expanded="expanded">
+                  <tr>
+                    <td>
+                      <p-button
+                        type="button"
+                        pRipple
+                        [pRowToggler]="product"
+                        [text]="true"
+                        [rounded]="true"
+                        [plain]="true"
+                        [icon]="
+                          expanded
+                            ? 'pi pi-chevron-down'
+                            : 'pi pi-chevron-right'
+                        "
+                      />
+                    </td>
+                    <td>{{ product.library_id }}</td>
+                    <td>{{ product.library_name }}</td>
+                    <td>{{ product.payment_total | number : "1.2-2" }}</td>
+                    <td>{{ product.discount_total | number : "1.2-2" }}</td>
+                    <td class="text-orange-500">
+                      {{
+                        product.discount_total + product.payment_total
+                          | number : "1.2-2"
+                      }}
+                    </td>
+                    <td>{{ product.count }}</td>
+                    <td>{{ product.contact_name }}</td>
+                    <td>{{ product.contact_number }}</td>
+                  </tr>
+                </ng-template>
+                <ng-template #expandedrow let-product>
+                  <tr class="bg-blue-100">
+                    <td colspan="9">
+                      <div class="p-4">
+                        <h4>Orders for {{ product.library_name }}</h4>
+                        <p-table
+                          [value]="product.printOrders"
+                          dataKey="id"
+                          class="bg-blue-100"
+                        >
+                          <ng-template #header>
+                            <tr>
+                              <th>Id</th>
+                              <th>Customer Name</th>
+                              <th>Customer Phone</th>
+                              <th>Seat</th>
+                              <th>Payment Amount</th>
+                            </tr>
+                          </ng-template>
+                          <ng-template #body let-order>
+                            <tr>
+                              <td>{{ order.customer_id }}</td>
+                              <td>{{ order.customer_name }}</td>
+                              <td>{{ order.customer_phone }}</td>
+                              <td>{{ order.library_seat }}</td>
+                              <td>{{ order.payment_amount }}</td>
+                            </tr>
+                          </ng-template>
+                          <ng-template #emptymessage>
+                            <tr>
+                              <td colspan="6">
+                                There are no order for this product yet.
+                              </td>
+                            </tr>
+                          </ng-template>
+                        </p-table>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</div>
+
+@if(loading){
+<app-loader />
+}

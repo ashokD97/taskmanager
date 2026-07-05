@@ -1,0 +1,9 @@
+.infoTag{
+    font-size: larger;
+}
+
+::ng-deep{
+    .seatAllocatePanel .p-panel {
+       height: 100%;
+    }
+}

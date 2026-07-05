@@ -1,0 +1,793 @@
+@if (deviceData?.deviceId) {
+  <div class="dashboard-container px-2 md:px-4 lg:px-4 py-4">
+    <!-- 1. Header Section -->
+    <div
+      class="dashboard-header flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center gap-4"
+    >
+      <div class="flex-1">
+        <div class="flex align-items-center gap-2 mb-2">
+          <span
+            class="text-muted-color font-semibold uppercase text-xs tracking-wider"
+          >
+            QR Attendance System
+          </span>
+          <p-tag
+            [severity]="isDeviceOnline ? 'success' : 'secondary'"
+            class="status-tag"
+          >
+            <div class="flex align-items-center gap-2 px-1">
+              <i class="pi pi-circle-fill text-[8px]"></i>
+              <span>{{ isDeviceOnline ? "Live" : "Offline" }}</span>
+            </div>
+          </p-tag>
+        </div>
+        <h1 class="text-3xl font-black text-900 m-0 leading-tight">
+          {{ selectedLibrary?.name }}
+        </h1>
+        <div class="flex align-items-center gap-3 mt-3">
+          <div class="flex align-items-center gap-2 text-sm text-600">
+            <i class="pi pi-box"></i>
+            <span>Device: {{ deviceData?.deviceId }}</span>
+          </div>
+          @if (!isDeviceOnline) {
+            <div class="flex align-items-center gap-2 text-sm text-500">
+              <i class="pi pi-clock"></i>
+              <span>Last Seen: {{ deviceData?.lastSeen | date: "short" }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div
+        class="flex align-items-center gap-3 bg-white p-2 border-round-xl shadow-sm border-1 border-50"
+      >
+        <div class="p-2 bg-primary-50 border-round-lg">
+          <i class="pi pi-calendar text-primary"></i>
+        </div>
+        <div class="flex flex-column">
+          <span class="text-xs font-bold text-500 uppercase"
+            >Viewing Data for</span
+          >
+          <p-datepicker
+            [(ngModel)]="date"
+            [iconDisplay]="'input'"
+            [showIcon]="false"
+            variant="filled"
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            class="header-datepicker"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Bento Stats Grid -->
+    <div class="bento-grid">
+      <div class="stat-card">
+        <div class="stat-icon primary">
+          <i class="pi pi-sign-in"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Total Check-ins</div>
+          <div class="stat-value">{{ totalCheckIns }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="pi pi-users"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Unique Members</div>
+          <div class="stat-value">{{ uniqueUsers }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon info">
+          <i class="pi pi-bolt"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Peak Activity</div>
+          <div class="stat-value">{{ peakHour || "00:00" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Navigation Tabs -->
+    <p-tabs value="0" [scrollable]="true">
+      <p-tablist>
+        <p-tab value="0">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-chart-bar"></i>
+            <span>Activity Overview</span>
+          </div>
+        </p-tab>
+        <p-tab value="1">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-th-large"></i>
+            <span>Library Map</span>
+          </div>
+        </p-tab>
+        <p-tab value="2">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-sliders-h"></i>
+            <span>Control Center</span>
+          </div>
+        </p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+        <!-- Activity Panel -->
+        <p-tabpanel value="0">
+          <div class="grid mt-3">
+            <!-- 1. Full-Width Chart -->
+            <div class="col-12">
+              <p-card header="Hourly Scan Velocity">
+                <div class="chart-wrapper" style="height: 350px">
+                  <app-bar-chart [dataSet]="hourlyCheckinChartDataset" />
+                </div>
+              </p-card>
+            </div>
+
+            <!-- 2. Recent Check-ins -->
+            <div class="col-12 lg:col-6">
+              <p-card header="Recent Check-ins">
+                <p-table
+                  #dt2
+                  [value]="checkInsData"
+                  [paginator]="true"
+                  [rows]="8"
+                  [globalFilterFields]="['name', 'phone']"
+                  responsiveLayout="scroll"
+                  class="modern-table"
+                >
+                  <ng-template #caption>
+                    <div class="flex justify-content-end mb-2">
+                      <p-iconfield iconPosition="left">
+                        <p-inputicon class="pi pi-search" />
+                        <input
+                          pInputText
+                          type="text"
+                          (input)="
+                            dt2.filterGlobal(
+                              $any($event).target.value,
+                              'contains'
+                            )
+                          "
+                          placeholder="Search members..."
+                          class="p-inputtext-sm w-full"
+                        />
+                      </p-iconfield>
+                    </div>
+                  </ng-template>
+                  <ng-template #header>
+                    <tr>
+                      <th>Member</th>
+                      <th>Time</th>
+                      <th>Seat</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-product>
+                    <tr>
+                      <td>
+                        <div class="flex flex-column">
+                          <span class="font-bold text-900">{{
+                            product?.name
+                          }}</span>
+                          <span class="text-xs text-500">{{
+                            product?.phone
+                          }}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <p-tag
+                          severity="secondary"
+                          [value]="(product?.ts | date: 'hh:mm a') || ''"
+                          [rounded]="true"
+                        />
+                      </td>
+                      <td>
+                        <span class="text-sm font-medium text-600"
+                          >Seat {{ product?.seat || "N/A" }}</span
+                        >
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </p-card>
+            </div>
+
+            <!-- 3. Restricted Scans -->
+            <div class="col-12 lg:col-6">
+              <p-card header="Blocked Entries">
+                @if (restrictedScansData.length > 0) {
+                  <p-table
+                    #dtRestricted
+                    [value]="restrictedScansData"
+                    [paginator]="true"
+                    [rows]="8"
+                    [globalFilterFields]="['name', 'phone', 'reason']"
+                    responsiveLayout="scroll"
+                    class="modern-table restricted-table"
+                  >
+                    <ng-template #caption>
+                      <div class="flex justify-content-end mb-2">
+                        <p-iconfield iconPosition="left">
+                          <p-inputicon class="pi pi-search" />
+                          <input
+                            pInputText
+                            type="text"
+                            (input)="
+                              dtRestricted.filterGlobal(
+                                $any($event).target.value,
+                                'contains'
+                              )
+                            "
+                            placeholder="Search members..."
+                            class="p-inputtext-sm w-full"
+                          />
+                        </p-iconfield>
+                      </div>
+                    </ng-template>
+                    <ng-template #header>
+                      <tr>
+                        <th>Member</th>
+                        <th>Time</th>
+                        <th>Reason</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template #body let-scan>
+                      <tr>
+                        <td>
+                          <div class="flex flex-column">
+                            <span class="font-bold text-900">{{
+                              scan?.name
+                            }}</span>
+                            <span class="text-xs text-500">{{
+                              scan?.phone
+                            }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="text-sm">{{
+                            scan?.ts | date: "hh:mm a"
+                          }}</span>
+                        </td>
+                        <td>
+                          <p-tag
+                            severity="danger"
+                            [value]="scan?.reason || 'Denied'"
+                            [rounded]="true"
+                          />
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                } @else {
+                  <div
+                    class="flex flex-column align-items-center justify-content-center py-8 text-500"
+                  >
+                    <i class="pi pi-shield text-4xl mb-3"></i>
+                    <span>No restricted scans recorded today</span>
+                  </div>
+                }
+              </p-card>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <!-- Map Panel -->
+        <p-tabpanel value="1">
+          <div class="grid mt-2">
+            <div class="col-12">
+              <div class="attendance-heatmap-container">
+                <div
+                  class="flex align-items-center justify-content-between mb-4"
+                >
+                  <h3 class="m-0 text-xl font-bold">
+                    Real-time Seat Occupancy
+                  </h3>
+                  <div class="flex align-items-center gap-4">
+                    <div class="legend-item flex align-items-center">
+                      <div class="legend-box occupied"></div>
+                      <span>Present</span>
+                    </div>
+                    <div class="legend-item flex align-items-center">
+                      <div class="legend-box empty"></div>
+                      <span>Available</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="seat-grid">
+                  @for (seat of seatsGrid; track seat.seatNumber) {
+                    <div
+                      class="seat-box"
+                      [ngClass]="{ occupied: seat.occupied }"
+                      [pTooltip]="seat.tooltip"
+                      tooltipPosition="top"
+                      [escape]="false"
+                    >
+                      {{ seat.seatNumber }}
+                    </div>
+                  }
+                </div>
+
+                <div class="flex justify-content-center mt-5">
+                  <p-button
+                    label="View Seat Layout"
+                    icon="pi pi-map"
+                    (click)="layoutVisible = true"
+                    [outlined]="true"
+                    severity="secondary"
+                    class="p-button-rounded"
+                  />
+                </div>
+              </div>
+
+              <p-table
+                #dt3
+                [columns]="cols"
+                [exportFilename]="exportFilename"
+                [value]="attendanceData"
+                [paginator]="true"
+                [rows]="10"
+                [globalFilterFields]="['name', 'phone']"
+                class="modern-table"
+              >
+                <ng-template #caption>
+                  <div
+                    class="flex align-items-center justify-content-between mb-3"
+                  >
+                    <span class="text-lg font-bold">Daily Log</span>
+                    <div class="flex gap-2">
+                      <p-iconfield iconPosition="left">
+                        <p-inputicon class="pi pi-search" />
+                        <input
+                          pInputText
+                          type="text"
+                          (input)="
+                            dt3.filterGlobal(
+                              $any($event).target.value,
+                              'contains'
+                            )
+                          "
+                          placeholder="Search..."
+                          class="p-inputtext-sm w-12rem"
+                        />
+                      </p-iconfield>
+                      @if (isAdmin) {
+                        <p-button
+                          icon="pi pi-download"
+                          label="Export"
+                          (click)="exportAll()"
+                          severity="secondary"
+                          [outlined]="true"
+                          size="small"
+                        />
+                      }
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template #header let-columns>
+                  <tr>
+                    @for (col of columns; track col.field) {
+                      <th>{{ col.header }}</th>
+                    }
+                  </tr>
+                </ng-template>
+                <ng-template #body let-product let-columns="columns">
+                  <tr>
+                    @for (col of columns; track col.field) {
+                      <td>
+                        @if (col.field === "first" || col.field === "last") {
+                          <span class="font-medium">
+                            {{
+                              product[col.field]
+                                ? (product[col.field] | date: "shortTime")
+                                : "-"
+                            }}
+                          </span>
+                        } @else {
+                          {{ product[col.field] }}
+                        }
+                      </td>
+                    }
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <!-- Settings Panel -->
+        <p-tabpanel value="2">
+          <div class="max-w-30rem mx-auto mt-4 settings-panel">
+            <div class="settings-card">
+              <div class="settings-info">
+                <h4>Strict Enforcement Mode</h4>
+                <p>Allow entry only for members with active seat bookings.</p>
+              </div>
+              <p-toggleswitch
+                [(ngModel)]="strictModeEnabled"
+                (onChange)="toggleStrictMode($event)"
+              />
+            </div>
+
+            <div class="action-grid">
+              <div class="action-btn" (click)="generateDialogVisible = true">
+                <i class="pi pi-qrcode"></i>
+                <span>Member QR</span>
+              </div>
+              <div
+                class="action-btn"
+                (click)="generateWifiQRDialogVisible = true"
+              >
+                <i class="pi pi-wifi"></i>
+                <span>Connect WiFi</span>
+              </div>
+            </div>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+
+    <app-seat-layout
+      [visible]="layoutVisible"
+      [libraryId]="selectedLibrary?.id"
+      (close)="closeLayout($event)"
+    />
+  </div>
+} @else {
+  <div class="full-page-showcase">
+    <!-- 1. MAIN HERO SECTION -->
+    <section class="showcase-hero-section">
+      <div class="showcase-bg-layer"></div>
+      <div class="compact-container">
+        <div class="compact-left">
+          <div class="pro-badge">
+            <span class="material-symbols-outlined">verified</span>
+            INDUSTRIAL IOT HARDWARE
+          </div>
+          <h1 class="compact-title">
+            mywebsite QR based Scanner. <br />
+            <span class="gradient-text">Precision. Integrated.</span>
+          </h1>
+          <p class="compact-desc">
+            The next generation of automated entry management. Precision
+            hardware meets seamless cloud automation for your business.
+          </p>
+
+          <div class="compact-actions">
+            <button class="btn-primary-compact">
+              <i class="pi pi-cart-plus"></i> Buy Now
+            </button>
+            <button class="btn-outline-compact">
+              Request Demo <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="compact-right">
+          <div class="device-showcase-visual large">
+            <div class="device-image-wrapper">
+              <img
+                src="/images/qr_device.png"
+                alt="BMS Access Pro"
+                class="product-img"
+              />
+              <div class="scan-overlay-line"></div>
+            </div>
+
+            <!-- Orbiting Icons Inspired by Access Control -->
+            <div class="orbit-icon orb-1">
+              <span class="material-symbols-outlined">qr_code_scanner</span>
+            </div>
+            <div class="orbit-icon orb-2">
+              <span class="material-symbols-outlined">lock_open</span>
+            </div>
+            <div class="orbit-icon orb-3">
+              <span class="material-symbols-outlined">cloud_done</span>
+            </div>
+            <div class="pulse-wave"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. WORKFLOW SECTION -->
+    <section class="workflow-section">
+      <div class="section-container">
+        <div class="section-header-simple">
+          <span>Seamless Operation</span>
+          <h2>How it Works</h2>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-step">
+            <div class="step-num">01</div>
+            <div class="step-icon">
+              <span class="material-symbols-outlined">qr_code_2</span>
+            </div>
+            <h3>Quick Scan</h3>
+            <p>
+              Member presents their unique QR code to the QR scanner device.
+            </p>
+          </div>
+          <div class="workflow-step">
+            <div class="step-num">02</div>
+            <div class="step-icon">
+              <span class="material-symbols-outlined">verified_user</span>
+            </div>
+            <h3>Live Validation</h3>
+            <p>System verifies membership and validity instantly.</p>
+          </div>
+          <div class="workflow-step">
+            <div class="step-num">03</div>
+            <div class="step-icon">
+              <span class="material-symbols-outlined">receipt_long</span>
+            </div>
+            <h3>Auto Logging</h3>
+            <p>
+              Partner portal is updated instantly with 100% accurate attendance
+              logs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TECHNICAL SPECIFICATIONS -->
+    <section class="specs-section">
+      <div class="section-container">
+        <div class="specs-card-main">
+          <div class="specs-header">
+            <h3>Technical Specifications</h3>
+            <p>Built for durability and high-traffic environments.</p>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-tile">
+              <span class="material-symbols-outlined">speed</span>
+              <div class="spec-info">
+                <strong>0.2s Speed</strong>
+                <p>Industrial validation</p>
+              </div>
+            </div>
+            <div class="spec-tile">
+              <span class="material-symbols-outlined">wifi_tethering</span>
+              <div class="spec-info">
+                <strong>Dual-Band</strong>
+                <p>WiFi</p>
+              </div>
+            </div>
+            <div class="spec-tile">
+              <span class="material-symbols-outlined">display_settings</span>
+              <div class="spec-info">
+                <strong>OLED Status</strong>
+                <p>Real-time feedback</p>
+              </div>
+            </div>
+            <div class="spec-tile">
+              <span class="material-symbols-outlined"
+                >security_update_good</span
+              >
+              <div class="spec-info">
+                <strong>OTA Updates</strong>
+                <p>Always improving</p>
+              </div>
+            </div>
+            <div class="spec-tile">
+              <span class="material-symbols-outlined"
+                >settings_input_composite</span
+              >
+              <div class="spec-info">
+                <strong>Authenticated</strong>
+                <p>Advanced QR technology</p>
+              </div>
+            </div>
+            <div class="spec-tile">
+              <span class="material-symbols-outlined">shield_moon</span>
+              <div class="spec-info">
+                <strong>Night Mode</strong>
+                <p>High contrast IR</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FINAL CTA -->
+    <section class="final-cta-section">
+      <div class="section-container">
+        <div class="cta-banner">
+          <h2>Ready to elevate your experience?</h2>
+          <p>Get the hardware that powers the world's smartest sofftware.</p>
+          <div class="cta-actions">
+            <button class="btn-buy-large">Choose Your Plan</button>
+            <button class="btn-contact-large">Contact Sales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+<p-dialog
+  header="Generate QR Code"
+  [modal]="true"
+  [(visible)]="generateDialogVisible"
+  [style]="{ width: '40rem' }"
+  [closeIconTemplate]="closeIcon"
+>
+  <div class="flex flex-column gap-4 mb-4">
+    <div class="flex pt-2 justify-content-center">
+      <p-autocomplete
+        [(ngModel)]="searchValue"
+        [suggestions]="subscriptions"
+        (completeMethod)="search($event)"
+        placeholder="Search name or phone"
+        [style]="{ width: '25rem' }"
+        class="searchSubscription"
+        optionLabel="customer_name"
+      >
+        <ng-template let-user #item>
+          <div
+            class="flex flex-column items-center gap-2 w-full"
+            (click)="selectSubscription(user)"
+          >
+            <div class="font-semibold">
+              {{ user.customer_name }} |
+              {{
+                user.library_seat
+                  ? "Seat Number - " + user.library_seat
+                  : "Unreserved"
+              }}
+            </div>
+            <div class="text-sm">
+              {{ user.customer_phone || user.customer_email }}
+            </div>
+          </div>
+        </ng-template>
+      </p-autocomplete>
+    </div>
+    <div class="flex flex-column justify-content-center">
+      @if (qrData) {
+        <div
+          #captureElement
+          id="captureArea"
+          class="flex justify-content-center"
+        >
+          <p-card [style]="{ width: '25rem', overflow: 'hidden' }">
+            <ng-template #header>
+              <qrcode
+                [qrdata]="qrData"
+                [width]="400"
+                [errorCorrectionLevel]="'M'"
+              ></qrcode>
+            </ng-template>
+            <ng-template #title>
+              {{ selectedSubscription?.customer_name }}
+            </ng-template>
+            <ng-template #subtitle>
+              Seat Number :
+              {{ selectedSubscription?.library_seat || "Unreserved" }}
+            </ng-template>
+            <ng-template #footer>
+              <div class="flex gap-4 mt-1 justify-content-between">
+                <div>
+                  Start :
+                  <span class="font-bold">{{
+                    selectedSubscription?.order_start_date | date
+                  }}</span>
+                </div>
+                <div>
+                  End:
+                  <span class="font-bold">{{
+                    selectedSubscription?.order_end_date | date
+                  }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-card>
+        </div>
+
+        <div class="flex justify-content-center gap-4 mt-4">
+          <p-button label="Print QR" severity="primary" (click)="printQR()" />
+          <p-button
+            label="Download"
+            severity="contrast"
+            (click)="downloadQR()"
+          />
+        </div>
+      } @else {
+        <div class="flex flex-column justify-content-center my-5">
+          <div class="flex justify-content-center">
+            <i class="pi pi-qrcode text-8xl"></i>
+          </div>
+          <div class="my-5 text-center">QR Code will be Visible here.</div>
+        </div>
+      }
+    </div>
+  </div>
+</p-dialog>
+<ng-template #closeIcon>
+  <i class="pi pi-times" (click)="clearDialogData()"></i>
+</ng-template>
+
+<!-- generate wifi QR Dialog  -->
+<p-dialog
+  header="Generate WiFi QR Code"
+  [modal]="true"
+  [(visible)]="generateWifiQRDialogVisible"
+  [style]="{ width: '40rem' }"
+  [closeIconTemplate]="closeIconWiFi"
+>
+  <div class="flex flex-column gap-4 mb-4">
+    <div class="flex pt-2 justify-content-center gap-2">
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="ssidName"
+        placeholder="Enter WiFi Name/SSID"
+      />
+      <input
+        type="text"
+        pInputText
+        [(ngModel)]="ssidPassword"
+        placeholder="Enter WiFi Password"
+      />
+      <p-button
+        label="Generate QR"
+        class="primary"
+        (click)="generateWifiQR()"
+      />
+    </div>
+    <div class="flex flex-column justify-content-center">
+      @if (wifiQRData) {
+        <div
+          #captureWiFiElement
+          id="captureArea"
+          class="flex justify-content-center"
+        >
+          <p-card [style]="{ width: '25rem', overflow: 'hidden' }">
+            <ng-template #header>
+              <qrcode
+                [qrdata]="wifiQRData"
+                [width]="400"
+                [errorCorrectionLevel]="'M'"
+              ></qrcode>
+            </ng-template>
+          </p-card>
+        </div>
+
+        <div class="flex justify-content-center gap-4 mt-4">
+          <p-button
+            label="Print QR"
+            severity="primary"
+            (click)="printQR(true)"
+          />
+          <p-button
+            label="Download"
+            severity="contrast"
+            (click)="downloadQR(true)"
+          />
+        </div>
+      } @else {
+        <div class="flex flex-column justify-content-center my-5">
+          <div class="flex justify-content-center">
+            <i class="pi pi-qrcode text-8xl"></i>
+          </div>
+          <div class="my-5 text-center">QR Code will be Visible here.</div>
+        </div>
+      }
+    </div>
+  </div>
+</p-dialog>
+<ng-template #closeIconWiFi>
+  <i class="pi pi-times" (click)="clearDialogData()"></i>
+</ng-template>
+
+@if (loading) {
+  <app-loader />
+}

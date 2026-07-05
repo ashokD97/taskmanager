@@ -1,0 +1,21 @@
+#sidePanel {
+    width: 58px;
+}
+
+#sidePanel:hover {
+    width: 200px !important;
+}
+
+// .superAdminContainer {
+    // height: 100vh;
+// }
+
+::ng-deep {
+    p-menu>.p-menu {
+        border: none !important;
+    }
+    .activeLink {
+        background: #f1f5f9;
+        color: #2697b2;
+    }
+}

@@ -1,0 +1,272 @@
+<div class="premium-complaints-wrapper">
+  <!-- Modern Header with Glassmorphism -->
+  <header class="glass-header">
+    <div class="header-content">
+      <div class="title-block">
+        <span class="eyebrow"><i class="pi pi-sparkles"></i> Support Hub</span>
+        <h1>Complaints <span class="gradient-text">Intelligence</span></h1>
+        <p class="subtitle">
+          Streamline your resolutions and maintain customer satisfaction.
+        </p>
+      </div>
+
+      <!-- Segmented Control for View Switching -->
+      <!-- <div class="segmented-control">
+          <div
+            class="sc-bg"
+            [class.business-active]="activeView === 'business'"
+          ></div>
+          <button
+            class="sc-btn"
+            [class.active]="activeView === 'user'"
+            (click)="setView('user')"
+          >
+            <i class="pi pi-user"></i> User View
+          </button>
+          <button
+            class="sc-btn"
+            [class.active]="activeView === 'business'"
+            (click)="setView('business')"
+          >
+            <i class="pi pi-chart-pie"></i> Admin Dashboard
+          </button>
+        </div> -->
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ======================= -->
+    <!-- USER VIEW               -->
+    <!-- ======================= -->
+    <div class="view-panel user-view" *ngIf="activeView === 'user'">
+      <div class="reporting-hero">
+        <div class="reporting-content">
+          <div class="badge-tag">Quick Reporting</div>
+          <h2>We're here to <span class="highlight">help.</span></h2>
+          <p>
+            Select an issue category below to quickly notify the administration.
+            Your comfort is our priority.
+          </p>
+
+          <div class="category-grid">
+            <div class="cat-card" *ngFor="let cat of categories">
+              <div class="cat-icon-wrapper">
+                <i class="pi {{ cat.icon }}"></i>
+              </div>
+              <h3>{{ cat.title }}</h3>
+              <p>{{ cat.description }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="reporting-illustration">
+          <!-- Abstract premium visual -->
+          <div class="abstract-shape shape-1"></div>
+          <div class="abstract-shape shape-2"></div>
+          <div class="glass-card-mock">
+            <div class="mock-line short"></div>
+            <div class="mock-line long"></div>
+            <div class="mock-btn"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= -->
+    <!-- BUSINESS VIEW           -->
+    <!-- ======================= -->
+    <div class="view-panel business-view" *ngIf="activeView === 'business'">
+      <!-- Quick Stats Widgets -->
+      <div class="stats-row">
+        <div class="stat-widget">
+          <div class="sw-icon blue"><i class="pi pi-inbox"></i></div>
+          <div class="sw-info">
+            <span class="sw-label">Total Complaints</span>
+            <span class="sw-value">{{ totalComplaints }}</span>
+          </div>
+        </div>
+        <div class="stat-widget">
+          <div class="sw-icon orange"><i class="pi pi-clock"></i></div>
+          <div class="sw-info">
+            <span class="sw-label">Open & In Progress</span>
+            <span class="sw-value">{{ openComplaints }}</span>
+          </div>
+        </div>
+        <div class="stat-widget">
+          <div class="sw-icon green"><i class="pi pi-check-circle"></i></div>
+          <div class="sw-info">
+            <span class="sw-label">Resolved Issues</span>
+            <span class="sw-value">{{ resolvedComplaints }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights Section -->
+      <div class="insights-grid" *ngIf="allComplaints.length > 0">
+        <!-- Monthly Trend -->
+        <div class="insight-card">
+          <div class="ic-header">
+            <div class="ic-title">
+              <i class="pi pi-chart-bar"></i>
+              <h4>Monthly Trend</h4>
+            </div>
+            <span class="ic-subtitle">Last 6 Months</span>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-col" *ngFor="let m of complaintsByMonth">
+              <div class="bar-wrapper">
+                <div class="bar-fill" [style.height.%]="m.heightPercentage">
+                  <div class="bar-tooltip">{{ m.count }}</div>
+                </div>
+              </div>
+              <span class="bar-label">{{ m.shortMonth }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categorization -->
+        <div class="insight-card">
+          <div class="ic-header">
+            <div class="ic-title">
+              <i class="pi pi-chart-pie"></i>
+              <h4>Categorization</h4>
+            </div>
+            <span class="ic-subtitle">By Type</span>
+          </div>
+          <div class="type-list">
+            <div class="type-item" *ngFor="let t of complaintsByType">
+              <div class="ti-info">
+                <span class="ti-name">{{ t.type }}</span>
+                <span class="ti-count">{{ t.count }}</span>
+              </div>
+              <div class="ti-progress">
+                <div
+                  class="ti-fill"
+                  [style.width.%]="t.percentage"
+                  [style.background]="t.color"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket Dashboard -->
+      <div class="dashboard-container flex-wrap">
+        <div class="dashboard-header">
+          <h3 class="mr-3">Active Tickets</h3>
+          <div class="dashboard-actions flex-wrap">
+            <!-- Search Wrapper -->
+            <div class="search-wrapper">
+              <i class="pi pi-search"></i>
+              <input
+                type="text"
+                placeholder="Search by name, phone or issue..."
+                [(ngModel)]="searchQuery"
+              />
+            </div>
+
+            <!-- Date Range Filter -->
+            <div class="date-filter-wrapper">
+              <p-datepicker
+                [(ngModel)]="dateRange"
+                selectionMode="range"
+                [readonlyInput]="true"
+                placeholder="Select Date Range"
+                [showIcon]="true"
+                iconDisplay="input"
+              ></p-datepicker>
+            </div>
+
+            <div class="filter-wrapper action-btn">
+              <i class="pi pi-filter"></i>
+              <select (change)="onFilterChange($event)" [value]="filterStatus">
+                <option value="all">All Statuses</option>
+                <option *ngFor="let opt of statusOptions" [value]="opt">
+                  {{ formatStatus(opt) | titlecase }}
+                </option>
+              </select>
+            </div>
+            <button class="action-btn" (click)="exportToCSV()">
+              <i class="pi pi-download"></i> Export
+            </button>
+
+            <button
+              class="action-btn clear-btn"
+              *ngIf="searchQuery || filterStatus !== 'all' || dateRange"
+              (click)="clearFilters()"
+            >
+              <i class="pi pi-times-circle"></i> Clear
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="ticket-list"
+          *ngIf="displayedComplaints.length > 0; else noComplaints"
+        >
+          <div
+            class="ticket-card"
+            *ngFor="let complaint of displayedComplaints"
+          >
+            <div class="ticket-user">
+              <div class="avatar">
+                {{
+                  complaint.userId
+                    ? getInitials(this.userIds[complaint.userId]?.name)
+                    : "??"
+                }}
+              </div>
+              <div class="user-meta">
+                <span class="uid">
+                  {{ this.userIds[complaint.userId]?.name }}</span
+                >
+                <span class="sid">{{
+                  this.userIds[complaint.userId]?.phone
+                }}</span>
+              </div>
+            </div>
+
+            <div class="ticket-details">
+              <span class="type-pill">{{ complaint.type }}</span>
+              <p class="desc">
+                {{ complaint.description || "No description provided." }}
+              </p>
+              <span class="time"
+                ><i class="pi pi-calendar"></i>
+                {{ formatDate(complaint.createdAt) }}</span
+              >
+            </div>
+
+            <div class="ticket-action">
+              <div
+                class="custom-select-wrapper"
+                [ngClass]="getStatusClass(complaint.status)"
+              >
+                <div class="status-dot"></div>
+                <select
+                  [ngModel]="complaint.status"
+                  (change)="updateStatus(complaint, $event)"
+                >
+                  <option *ngFor="let opt of statusOptions" [value]="opt">
+                    {{ formatStatus(opt) | titlecase }}
+                  </option>
+                </select>
+                <i class="pi pi-angle-down drop-icon"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noComplaints>
+          <div class="empty-dashboard">
+            <div class="empty-blob">
+              <i class="pi pi-check-circle"></i>
+            </div>
+            <h4>All Caught Up!</h4>
+            <p>No complaints found matching the current filters.</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </main>
+</div>

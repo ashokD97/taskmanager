@@ -1,0 +1,24 @@
+<div class="stats-grid">
+  <div class="stat-card" *ngFor="let stat of stats()">
+    <div class="stat-content">
+      <div>
+        <p class="label">{{ stat.label }}</p>
+        <p class="value">{{ stat.value }}</p>
+      </div>
+
+      <!-- Icon -->
+      <div class="icon-wrapper" [ngClass]="stat.color">
+        <!-- OPTION A: Lucide Angular -->
+        <!--
+        <lucide-icon
+          [name]="stat.icon"
+          size="24"
+        ></lucide-icon>
+        -->
+
+        <!-- OPTION B: CSS / SVG fallback -->
+        <i class="icon" [attr.data-icon]="stat.icon"></i>
+      </div>
+    </div>
+  </div>
+</div>

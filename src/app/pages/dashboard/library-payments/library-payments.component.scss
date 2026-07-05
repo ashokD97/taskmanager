@@ -1,0 +1,490 @@
+// Premium Design Variables
+$primary: #6366f1;
+$emerald: #10b981;
+$amber: #f59e0b;
+$rose: #f43f5e;
+$indigo: #4f46e5;
+$slate: #64748b;
+$glass-bg: rgba(255, 255, 255, 0.7);
+$glass-border: rgba(226, 232, 240, 0.8);
+
+:host {
+  --p-tabs-tabpanel-padding: 20px 0px !important;
+}
+
+.payments-page {
+  background-color: #f8fafc;
+  min-height: 100vh;
+
+  .glass-surface {
+    background: $glass-bg;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid $glass-border;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+  }
+
+  .enhanced-card {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.04),
+      0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .page-header {
+    position: relative;
+    z-index: 1001; // Ensure headers and pickers stay above cards
+
+    .breadcrumb {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      letter-spacing: 0.025em;
+    }
+    .library-badge {
+      background: rgba($primary, 0.1);
+      color: $primary;
+      padding: 0.25rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  }
+
+  // Statistics Grid
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+
+    .stat-glass-card {
+      @extend .enhanced-card;
+      padding: 1.5rem;
+      border-radius: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      position: relative;
+      overflow: hidden;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.08),
+          0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      }
+
+      &.blue-border {
+        border-left: 4px solid #3b82f6;
+      }
+      &.purple-border {
+        border-left: 4px solid #a855f7;
+      }
+      &.emerald-border {
+        border-left: 4px solid #10b981;
+      }
+
+      .stat-icon-wrapper {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+
+        &.bg-orange-500-soft {
+          background: rgba(#f97316, 0.1);
+        }
+        &.bg-purple-500-soft {
+          background: rgba(#a855f7, 0.1);
+        }
+        &.bg-blue-500-soft {
+          background: rgba(#3b82f6, 0.1);
+        }
+        &.bg-emerald-500-soft {
+          background: rgba($emerald, 0.1);
+        }
+        &.bg-amber-500-soft {
+          background: rgba($amber, 0.1);
+        }
+      }
+
+      .stat-content {
+        flex: 1;
+        .stat-label {
+          color: #64748b;
+          font-size: 0.875rem;
+          font-weight: 500;
+          display: block;
+          margin-bottom: 0.25rem;
+        }
+        .stat-value {
+          color: #1e293b;
+          font-size: 1.5rem;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+        }
+      }
+    }
+  }
+
+  // Analytics Section
+  .analytics-section {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 1.5rem;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-panel {
+      @extend .enhanced-card;
+      padding: 1.75rem;
+      border-radius: 1.5rem;
+      border-top: 4px solid $primary;
+
+      &:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    .split-panel {
+      @extend .enhanced-card;
+      // padding: 1.75rem;
+      border-radius: 1.5rem;
+      border-top: 4px solid #f97316;
+
+      &:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.06);
+      }
+
+      .split-item {
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: rgba(248, 250, 252, 0.6);
+        // margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(241, 245, 249, 0.8);
+        transition: transform 0.2s;
+
+        &:hover {
+          transform: translateX(4px);
+          background: white;
+        }
+
+        .method-label {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-weight: 600;
+          color: #475569;
+
+          .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+          }
+        }
+      }
+    }
+  }
+
+  // Table Styling
+  .table-container {
+    background: white;
+    border-radius: 1.5rem;
+    border: 1px solid $glass-border;
+    overflow: hidden;
+
+    ::ng-deep {
+      .p-datatable-premium {
+        .p-datatable-thead > tr > th {
+          background: #f8fafc;
+          color: #64748b;
+          font-weight: 600;
+          font-size: 0.8125rem;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          padding: 1.25rem 1.5rem;
+          border: none;
+        }
+
+        .p-datatable-tbody > tr {
+          background: transparent;
+          transition: all 0.2s;
+
+          &:hover {
+            background: rgba(241, 245, 249, 0.5);
+          }
+
+          td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+          }
+        }
+      }
+    }
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.5rem;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &.active {
+      background: rgba($emerald, 0.1);
+      color: $emerald;
+      .indicator-dot {
+        background: $emerald;
+      }
+    }
+
+    .indicator-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+  }
+
+  .seat-badge {
+    background: #f1f5f9;
+    color: #64748b;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  // Form Controls
+  .premium-input {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1rem 0.625rem 2.5rem;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 4px rgba($primary, 0.1);
+      outline: none;
+    }
+  }
+
+  .search-wrapper {
+    position: relative;
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      z-index: 1;
+    }
+  }
+  .toolbar-panel {
+    position: relative;
+    z-index: 100; // Elevation above table
+  }
+
+  .premium-dropdown {
+    ::ng-deep .p-placeholder,
+    ::ng-deep .p-select-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    // Ensure dropdown overlay is above table components
+    ::ng-deep .p-overlay {
+      z-index: 2000 !important;
+    }
+  }
+
+  .premium-datepicker {
+    ::ng-deep .p-datepicker {
+      z-index: 2000 !important;
+    }
+  }
+
+  .action-column-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+
+    .action-slot {
+      width: 2.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .action-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &:hover {
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+
+.bg-primary-soft {
+  background: rgba($primary, 0.1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: fadeIn 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+// Receipt Modal & Card Styles
+.receipt-dialog {
+  ::ng-deep .p-dialog-content {
+    padding: 0 !important;
+    background: #f8fafc;
+  }
+}
+
+.receipt-card {
+  background: white;
+  border-radius: 0;
+  color: #334155;
+  font-family: "Inter", sans-serif;
+
+  .receipt-header {
+    border-bottom: 2px dashed #e2e8f0;
+    padding-bottom: 1.5rem;
+
+    .library-logo-placeholder {
+      width: 64px;
+      height: 64px;
+      background: rgba($primary, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+  }
+
+  .receipt-body {
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.9375rem;
+
+      .receipt-label {
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      .receipt-value {
+        color: #1e293b;
+        font-weight: 700;
+        text-align: right;
+      }
+    }
+
+    .divider {
+      height: 1px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .total-section {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+
+      .text-primary {
+        color: $primary !important;
+      }
+    }
+  }
+
+  .receipt-footer {
+    border-top: 2px dashed #e2e8f0;
+    padding-top: 1.5rem;
+  }
+}
+
+.edit-dialog {
+  ::ng-deep .p-dialog-content {
+    background: white !important;
+    padding: 1.5rem !important;
+  }
+
+  .premium-inputnumber {
+    ::ng-deep .p-inputnumber-input {
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: $primary;
+      border: 2px solid #e2e8f0;
+      text-align: center;
+
+      &:focus {
+        border-color: $primary;
+        box-shadow: 0 0 0 4px rgba($primary, 0.1);
+      }
+    }
+
+    ::ng-deep .p-inputnumber-button {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      width: 3rem;
+
+      &:hover {
+        background: #f1f5f9;
+        color: $primary;
+      }
+    }
+  }
+
+  .detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+
+  .detail-value {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0.5rem 0;
+  }
+}

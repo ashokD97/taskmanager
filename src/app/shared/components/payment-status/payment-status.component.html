@@ -1,0 +1,133 @@
+<div
+  class="status-container"
+  [ngClass]="{ 'pending-theme': !paymentConfirmed }"
+>
+  <!-- Background Effects -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <!-- Header -->
+  <header class="glass-header">
+    <div class="brand">
+      <div class="logo-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+      </div>
+      <span class="brand-name">BMSPartner</span>
+    </div>
+
+    <!-- Optional: Steps could be shown here if needed, but not necessary for status page -->
+    <!-- <div class="steps">...</div> -->
+
+    <button class="btn-ghost" [routerLink]="['/']" *ngIf="false">Back</button>
+  </header>
+
+  <main class="main-content">
+    <div class="status-card">
+      <div
+        class="icon-wrapper"
+        [ngClass]="{
+          success: paymentConfirmed,
+          pending: !paymentConfirmed,
+        }"
+      >
+        <span class="material-symbols-outlined" *ngIf="paymentConfirmed"
+          ><i class="pi pi-check text-2xl font-bold"></i
+        ></span>
+        <span class="material-symbols-outlined" *ngIf="!paymentConfirmed"
+          ><i class="pi pi-clock text-2xl font-bold"></i
+        ></span>
+      </div>
+
+      <h1 *ngIf="paymentConfirmed">Payment Confirmed!</h1>
+      <h1 *ngIf="!paymentConfirmed">Payment Processing</h1>
+
+      <p *ngIf="paymentConfirmed">
+        Thank you for your purchase. Your subscription has been activated
+        successfully.
+      </p>
+      <p *ngIf="!paymentConfirmed">
+        We are verifying your transaction with the bank. This usually takes a
+        few minutes.
+        <br />
+        <small *ngIf="errorMessage" class="text-muted">{{
+          errorMessage
+        }}</small>
+      </p>
+
+      <!-- Order Details (Always show) -->
+      <div class="order-details">
+        <div class="detail-row">
+          <span>Order ID</span>
+          <span>{{ orderId }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Plan</span>
+          <span>{{ planName }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Date</span>
+          <span>{{ transactionDate | date: "mediumDate" }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Total Amount</span>
+          <span>{{ amount | currency: "INR" }}</span>
+        </div>
+      </div>
+
+      <!-- Next Steps (Confirmed) -->
+      <div class="info-section" *ngIf="paymentConfirmed">
+        <h3><i class="pi pi-check-circle"></i> Next Steps</h3>
+        <ul>
+          <li>A confirmation email has been sent to you.</li>
+          <li>Your invoice is ready for download.</li>
+          <li>You can now access all Pro features in your dashboard.</li>
+        </ul>
+      </div>
+
+      <!-- What Happens Next (Pending) -->
+      <div class="info-section pending-info" *ngIf="!paymentConfirmed">
+        <h3><i class="pi pi-info-circle"></i> What happens next?</h3>
+        <ul>
+          <li>We will notify you via email once the payment is confirmed.</li>
+          <li>
+            If the amount was deducted but payment failed, it will be refunded
+            automatically within 5-7 business days.
+          </li>
+          <li>You can check the status on this page anytime.</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button
+          class="primary-btn"
+          [routerLink]="['/']"
+          *ngIf="paymentConfirmed"
+        >
+          Go to Dashboard
+        </button>
+        <!-- For pending, maybe show refresh or support, or just back to dashboard as well -->
+        <button
+          class="warning-btn"
+          [routerLink]="['/']"
+          *ngIf="!paymentConfirmed"
+        >
+          Go to Dashboard
+        </button>
+
+        <button class="secondary-btn" *ngIf="paymentConfirmed">
+          Download Invoice
+        </button>
+        <button class="secondary-btn" [routerLink]="['/support']">
+          Contact Support
+        </button>
+      </div>
+    </div>
+  </main>
+</div>

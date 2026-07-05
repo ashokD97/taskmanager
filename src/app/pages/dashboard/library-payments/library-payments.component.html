@@ -1,0 +1,587 @@
+<div class="payments-page py-4 px-3 md:px-6 animate-slide-up">
+  <!-- Modern Page Header -->
+  <div
+    class="page-header flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center mb-6 gap-4"
+  >
+    <div class="flex flex-column gap-1">
+      <div class="breadcrumb flex align-items-center gap-2 mb-1">
+        <span>Dashboard</span>
+        <i class="pi pi-chevron-right text-xs"></i>
+        <span>Library</span>
+      </div>
+      <div class="flex align-items-center gap-3">
+        <h1 class="text-3xl font-black text-900 m-0 tracking-tight">
+          Payments
+        </h1>
+        <span class="library-badge">{{ selectedLibrary.name }}</span>
+      </div>
+    </div>
+
+    <!-- Time Range Selector -->
+    <div class="flex flex-column md:flex-row gap-3 align-items-end">
+      <div class="premium-select-wrapper">
+        <p-selectButton
+          [options]="rangeOptions"
+          [(ngModel)]="rangeOptionValue"
+          optionLabel="label"
+          optionValue="value"
+          (onChange)="onTimeRangeChange()"
+          class="premium-select-button"
+        />
+      </div>
+
+      @if (rangeOptionValue == "3") {
+        <div class="date-picker-overlay animate-slide-up">
+          <p-datepicker
+            [(ngModel)]="rangeDates"
+            selectionMode="range"
+            [readonlyInput]="true"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            placeholder="Select Range"
+            (onSelect)="onDateSelect($event)"
+            dateFormat="dd/mm/yy"
+            class="premium-datepicker"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Premium Statistics Grid -->
+  <div class="stats-grid mb-4">
+    <div class="stat-glass-card blue-border">
+      <div class="stat-icon-wrapper bg-blue-500-soft">
+        <i class="pi pi-indian-rupee text-blue-600 font-bold"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Received</span>
+        <div class="stat-value">₹ {{ totalPayment | number: "1.0-0" }}</div>
+      </div>
+    </div>
+
+    <div class="stat-glass-card purple-border">
+      <div class="stat-icon-wrapper bg-purple-500-soft">
+        <i class="pi pi-percentage text-purple-600 font-bold"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Discounts</span>
+        <div class="stat-value text-purple-600">
+          ₹ {{ totalDiscount | number: "1.0-0" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-glass-card emerald-border">
+      <div class="stat-icon-wrapper bg-emerald-500-soft">
+        <i class="pi pi-check-circle text-emerald-600 font-bold"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Transactions</span>
+        <div class="stat-value text-emerald-600">{{ orders.length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Visualization Section -->
+  <div class="analytics-section mb-4">
+    <!-- Main Performance Chart -->
+    <div class="chart-panel shadow-1">
+      <div class="flex align-items-center justify-content-between mb-5">
+        <div class="flex align-items-center gap-3">
+          <div
+            class="w-2rem h-2rem border-round-lg bg-primary-soft flex align-items-center justify-content-center"
+          >
+            <i class="pi pi-chart-bar text-primary"></i>
+          </div>
+          <h3 class="text-xl font-bold m-0 text-900">Payment Trends</h3>
+        </div>
+        <div class="text-xs text-500 font-bold uppercase tracking-widest">
+          {{ multipleDays ? "Daily Breakdown" : "Status Overview" }}
+        </div>
+      </div>
+
+      <div class="chart-container" style="height: 350px">
+        @if (
+          isAdmin &&
+          (rangeOptionValue == "3" || rangeOptionValue == "4") &&
+          multipleDays
+        ) {
+          <app-payments-chart [dataSet]="paymentsChartDataset" />
+        } @else {
+          <div
+            class="flex flex-column align-items-center justify-content-center h-full text-muted-color gap-3 opacity-60"
+          >
+            <i class="pi pi-calendar-times text-4xl"></i>
+            <p class="m-0 font-medium">
+              Select a custom range of 2+ days for trend analysis
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Distribution Breakdown -->
+    <div class="split-panel shadow-1">
+      <!-- <span class="text-lg font-bold mb-2 text-900">Split by Method</span> -->
+      <div class="chart-wrapper flex justify-content-center mb-2 pb-2">
+        @if (doughnutChartVisible) {
+          <app-doughnut-chart
+            [dataSet]="doughnutChartDataset"
+            position="bottom"
+            [hideLegend]="true"
+            title="Split by Method"
+          ></app-doughnut-chart>
+        }
+      </div>
+
+      <div class="flex flex-column gap-2 p-3">
+        <div class="split-item">
+          <div class="method-label">
+            <span class="dot bg-blue-500"></span>
+            <span>App Online</span>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-900">
+              ₹{{ categoryWisePayments.appOnline | number: "1.0-0" }}
+            </div>
+            <div class="text-xs text-500">{{ splitPercent.appOnline }}%</div>
+          </div>
+        </div>
+        <div class="split-item">
+          <div class="method-label">
+            <span class="dot bg-purple-500"></span>
+            <span>Portal Online</span>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-900">
+              ₹{{ categoryWisePayments.partnerOnline | number: "1.0-0" }}
+            </div>
+            <div class="text-xs text-500 text-right">
+              {{ splitPercent.partnerOnline }}%
+            </div>
+          </div>
+        </div>
+        <div class="split-item">
+          <div class="method-label">
+            <span class="dot bg-orange-500"></span>
+            <span>Portal Cash</span>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-900">
+              ₹{{ categoryWisePayments.partnerCash | number: "1.0-0" }}
+            </div>
+            <div class="text-xs text-500">{{ splitPercent.partnerCash }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Transactions Section -->
+  <p-tabs value="0">
+    <p-tablist class="mb-3">
+      <p-tab value="0"> <i class="pi pi-list mr-2"></i>History </p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+      <p-tabpanel value="0">
+        <!-- Table Toolbar -->
+        <div
+          class="toolbar-panel mb-4 p-3 glass-surface border-round-xl shadow-1"
+        >
+          <div
+            class="flex flex-column lg:flex-row gap-4 align-items-center justify-content-between"
+          >
+            <div class="flex align-items-center gap-3 w-full lg:w-auto">
+              <p-select
+                [options]="paymentMethods"
+                [(ngModel)]="selectedPaymentMethod"
+                optionLabel="name"
+                optionValue="filterValue"
+                placeholder="Filter by Mode"
+                class="premium-dropdown w-full md:w-15rem"
+                (onChange)="filterByPaymentMethod()"
+              >
+                <ng-template #selectedItem let-selectedOption>
+                  <div class="flex align-items-center gap-2">
+                    <i class="pi pi-filter-fill text-primary"></i>
+                    <span>{{ selectedOption.name }}</span>
+                  </div>
+                </ng-template>
+              </p-select>
+            </div>
+
+            <div class="flex gap-3 align-items-center w-full lg:w-auto">
+              <div class="search-wrapper flex-1">
+                <i class="pi pi-search search-icon"></i>
+                <input
+                  type="text"
+                  class="premium-input w-full lg:w-25rem"
+                  (input)="
+                    dt.filterGlobal($any($event).target.value, 'contains')
+                  "
+                  placeholder="Search customer name or phone..."
+                />
+              </div>
+              @if (isAdmin) {
+                <p-button
+                  icon="pi pi-download"
+                  label="Export"
+                  (click)="exportAll()"
+                  class="premium-action-button"
+                  severity="secondary"
+                  [outlined]="true"
+                />
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="table-container shadow-2 overflow-hidden">
+          <p-table
+            #dt
+            [columns]="paymentsCols"
+            [value]="orders"
+            [exportFilename]="exportFileName"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            [globalFilterFields]="['customer_name', 'customer_phone']"
+            [showCurrentPageReport]="true"
+            styleClass="p-datatable-premium"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+          >
+            <ng-template #header let-columns>
+              <tr>
+                @for (col of columns; track col.field) {
+                  <th [pSortableColumn]="col.field">
+                    <div class="flex align-items-center gap-2">
+                      {{ col.header }}
+                      <p-sortIcon [field]="col.field" />
+                    </div>
+                  </th>
+                }
+                <th class="text-center">Receipt</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-rowData let-columns="columns">
+              <tr class="hover-row">
+                @for (col of columns; track col.field) {
+                  <td>
+                    @if (col.field.includes("created_at")) {
+                      <div class="flex align-items-center gap-2">
+                        <i class="pi pi-calendar text-xs text-400"></i>
+                        <span class="font-medium text-900">{{
+                          rowData[
+                            col.order_date || col.order_start_date || col.field
+                          ] | date: "dd MMM, yyyy"
+                        }}</span>
+                      </div>
+                    } @else if (col.field.includes("payment_method")) {
+                      <div class="status-indicator active">
+                        <span class="indicator-dot"></span>
+                        <span>{{ getPaymentMode(rowData[col.field]) }}</span>
+                      </div>
+                    } @else if (col.field.includes("payment_amount")) {
+                      <span class="font-black text-900"
+                        >₹{{ rowData[col.field] }}</span
+                      >
+                    } @else if (col.field.includes("library_seat")) {
+                      <div class="seat-badge px-3">
+                        {{ rowData[col.field] || "UR" }}
+                      </div>
+                    } @else {
+                      <span [class.font-bold]="col.field === 'customer_name'">{{
+                        rowData[col.field]
+                      }}</span>
+                    }
+                  </td>
+                }
+                <td class="text-center">
+                  <div class="action-column-container">
+                    <div class="action-slot">
+                      <p-button
+                        icon="pi pi-file-pdf"
+                        (click)="viewReceipt(rowData)"
+                        [rounded]="true"
+                        [text]="true"
+                        severity="info"
+                        pTooltip="View Receipt"
+                        tooltipPosition="left"
+                        class="action-btn"
+                      />
+                    </div>
+                    <div class="action-slot">
+                      @if (
+                        rowData.payment_method === "Online" ||
+                        rowData.payment_method === "Cash"
+                      ) {
+                        <p-button
+                          icon="pi pi-pencil"
+                          (click)="editPayment(rowData)"
+                          [rounded]="true"
+                          [text]="true"
+                          severity="warn"
+                          pTooltip="Edit Payment"
+                          tooltipPosition="left"
+                          class="action-btn"
+                        />
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td
+                  [attr.colspan]="paymentsCols.length"
+                  class="text-center py-8"
+                >
+                  <div
+                    class="flex flex-column align-items-center gap-3 opacity-50"
+                  >
+                    <i class="pi pi-inbox text-5xl"></i>
+                    <p class="m-0 font-medium text-lg">
+                      No payment records found for the selected criteria
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</div>
+
+<!-- Receipt Modal -->
+<p-dialog
+  [(visible)]="showReceiptModal"
+  [modal]="true"
+  [header]="'Transaction Receipt'"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '450px' }"
+  class="receipt-dialog"
+>
+  @if (selectedTransaction) {
+    <div id="receipt-content" class="receipt-card p-4">
+      <div class="receipt-header text-center mb-4">
+        <div class="library-logo-placeholder mb-2">
+          <i class="pi pi-building text-4xl text-primary"></i>
+        </div>
+        <h2 class="m-0 text-xl font-bold text-900">
+          {{ selectedLibrary.name }}
+        </h2>
+        <p class="text-sm text-500 m-0">Official Payment Receipt</p>
+      </div>
+
+      <div class="receipt-body">
+        <div class="receipt-row">
+          <span class="receipt-label">Customer Name</span>
+          <span class="receipt-value">{{
+            selectedTransaction.customer_name
+          }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Phone Number</span>
+          <span class="receipt-value">{{
+            selectedTransaction.customer_phone
+          }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Assigned Seat</span>
+          <span class="receipt-value">{{
+            selectedTransaction.library_seat || "UR"
+          }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Date & Time</span>
+          <span class="receipt-value">{{
+            selectedTransaction.created_at | date: "dd MMM yyyy, hh:mm a"
+          }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Payment Mode</span>
+          <span class="receipt-value">{{
+            getPaymentMode(selectedTransaction.payment_method)
+          }}</span>
+        </div>
+
+        <div class="divider my-3"></div>
+
+        <div class="receipt-row">
+          <span class="receipt-label">Subtotal</span>
+          <span class="receipt-value"
+            >₹{{
+              +selectedTransaction.payment_amount +
+                (+selectedTransaction.discount_amount || 0)
+            }}</span
+          >
+        </div>
+        <div class="receipt-row text-purple-600">
+          <span class="receipt-label">Discount</span>
+          <span class="receipt-value"
+            >-₹{{ selectedTransaction.discount_amount || 0 }}</span
+          >
+        </div>
+
+        <div class="total-section mt-4 p-3 border-round-lg">
+          <div class="flex justify-content-between align-items-center">
+            <span class="text-lg font-bold">Total Amount Paid</span>
+            <span class="text-2xl font-black text-primary"
+              >₹{{ selectedTransaction.payment_amount }}</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt-footer text-center mt-4">
+        <p class="text-xs text-500 m-0">
+          Thank you for choosing {{ selectedLibrary.name }}
+        </p>
+        <p class="text-xs text-400 mt-1">
+          This is a computer-generated receipt
+        </p>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex justify-content-center gap-3 w-full pt-3">
+      <p-button
+        label="Share"
+        icon="pi pi-share-alt"
+        [outlined]="true"
+        (click)="shareReceipt()"
+        [loading]="sharing"
+        severity="info"
+      />
+      <p-button
+        label="Download"
+        icon="pi pi-download"
+        [outlined]="true"
+        (click)="downloadReceipt()"
+        [loading]="downloading"
+        severity="secondary"
+      />
+      <p-button
+        label="Print Receipt"
+        icon="pi pi-print"
+        (click)="printReceipt()"
+        [loading]="printing"
+        severity="primary"
+      />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Edit Payment Modal -->
+<p-dialog
+  [(visible)]="showEditModal"
+  [modal]="true"
+  [header]="'Edit Payment Details'"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '450px' }"
+  class="edit-dialog"
+>
+  @if (editingTransaction) {
+    <div class="edit-modal-content flex flex-column gap-4 p-2">
+      <!-- Grid for secondary details -->
+      <div class="grid">
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Customer Name</label>
+          <div class="detail-value">{{ editingTransaction.customer_name }}</div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Phone Number</label>
+          <div class="detail-value">
+            {{ editingTransaction.customer_phone }}
+          </div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Library Seat</label>
+          <div class="detail-value">
+            {{ editingTransaction.library_seat || "UR" }}
+          </div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Payment Date</label>
+          <div class="detail-value">
+            {{ editingTransaction.created_at | date: "dd MMM yyyy, hh:mm a" }}
+          </div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Payment Mode</label>
+          <div class="detail-value">
+            {{ getPaymentMode(editingTransaction.payment_method) }}
+          </div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Coupon Used</label>
+          <div class="detail-value">
+            {{ editingTransaction.coupon_used || "None" }}
+          </div>
+        </div>
+        <div class="col-12 md:col-6 flex flex-column gap-2">
+          <label class="detail-label">Discount Amount</label>
+          <div class="detail-value">
+            ₹{{ editingTransaction.discount_amount || 0 }}
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Editable Amount -->
+      <div class="flex flex-column gap-2">
+        <label class="font-bold text-900 text-lg" for="amount"
+          >Editable Payment Amount (₹)</label
+        >
+        <p-inputnumber
+          id="amount"
+          [(ngModel)]="editingTransaction.payment_amount"
+          mode="currency"
+          currency="INR"
+          locale="en-IN"
+          [min]="0"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="0"
+          class="w-full premium-inputnumber"
+          [inputStyle]="{ width: '100%' }"
+          [showButtons]="true"
+          buttonLayout="horizontal"
+          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="pi pi-minus"
+        />
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex justify-content-end gap-3 w-full pt-3">
+      <p-button
+        label="Cancel"
+        [text]="true"
+        severity="secondary"
+        (click)="showEditModal = false"
+      />
+      <p-button
+        label="Save Changes"
+        icon="pi pi-check"
+        (click)="savePaymentEdit()"
+        [loading]="saving"
+        severity="primary"
+      />
+    </div>
+  </ng-template>
+</p-dialog>
+
+@if (loading) {
+  <app-loader />
+}

@@ -1,0 +1,145 @@
+<div class="dashboard">
+  <!-- Header -->
+  <header class="dashboard-header px-3">
+    <div class="container header-content">
+      <div class="header-left">
+        <div class="logo">
+          <i class="pi pi-graduation-cap"></i>
+        </div>
+
+        <div>
+          <h1>School Analytics Dashboard</h1>
+          <p class="subtitle">
+            Academic Year 2025–26
+            <span class="pill">
+              <i class="pi pi-clock mr-1" style="font-size: 10px"></i>
+              Last updated: Just now
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="header-right" *ngIf="!loading">
+        <button class="refresh-btn" (click)="loadDashboardData()">
+          <i class="pi pi-refresh"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container content">
+    <!-- hero banner  -->
+    <app-school-hero-banner
+      [title]="schoolName"
+      [totalStudents]="insights?.total_students || 0"
+      [totalClasses]="classes.length"
+      [attendanceRate]="presentPercentage"
+      [loading]="loading"
+    ></app-school-hero-banner>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid px-2">
+      <app-stats-card
+        title="Total Students"
+        [value]="insights?.total_students || 0"
+        subtitle="Enrolled students"
+        icon="pi pi-users"
+        color="blue"
+        [loading]="loading"
+        [trend]="{ value: 2.1, isPositive: true }"
+      />
+
+      <app-stats-card
+        title="Total Staff"
+        [value]="insights?.total_staff || 0"
+        subtitle="Teachers & Admin"
+        icon="pi pi-briefcase"
+        color="purple"
+        [loading]="loading"
+        [trend]="{ value: 0.5, isPositive: true }"
+      />
+
+      <app-stats-card
+        title="Present Today"
+        [value]="insights?.students_present || 0"
+        [subtitle]="presentPercentage + '% attendance'"
+        icon="pi pi-check-circle"
+        color="green"
+        [loading]="loading"
+        [trend]="{ value: 1.2, isPositive: true }"
+      />
+
+      <app-stats-card
+        title="Avg. Attendance"
+        [value]="avgAttendance + '%'"
+        subtitle="School-wide average"
+        icon="pi pi-chart-line"
+        color="purple"
+        [loading]="loading"
+        [trend]="{ value: 0.8, isPositive: true }"
+      />
+    </section>
+
+    <!-- Charts Row 1 -->
+    <section class="grid px-3">
+      <div class="full-width">
+        <div
+          class="card chart-container"
+          *ngIf="!loading && students.length === 0"
+        >
+          <div class="empty-state-card">
+            <img
+              src="/Users/mywebsitebms/.gemini/antigravity/brain/978500b1-5b85-48a0-9b01-582a2e5f487c/no_data_illustration_1769870172302.png"
+              alt="No Data"
+              class="empty-illustration"
+            />
+            <h3>No Attendance Records</h3>
+            <p>
+              We couldn't find any attendance logs for the selected date. Start
+              by marking attendance in the attendance module.
+            </p>
+            <button class="btn-primary" (click)="loadDashboardData()">
+              Retry Fetching
+            </button>
+          </div>
+        </div>
+        <app-attendance-trend-chart *ngIf="!loading && students.length > 0" />
+        <div class="card skeleton chart-skeleton" *ngIf="loading"></div>
+      </div>
+    </section>
+
+    <!-- Charts Row 2 -->
+    <section class="grid grid-3 px-3">
+      <div class="span-2">
+        <app-class-wise-chart
+          [classes]="classes"
+          *ngIf="!loading && classes.length > 0"
+        />
+        <div class="card skeleton chart-skeleton" *ngIf="loading"></div>
+        <div class="card" *ngIf="!loading && classes.length === 0">
+          <div class="empty-state-card">
+            <img
+              src="/Users/mywebsitebms/.gemini/antigravity/brain/978500b1-5b85-48a0-9b01-582a2e5f487c/empty_state_students_1769870157563.png"
+              alt="No Classes"
+              class="empty-illustration"
+            />
+            <h3>No Classes Defined</h3>
+            <p>
+              It seems your school hasn't configured any classes yet. Head over
+              to the Classes section to set up your academic structure.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <app-section-comparison *ngIf="!loading && classes.length > 0" />
+        <div class="card skeleton insights-skeleton" *ngIf="loading"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      © 2026 School Management System • Built with ❤️ for better education
+    </footer>
+  </main>
+</div>

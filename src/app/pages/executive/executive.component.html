@@ -1,0 +1,19 @@
+<div class="card">
+    <p-tabs value="0">
+        <p-tablist>
+            <p-tab value="0" (click)="value=0">Library Details</p-tab>
+            <p-tab value="1" (click)="value=1">Analytics</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+            <p-tabpanel value="0">
+                <app-library-details />
+            </p-tabpanel>
+            <p-tabpanel value="1">
+             @if(value == 1){
+                 <app-analytics />
+             }
+            </p-tabpanel>
+        </p-tabpanels>
+    </p-tabs>
+</div>
+

@@ -1,0 +1,1088 @@
+// Table Styles
+::ng-deep .p-datatable {
+  .p-datatable-thead > tr > th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+  }
+
+  .p-datatable-tbody > tr > td {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 0; // Forces text truncation
+  }
+
+  // Specific column styles
+  .p-datatable-tbody > tr > td:nth-child(1), // Title
+  .p-datatable-tbody > tr > td:nth-child(2) {
+    // Description
+    max-width: 200px;
+    white-space: normal;
+    word-wrap: break-word;
+  }
+
+  .p-datatable-tbody > tr > td:nth-child(4), // Type
+  .p-datatable-tbody > tr > td:nth-child(5) {
+    // Variant
+    max-width: 100px;
+    white-space: nowrap;
+  }
+
+  .p-datatable-tbody > tr > td:nth-child(9) {
+    // Institute Name
+    max-width: 150px;
+    white-space: normal;
+    word-wrap: break-word;
+  }
+
+  .p-datatable-tbody > tr > td:nth-child(14), // Price
+  .p-datatable-tbody > tr > td:nth-child(15), // Category
+  .p-datatable-tbody > tr > td:nth-child(16) {
+    // Subcategory
+    max-width: 150px;
+    white-space: normal;
+    word-wrap: break-word;
+  }
+
+  .p-datatable-tbody > tr > td:nth-child(20) {
+    // Link
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Modal Content Wrapper
+.modal-content-wrapper {
+  .custom-scrollpanel {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+
+    ::ng-deep .p-scrollpanel-wrapper {
+      border-radius: 8px;
+    }
+
+    ::ng-deep .p-scrollpanel-bar {
+      background-color: #007bff;
+      opacity: 0.8;
+    }
+  }
+}
+
+// Modal Form Container
+.modal-form-container {
+  padding: 1.5rem;
+  max-width: 100%;
+}
+
+// Form Sections
+.form-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #007bff;
+  display: inline-block;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  .section-title {
+    margin-bottom: 0;
+  }
+}
+
+// Form Grid Layout
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+// Course Details Grid - 2 items per row
+.course-details-grid {
+  grid-template-columns: repeat(2, 1fr);
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Form Fields
+.form-field {
+  display: flex;
+  flex-direction: column;
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .field-label {
+    font-weight: 500;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+
+    &::after {
+      content: " *";
+      color: #dc3545;
+      opacity: 0;
+    }
+
+    &.required::after {
+      opacity: 1;
+    }
+  }
+
+  // Course Code Container
+  .course-code-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    small {
+      font-size: 0.75rem;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    input[readonly] {
+      background-color: #f8f9fa;
+      color: #495057;
+      cursor: not-allowed;
+      border-color: #ced4da;
+
+      &:focus {
+        border-color: #ced4da;
+        box-shadow: none;
+      }
+    }
+  }
+
+  input,
+  textarea,
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-multiselect {
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+
+    &:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      outline: none;
+    }
+
+    &:hover {
+      border-color: #007bff;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+}
+
+// Selected File Preview Styles
+.selected-file-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  gap: 0.5rem;
+
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+
+    i {
+      color: #007bff;
+      font-size: 1rem;
+    }
+
+    .file-name {
+      font-weight: 500;
+      color: #495057;
+      font-size: 0.875rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .file-size {
+      color: #6c757d;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+  }
+
+  .p-button {
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    border-color: #007bff;
+    background: #f0f8ff;
+  }
+}
+
+// Upload Controls Enhancement
+.upload-controls {
+  .selected-file-preview {
+    animation: slideIn 0.3s ease-out;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Image Upload Container
+.image-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  .image-comparison {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    flex-direction: row; // Ensure horizontal layout
+
+    // Edit mode specific styling for side-by-side comparison
+    &.edit-mode {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: flex-start;
+
+      .image-item {
+        margin-right: 1rem; // Add spacing between items
+        margin-bottom: 0.5rem; // Add vertical spacing if wrapping
+      }
+
+      // Target the edit mode div specifically
+      > div {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+    }
+
+    // Edit mode container styling
+    .edit-mode-container {
+      display: flex;
+      flex-direction: row;
+      gap: 1rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .image-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0; // Prevent shrinking
+      min-width: 80px; // Ensure minimum width
+
+      .preview-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer; // Make images clickable
+
+        &:hover {
+          border-color: #007bff;
+          transform: scale(1.05);
+          box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+        }
+      }
+
+      .image-label {
+        font-size: 0.75rem;
+        color: #6c757d;
+        font-weight: 500;
+        text-align: center;
+        padding: 0.25rem 0.5rem;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border: 1px solid #e9ecef;
+        white-space: nowrap; // Prevent label wrapping
+      }
+
+      // No Image Placeholder
+      &.no-image {
+        .no-image-placeholder {
+          width: 80px;
+          height: 80px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background: #f8f9fa;
+          border: 2px dashed #dee2e6;
+          border-radius: 8px;
+          color: #6c757d;
+          gap: 0.25rem;
+
+          i {
+            font-size: 1.5rem;
+            color: #adb5bd;
+          }
+
+          span {
+            font-size: 0.75rem;
+            text-align: center;
+            line-height: 1.2;
+          }
+        }
+
+        &:hover .no-image-placeholder {
+          border-color: #007bff;
+          background: #f0f8ff;
+          color: #007bff;
+
+          i {
+            color: #007bff;
+          }
+        }
+      }
+    }
+  }
+
+  .upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .p-button {
+      align-self: flex-start;
+    }
+  }
+
+  ::ng-deep .p-fileupload {
+    .p-fileupload-buttonbar {
+      background: transparent;
+      border: none;
+      padding: 0;
+
+      .p-button {
+        background: #007bff;
+        border: none;
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+
+        &:hover {
+          background: #0056b3;
+        }
+      }
+    }
+
+    .p-fileupload-content {
+      display: none;
+    }
+  }
+}
+
+// Instructor Layout
+.instructor-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .instructor-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6rem;
+  }
+
+  .instructor-avatar {
+    .image-upload-container {
+      .preview-image {
+        width: 100px;
+        height: 100px;
+      }
+    }
+  }
+}
+
+// Video Layout
+.video-layout {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .video-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .video-thumbnail {
+    .image-upload-container {
+      .preview-image {
+        width: 140px;
+        height: 105px;
+      }
+    }
+  }
+}
+
+// Coupon Actions
+.coupon-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+// Scrollable Content Areas
+.scrollable-content {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1rem;
+  background: white;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #007bff;
+    border-radius: 3px;
+
+    &:hover {
+      background: #0056b3;
+    }
+  }
+}
+
+// Specific scroll heights for instructor and demo video sections
+.scrollable-content.instructor-scroll {
+  max-height: 420px; // Increased to fit at least one instructor item
+}
+
+.scrollable-content.video-scroll {
+  max-height: 460px; // Increased to fit at least one demo video item
+}
+
+.scrollable-content.inclusion-scroll {
+  max-height: 270px; // Decreased height for inclusion section
+}
+
+// Item Cards (Instructors, Inclusions, Videos, Coupons, FAQs)
+.instructor-item,
+.inclusion-item,
+.video-item,
+.coupon-item,
+.faq-item {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-color: #007bff;
+  }
+}
+
+.instructor-header,
+.inclusion-header,
+.video-header,
+.coupon-header,
+.faq-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.instructor-title,
+.inclusion-title,
+.video-title,
+.coupon-title,
+.faq-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+// Modal Footer
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  border-radius: 0 0 8px 8px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    .p-button {
+      width: 100%;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1024px) {
+  .modal-form-container {
+    padding: 1rem;
+  }
+
+  .form-section {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-form-container {
+    padding: 0.75rem;
+  }
+
+  .form-section {
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+
+  .form-field {
+    .field-label {
+      font-size: 0.85rem;
+    }
+
+    input,
+    textarea,
+    ::ng-deep .p-dropdown,
+    ::ng-deep .p-multiselect {
+      padding: 0.6rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  .scrollable-content {
+    max-height: 250px;
+    padding: 0.75rem;
+  }
+
+  .instructor-item,
+  .inclusion-item,
+  .video-item,
+  .coupon-item,
+  .faq-item {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-form-container {
+    padding: 0.5rem;
+  }
+
+  .form-section {
+    padding: 0.5rem;
+  }
+
+  .form-grid {
+    gap: 0.75rem;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .instructor-header,
+  .inclusion-header,
+  .video-header,
+  .coupon-header,
+  .faq-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+// Animation for smooth transitions
+.form-section,
+.instructor-item,
+.inclusion-item,
+.video-item,
+.coupon-item,
+.faq-item {
+  transition: all 0.3s ease;
+}
+
+// Focus states for better accessibility
+.form-field input:focus,
+.form-field textarea:focus,
+::ng-deep .p-dropdown:focus,
+::ng-deep .p-multiselect:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+}
+
+// Loading states
+.form-field.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+// Error states
+.form-field.error {
+  input,
+  textarea,
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-multiselect {
+    border-color: #dc3545;
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+  }
+
+  .field-label {
+    color: #dc3545;
+  }
+}
+
+// Success states
+.form-field.success {
+  input,
+  textarea,
+  ::ng-deep .p-dropdown,
+  ::ng-deep .p-multiselect {
+    border-color: #28a745;
+
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+  }
+}
+
+// View Details Modal Styles
+.view-modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 400px;
+}
+
+.view-modal-header {
+  padding: 1.5rem 0 1rem 0;
+  border-bottom: 1px solid var(--surface-border);
+  margin-bottom: 1rem;
+
+  .view-modal-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 0.5rem 0;
+  }
+
+  .view-modal-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-color-secondary);
+    margin: 0;
+  }
+}
+
+.view-modal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.view-details-table {
+  flex: 1;
+  min-height: 0;
+
+  ::ng-deep .p-datatable {
+    .p-datatable-header {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px 6px 0 0;
+      padding: 1rem;
+    }
+
+    .p-datatable-thead > tr > th {
+      background: var(--surface-100);
+      border: 1px solid var(--surface-border);
+      padding: 1rem 0.75rem;
+      font-weight: 600;
+      color: var(--text-color);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-datatable-tbody > tr {
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: var(--surface-50);
+      }
+
+      > td {
+        border: 1px solid var(--surface-border);
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+        min-height: 4rem;
+      }
+    }
+  }
+}
+
+.view-table-header {
+  font-weight: 600;
+  color: var(--text-color);
+  background: var(--surface-100);
+  border-bottom: 2px solid var(--primary-color);
+}
+
+.view-table-cell {
+  padding: 1rem 0.75rem;
+  vertical-align: middle;
+  min-height: 4rem;
+  display: flex;
+  align-items: center;
+}
+
+.image-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .view-table-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--surface-border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+.link-cell {
+  .view-table-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--primary-600);
+      text-decoration: underline;
+    }
+
+    i {
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.icon-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .view-table-icon {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+  }
+}
+
+.experience-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .experience-badge {
+    background: var(--primary-50);
+    color: var(--primary-700);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--primary-200);
+  }
+}
+
+.value-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .value-badge {
+    background: var(--green-50);
+    color: var(--green-700);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--green-200);
+  }
+}
+
+.text-cell {
+  .view-table-text {
+    color: var(--text-color);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    word-wrap: break-word;
+    max-width: 100%;
+    display: block;
+  }
+}
+
+.view-modal-pagination {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-border);
+
+  .view-paginator {
+    ::ng-deep .p-paginator {
+      background: transparent;
+      border: none;
+      padding: 0;
+
+      .p-paginator-pages {
+        .p-paginator-page {
+          border-radius: 6px;
+          transition: all 0.2s ease;
+
+          &.p-highlight {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+          }
+
+          &:hover:not(.p-highlight) {
+            background: var(--surface-100);
+            border-color: var(--surface-300);
+          }
+        }
+      }
+
+      .p-paginator-first,
+      .p-paginator-prev,
+      .p-paginator-next,
+      .p-paginator-last {
+        border-radius: 6px;
+        transition: all 0.2s ease;
+
+        &:hover:not(.p-disabled) {
+          background: var(--surface-100);
+          border-color: var(--surface-300);
+        }
+      }
+
+      .p-dropdown {
+        border-radius: 6px;
+      }
+    }
+  }
+}
+
+// Responsive styles for View Details modal
+@media (max-width: 768px) {
+  .view-modal-content {
+    .view-modal-header {
+      padding: 1rem 0 0.75rem 0;
+
+      .view-modal-title {
+        font-size: 1.25rem;
+      }
+    }
+  }
+
+  .view-table-cell {
+    padding: 0.75rem 0.5rem;
+    min-height: 3rem;
+  }
+
+  .image-cell .view-table-image {
+    width: 50px;
+    height: 50px;
+  }
+
+  .text-cell .view-table-text {
+    font-size: 0.8rem;
+  }
+
+  .experience-badge,
+  .value-badge {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .view-modal-content {
+    .view-modal-header {
+      padding: 0.75rem 0 0.5rem 0;
+
+      .view-modal-title {
+        font-size: 1.125rem;
+      }
+
+      .view-modal-subtitle {
+        font-size: 0.8rem;
+      }
+    }
+  }
+
+  .view-table-cell {
+    padding: 0.5rem 0.25rem;
+    min-height: 2.5rem;
+  }
+
+  .image-cell .view-table-image {
+    width: 40px;
+    height: 40px;
+  }
+
+  .text-cell .view-table-text {
+    font-size: 0.75rem;
+  }
+}
+
+// Image Preview Modal Styles
+.image-preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+
+  .preview-full-image {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.02);
+    }
+  }
+}
+
+// Responsive design for image preview
+@media (max-width: 768px) {
+  .image-preview-container {
+    min-height: 300px;
+    padding: 0.5rem;
+
+    .preview-full-image {
+      max-height: 60vh;
+    }
+  }
+}

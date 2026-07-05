@@ -1,0 +1,239 @@
+@use "sass:color";
+
+/* Theme */
+$primary: #4f46e5;
+$primary-light: #eef2ff;
+$text-dark: #0f172a;
+$text-muted: #64748b;
+$radius: 16px;
+
+/* HERO */
+.hero {
+  position: relative;
+  padding: 72px 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+
+  /* Edge fade overlay */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255, 255, 255, 0) 55%,
+      rgba(248, 250, 252, 0.65) 80%,
+      rgba(248, 250, 252, 1) 100%
+    );
+  }
+}
+
+/* Subtle grid vector */
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79, 70, 229, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* Floating Blobs (vector feel) */
+.blob {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle at 30% 30%, $primary, transparent 70%);
+  opacity: 0.25;
+  filter: blur(40px);
+  animation: float 18s infinite ease-in-out;
+}
+
+.blob-1 {
+  top: -80px;
+  left: -80px;
+}
+
+.blob-2 {
+  bottom: -100px;
+  right: -100px;
+  animation-delay: 6s;
+}
+
+@keyframes float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, -30px) scale(1.1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* Layout */
+.hero-content {
+  position: relative;
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  z-index: 1;
+}
+
+/* Text */
+.text {
+  animation: fadeSlide 0.8s ease forwards;
+
+  h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: $text-dark;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    font-size: 16px;
+    color: $text-muted;
+    max-width: 520px;
+    margin-bottom: 32px;
+  }
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  gap: 16px;
+}
+
+.btn {
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s ease;
+
+  &.primary {
+    background: $primary;
+    color: white;
+
+    &:hover {
+      background: color.adjust($primary, $lightness: -6%);
+      transform: translateY(-1px);
+    }
+  }
+
+  &.secondary {
+    background: white;
+    color: $primary;
+    border: 1px solid color.adjust($primary, $lightness: 35%);
+  }
+}
+
+/* Stats Cards */
+.illustration {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: $radius;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cardIn 0.6s ease forwards;
+
+  strong {
+    font-size: 24px;
+    color: $primary;
+    display: block;
+  }
+
+  span {
+    font-size: 13px;
+    color: $text-muted;
+  }
+}
+
+.delay-1 {
+  animation-delay: 0.2s;
+}
+.delay-2 {
+  animation-delay: 0.4s;
+}
+.delay-3 {
+  animation-delay: 0.6s;
+}
+
+@keyframes cardIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -468px 0; }
+  100% { background-position: 468px 0; }
+}
+
+.skeleton {
+  background: #f6f7f8;
+  background-image: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+  background-repeat: no-repeat;
+  background-size: 800px 104px;
+  display: inline-block;
+  position: relative;
+  animation: shimmer 1s linear infinite forwards;
+  border-radius: 4px;
+}
+
+.skeleton-h1 {
+  width: 80%;
+  height: 42px;
+  margin-bottom: 24px;
+}
+
+.skeleton-p {
+  width: 60%;
+  height: 16px;
+  margin-bottom: 32px;
+}
+
+.skeleton-stat {
+  width: 40px;
+  height: 24px;
+  margin: 0 auto 8px;
+}
+
+.card.loading {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  background: white;
+}

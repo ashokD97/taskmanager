@@ -1,0 +1,168 @@
+<div class="premium-store">
+  <!-- Dynamic Gradient Backgrounds -->
+  <div class="bg-gradient bg-pos-1"></div>
+  <div class="bg-gradient bg-pos-2"></div>
+
+  <!-- Main Navigation Layer -->
+  <!-- <nav class="glass-nav">
+    <div class="nav-brand">
+      <div class="logo-mark">SS</div>
+      <h2>School<span>Store</span></h2>
+    </div>
+    <div class="nav-actions">
+      <span class="version-tag">STAGING ALPHA</span>
+      <button class="concierge-btn">Partner Concierge</button>
+    </div>
+  </nav> -->
+
+  <!-- Hero Experience -->
+  <main class="hero-experience">
+    <div class="hero-layout">
+      <div class="hero-content">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span> Roadmap: Q2 Beta Launch
+        </div>
+        <h1 class="main-title">
+          Modernizing the <span>Educational</span> Marketplace
+        </h1>
+        <p class="hero-description">
+          We're architecting a unified supply ecosystem where efficiency meets
+          excellence. Manage campus procurement with unparalleled simplicity.
+        </p>
+
+        <div class="cta-surface glass">
+          <form (ngSubmit)="handleSubmit()" class="cta-form">
+            <input
+              type="email"
+              [(ngModel)]="email"
+              name="email"
+              placeholder="Institutional email address"
+              required
+            />
+            <button type="submit">Experience the Future</button>
+          </form>
+          <div class="cta-trust">
+            <span>Enterprise-Grade Security</span>
+            <span class="dot-separator"></span>
+            <span>GDPR Compliant Data Handling</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-stack glass">
+          <img
+            src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6"
+            alt="Academic Excellence"
+            class="base-image"
+          />
+          <div class="glass-overlay"></div>
+
+          <!-- Augmented Visual Cards -->
+          <div class="augmented-card card-top glass">
+            <div class="card-icon">📚</div>
+            <div class="card-info">
+              <h4>Verified Lists</h4>
+              <p>Direct from faculty</p>
+            </div>
+          </div>
+
+          <div class="augmented-card card-bottom glass">
+            <div class="card-icon">⚡</div>
+            <div class="card-info">
+              <h4>Precision Delivery</h4>
+              <p>Zero-delay logistics</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Capability Matrix -->
+  <section class="capability-matrix">
+    <div class="section-heading">
+      <span class="label">CORE PILLARS</span>
+      <h2>Designed for the Entire Ecosystem</h2>
+    </div>
+
+    <div class="matrix-grid">
+      <div class="matrix-card glass" *ngFor="let item of benefits">
+        <div
+          class="card-accent"
+          [ngStyle]="{
+            background:
+              item.role === 'SCHOOLS'
+                ? '#4f46e5'
+                : item.role === 'PARENTS'
+                  ? '#10b981'
+                  : '#ec4899',
+          }"
+        ></div>
+        <span class="card-role">{{ item.role }}</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.desc }}</p>
+        <div class="card-symbol">{{ item.icon }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Future Roadmap -->
+  <section class="roadmap-reveal">
+    <div class="roadmap-container glass">
+      <div class="roadmap-text">
+        <span class="label">ROADMAP 2026</span>
+        <h2>Planned Innovations</h2>
+
+        <div class="feature-reel">
+          <div
+            class="reel-item"
+            *ngFor="let feature of upcomingFeatures; let i = index"
+            [class.selected]="activeFeature === i"
+            (mouseenter)="activeFeature = i"
+          >
+            <div class="reel-header">
+              <span class="feature-icon">{{ feature.icon }}</span>
+              <h4>{{ feature.title }}</h4>
+            </div>
+            <div class="reel-body" *ngIf="activeFeature === i">
+              <p>{{ feature.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-interactive">
+        <div class="interactive-canvas">
+          <div class="orb"></div>
+          <div class="ring"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signature Footer -->
+  <footer class="signature-footer">
+    <div class="footer-wrap">
+      <div class="footer-identity">
+        <h2>School<span>Store</span></h2>
+        <p>Architecting the future of campus commerce.</p>
+      </div>
+      <div class="footer-navigation">
+        <div class="nav-col">
+          <h6>Systems</h6>
+          <a href="#">Security</a>
+          <a href="#">Compliance</a>
+        </div>
+        <div class="nav-col">
+          <h6>Contact</h6>
+          <a href="#">Support</a>
+          <a href="#">Partners</a>
+        </div>
+      </div>
+    </div>
+    <div class="legal-bar">
+      <span>&copy; 2026 SchoolStore. Proprietary & Confidential.</span>
+    </div>
+  </footer>
+</div>

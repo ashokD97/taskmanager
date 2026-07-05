@@ -1,0 +1,50 @@
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No.</th>
+          <th>Student Name</th>
+          <th>Class</th>
+          <th>Section</th>
+          <th>Attendance</th>
+          <th>Days</th>
+          <th>Contact</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (filteredStudents().length === 0) {
+          <tr>
+            <td colspan="7" class="empty">No students found</td>
+          </tr>
+        } @else {
+          @for (student of filteredStudents(); track student.id) {
+            <tr>
+              <td>{{ student.rollNo }}</td>
+              <td class="name">{{ student.name }}</td>
+              <td>{{ student.class }}</td>
+              <td>{{ student.section }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [ngClass]="getAttendanceBadge(student.attendance)"
+                >
+                  {{ student.attendance }}%
+                </span>
+              </td>
+              <td>{{ student.attendance >= 90 ? "57/60" : "50/60" }}</td>
+              <td class="contact">📞 {{ student.parentPhone }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (filteredStudents().length > 0) {
+    <div class="footer">
+      Showing {{ filteredStudents().length }} of {{ students.length }} students
+    </div>
+  }
+</div>

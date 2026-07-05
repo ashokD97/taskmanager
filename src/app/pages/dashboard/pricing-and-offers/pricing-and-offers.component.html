@@ -1,0 +1,22 @@
+<div class="subscriptions-page px-2 md:px-6 py-4">
+  <!-- Page Header -->
+  <div class="page-header animate-fade-in">
+    <div
+      class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-4"
+    >
+      <div>
+        <nav class="breadcrumb mb-2">
+          <span class="text-muted-color">Dashboard</span>
+          <i class="pi pi-chevron-right text-xs mx-2"></i>
+          <span class="text-primary font-medium">Pricing & Offers</span>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+@if (hasProfilePermission) {
+  <app-library-details
+    [passedLibraryDetails]="selectedLibrary"
+    [isLibraryProfile]="true"
+  ></app-library-details>
+}

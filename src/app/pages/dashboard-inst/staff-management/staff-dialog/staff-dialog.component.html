@@ -1,0 +1,123 @@
+<div class="overlay" *ngIf="open">
+  <div class="dialog">
+    <!-- Header -->
+    <header>
+      <h2>{{ staff ? "Edit Staff Member" : "Add Staff Member" }}</h2>
+      <p>
+        {{
+          staff
+            ? "Update the staff member's information below."
+            : "Fill in the details to add a new staff member."
+        }}
+      </p>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="content">
+        <!-- Name & Email -->
+        <div class="row">
+          <div class="field">
+            <label>Name *</label>
+            <input type="text" formControlName="name" [readonly]="isEditMode" />
+          </div>
+          <div class="field">
+            <label>Email *</label>
+            <input
+              type="email"
+              formControlName="email"
+              [readonly]="isEditMode"
+            />
+          </div>
+        </div>
+
+        <!-- Employee Code and Phone -->
+        <div class="row">
+          <div class="field">
+            <label>Employee Code *</label>
+            <input
+              type="text"
+              formControlName="employeeCode"
+              placeholder="EMP001"
+            />
+            <span
+              *ngIf="
+                form.get('employeeCode')?.touched &&
+                form.get('employeeCode')?.invalid
+              "
+            >
+              Employee code is required
+            </span>
+          </div>
+          <div class="field">
+            <label>Phone *</label>
+            <input
+              type="text"
+              formControlName="phone"
+              [readonly]="isEditMode"
+            />
+          </div>
+        </div>
+
+        <!-- Designation + Employment Type -->
+        <div class="row">
+          <div class="field">
+            <label>Designation *</label>
+            <select formControlName="designation">
+              <option value="Teacher">Teacher</option>
+              <option value="Administrator">Administrator</option>
+              <option value="Support Staff">Support Staff</option>
+              <option value="Librarian">Librarian</option>
+              <option value="Counselor">Counselor</option>
+              <option value="Principal">Principal</option>
+              <option value="Vice Principal">Vice Principal</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Employment Type *</label>
+            <select formControlName="employmentType">
+              <option value="FULL_TIME">Full Time</option>
+              <option value="PART_TIME">Part Time</option>
+              <option value="CONTRACT">Contract</option>
+              <option value="TEMPORARY">Temporary</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Department -->
+        <div class="field">
+          <label>Department</label>
+          <input
+            type="text"
+            formControlName="department"
+            placeholder="e.g., Mathematics, Administration"
+          />
+        </div>
+
+        <!-- Joining Date -->
+        <div class="field" *ngIf="!isEditMode">
+          <label>Joining Date *</label>
+          <input type="date" formControlName="joiningDate" />
+        </div>
+
+        <!-- Active Status (only in edit mode) -->
+        <div class="field checkbox-field" *ngIf="isEditMode">
+          <label>
+            <input type="checkbox" formControlName="isActive" />
+            Active Staff Member
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <button type="button" class="outline" (click)="onCancel()">
+          Cancel
+        </button>
+        <button type="submit" class="primary">
+          {{ staff ? "Update" : "Add" }} Staff
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

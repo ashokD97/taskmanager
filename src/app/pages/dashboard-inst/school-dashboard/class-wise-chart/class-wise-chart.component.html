@@ -1,0 +1,23 @@
+<div class="card">
+  <div class="header">
+    <h3>Class Overview</h3>
+    <p>Total of {{ classes.length }} classes in the school</p>
+  </div>
+
+  <div class="class-list">
+    <div *ngFor="let cls of classes" class="class-item">
+      <div class="class-info">
+        <span class="class-name">Class {{ cls.name || cls.grade }}</span>
+        <span class="class-year">{{ cls.academic_year }}</span>
+      </div>
+      <div class="class-status">
+        <span class="dot" [class.green]="true"></span>
+        <span>Active</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="classes.length === 0" class="empty-state">
+    <p>No classes found.</p>
+  </div>
+</div>

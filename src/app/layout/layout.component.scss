@@ -1,0 +1,320 @@
+.mdwidth {
+  width: 90px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #1e293b;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 10; // Lowered from 1000 to allow better stacking for tour
+
+  &.expanded {
+    width: 260px;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.02);
+  }
+}
+
+.logoImg {
+  width: 90px;
+  height: 90px;
+  transition:
+    width 0.3s ease,
+    height 0.3s ease; /* smooth scaling */
+}
+
+/* When parent is hovered, enlarge logo too */
+.expanded .logoImg {
+  width: 150px; /* new size */
+  height: 150px;
+}
+
+/* Hide labels initially */
+.label {
+  opacity: 0;
+  transform: translateX(-15px);
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s;
+  font-weight: 500;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+}
+
+.expanded .label {
+  opacity: 1;
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.menu-item {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #94a3b8;
+  margin: 0 4px;
+
+  i {
+    transition: transform 0.3s ease;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #f8fafc !important;
+
+    i {
+      transform: scale(1.1);
+      color: #60a5fa !important;
+    }
+
+    .label {
+      color: #f8fafc !important;
+    }
+  }
+
+  &.active-item {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 15%;
+      height: 70%;
+      width: 4px;
+      background: #3b82f6;
+      border-radius: 0 4px 4px 0;
+      box-shadow: 2px 0 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .label {
+      color: #ffffff !important;
+    }
+
+    i {
+      color: #3b82f6 !important;
+    }
+  }
+}
+
+.logout-item {
+  color: #ef4444;
+  &:hover {
+    background: rgba(239, 68, 68, 0.1) !important;
+    color: #f87171 !important;
+    i { color: #f87171 !important; }
+    .label { color: #f87171 !important; }
+  }
+}
+
+.logo-container {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+
+  .logo-text {
+    background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+}
+
+.p-avatar {
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #2563eb;
+    transform: translateY(-1px);
+  }
+}
+
+// Hide on mobile (screen width ≤ 768px)
+@media (max-width: 768px) {
+  .mdwidth {
+    display: none !important;
+  }
+}
+
+// ::ng-deep .rootPanel .p-panel-header:first-of-type {
+//   display: none;
+// }
+
+.mobile-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  background-color: #ffffff;
+  padding: 0.5rem 1rem;
+}
+
+.activeLink {
+  color: #2563eb !important;
+  font-weight: 600 !important;
+  background: #eff6ff !important;
+  border-radius: 8px;
+}
+
+.trial-banner {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  transition: all 0.3s ease;
+
+  &.collapsed {
+    padding: 0.75rem 0.25rem !important;
+    margin: 0 8px 1rem 8px !important;
+    background: transparent;
+    border: none;
+  }
+
+  i.pi-info-circle {
+    color: #fbbf24;
+  }
+
+  .text-amber-900 {
+    color: #fef3c7;
+  }
+
+  ::ng-deep .p-button.p-button-warning {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #ffffff;
+
+    &:hover {
+      background: #d97706;
+      border-color: #d97706;
+    }
+  }
+}
+
+.tour-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.tour-popup {
+  position: fixed;
+  width: 320px;
+  background: white;
+  z-index: 1100;
+  animation: fadeIn 0.3s ease-out;
+
+  .tour-popup-arrow {
+    position: absolute;
+    left: -10px;
+    top: 20px;
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 10px solid white;
+  }
+}
+
+.tour-trigger-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  width: 3rem !important;
+  height: 3rem !important;
+}
+
+.tour-highlight {
+  position: relative !important;
+  z-index: 1001 !important;
+  background: white !important;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5) !important;
+  border-radius: 12px !important;
+  transform: scale(1.02);
+  transition: all 0.3s ease;
+}
+
+// When tour is active, dim other items in the nav
+nav:has(.tour-highlight) .menu-item:not(.tour-highlight) {
+  opacity: 0.3;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+// Dim trial banner and other elements in sidebar during tour
+aside:has(.tour-highlight) {
+  z-index: 1001 !important;
+  .trial-banner, .border-top-1 {
+     opacity: 0.3;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 50%;
+  border: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  i {
+    color: #94a3b8;
+    font-size: 0.875rem;
+  }
+}
+
+.border-slate-700 {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  // Firefox support
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}

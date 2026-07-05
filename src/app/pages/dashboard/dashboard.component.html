@@ -1,0 +1,233 @@
+@if (!oldLayoutEnabled) {
+  <app-hero-banner
+    [name]="name"
+    [activeSubscriptionCount]="activeSubscriptionCount"
+    [subscriptionsExpiring]="subscriptionsExpiring"
+    [unreservedSubscriptionCount]="unreservedSubscriptionCount"
+    [paymentAnalytics]="paymentAnalytics"
+    [loading]="loading"
+  ></app-hero-banner>
+}
+@if (oldLayoutEnabled) {
+  <div class="surface-section px-5 py-5 md:px-3 lg:px-3 border-round-md">
+    <div
+      class="flex align-items-start flex-column lg:justify-content-between lg:flex-row"
+    >
+      <div>
+        <div class="font-medium text-3xl text-900">{{ name }}</div>
+        <div class="flex align-items-center text-700 flex-wrap mb-2 gap-3 my-3">
+          <p-tag severity="info">
+            <div class="flex items-center gap-2 px-1 py-2">
+              <i class="pi pi-users mr-2"></i>
+              <span
+                >{{
+                  activeSubscriptionCount - unreservedSubscriptionCount
+                }}
+                Reserved Subscriptions</span
+              >
+            </div>
+          </p-tag>
+
+          @if (unreservedSubscriptionCount) {
+            <p-tag severity="secondary">
+              <div class="flex items-center gap-2 px-1 py-2">
+                <i class="pi pi-users mr-2"></i>
+                <span
+                  >{{ unreservedSubscriptionCount }} Unreserved
+                  Subscriptions</span
+                >
+              </div>
+            </p-tag>
+          }
+
+          <p-tag severity="warn">
+            <div class="flex items-center gap-2 px-1 py-2">
+              <i class="pi pi-globe mr-2"></i>
+              <span>{{ selectedLibrary.seats }} Seats</span>
+            </div>
+          </p-tag>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <div class="surface-card shadow-2 p-3 border-round w-20rem">
+            <div class="flex justify-content-between mb-3">
+              <div>
+                <span class="block text-500 font-medium mb-3"
+                  >Active Subscriptions</span
+                >
+                <div class="text-900 font-medium text-xl">
+                  {{ activeSubscriptionCount }}
+                </div>
+              </div>
+              <div
+                class="flex align-items-center justify-content-center bg-blue-100 border-round ml-2"
+                style="width: 2.5rem; height: 2.5rem"
+              >
+                <i class="pi pi-shopping-cart text-blue-500 text-xl"></i>
+              </div>
+            </div>
+            <span class="text-500">currently</span>
+            <span class="text-green-500 font-medium ml-1">Active </span>
+          </div>
+
+          <div class="surface-card shadow-2 p-3 border-round w-20rem">
+            <div class="flex justify-content-between mb-3">
+              <div>
+                <span class="block text-500 font-medium mb-3">Revenue </span>
+                <div class="text-900 font-medium text-xl">
+                  ₹
+                  {{
+                    (isAdmin
+                      ? paymentAnalytics.thisMonthPaymentCount
+                      : paymentAnalytics.todayPaymentCount
+                    ) | number: "1.2-2"
+                  }}
+                </div>
+              </div>
+              <div
+                class="flex align-items-center justify-content-center bg-orange-100 border-round ml-2"
+                style="width: 2.5rem; height: 2.5rem"
+              >
+                <i class="pi pi-indian-rupee text-orange-500 text-xl"></i>
+              </div>
+            </div>
+            @if (isAdmin) {
+              <span class="text-500">in the last </span>
+              <span class="text-green-500 font-medium"
+                >{{ TimeRange }} days
+              </span>
+            } @else {
+              <span class="text-500">for </span>
+              <span class="text-green-500 font-medium">Today </span>
+            }
+          </div>
+
+          <div class="surface-card shadow-2 p-3 border-round w-20rem">
+            <div class="flex justify-content-between mb-3">
+              <div>
+                <span class="block text-500 font-medium mb-3">Discount </span>
+                <div class="text-900 font-medium text-xl">
+                  ₹
+                  {{
+                    (isAdmin
+                      ? paymentAnalytics.thisMonthDiscountAmount
+                      : paymentAnalytics.todayDiscountAmount
+                    ) | number: "1.2-2"
+                  }}
+                </div>
+              </div>
+              <div
+                class="flex align-items-center justify-content-center bg-purple-100 border-round ml-2"
+                style="width: 2.5rem; height: 2.5rem"
+              >
+                <i class="pi pi-percentage text-purple-500 text-xl"></i>
+              </div>
+            </div>
+            @if (isAdmin) {
+              <span class="text-500">in the last </span>
+              <span class="text-green-500 font-medium"
+                >{{ TimeRange }} days
+              </span>
+            } @else {
+              <span class="text-500">for </span>
+              <span class="text-green-500 font-medium">Today </span>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 lg:mt-0">
+        <div class="card flex justify-center pt-2">
+          <p-floatlabel class="w-full md:w-56" variant="on">
+            <p-select
+              inputId="over_label"
+              [options]="libraries"
+              [(ngModel)]="selectedLibrary"
+              optionLabel="name"
+              placeholder="Select a Library"
+              (onChange)="changeCurrentSelection()"
+              class="w-full md:w-56"
+            />
+            <label for="over_label">Select Library</label>
+          </p-floatlabel>
+        </div>
+        <div class="card flex justify-content-between mt-2 gap-2">
+          <button
+            class="px-3"
+            pButton
+            pRipple
+            severity="secondary"
+            label="Seatings"
+            icon="pi pi-shop"
+            routerLink="seatings"
+          ></button>
+          <button
+            class="px-3"
+            pButton
+            pRipple
+            severity="secondary"
+            label="Profile"
+            icon="pi pi-info-circle"
+            routerLink="library-profile"
+          ></button>
+        </div>
+        <div class="card flex justify-content-between mt-2 gap-2">
+          <button
+            class="px-7"
+            pButton
+            pRipple
+            severity="secondary"
+            label="Print Orders"
+            icon="pi pi-print"
+            routerLink="print-orders"
+          ></button>
+        </div>
+        <div class="card flex justify-content-between mt-2 gap-2">
+          <button
+            class="px-7"
+            pButton
+            pRipple
+            severity="secondary"
+            label="Attendance"
+            icon="pi pi-qrcode"
+            routerLink="attendance"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="px-2 md:px-3 lg:px-3">
+  <!-- <div class="flex flex-wrap mb-3 gap-2">
+    <div class="flex min-w-0">
+      @if (seatsAllocatedChartDataset.data) {
+        <app-doughnut-chart
+          [dataSet]="seatsAllocatedChartDataset"
+          title="Seats Allocated"
+        />
+      }
+    </div>
+    <div class="flex-grow-1">
+      <app-notes [userId]="userData?.id"></app-notes>
+    </div>
+  </div>
+  @if (isAdmin) {
+    <div class="mb-3">
+      <app-line-chart [dataSet]="librariesChartDataset" [loading]="loading" />
+    </div>
+  } -->
+
+  <app-data-tabs
+    (activeSubscriptionCount)="setActiveSubscriptionCount($event)"
+    (lastMonthSubscriptionCount)="setLastMonthSubscriptionCount($event)"
+    (seatsOccupied)="seatsOccupied($event)"
+    (totalCustomersCount)="getTotalCustomersCount($event)"
+    (unreservedSubscriptionCount)="getUnreservedSubscriptionCount($event)"
+    [customRegistrationData]="customRegistrationData"
+    (subscriptionsExpiringEvent)="subscriptionsExpiringEvent($event)"
+    [oldLayout]="oldLayoutEnabled"
+  />
+</div>
+
+@if (loading) {
+  <app-loader />
+}

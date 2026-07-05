@@ -1,0 +1,101 @@
+<div class="page">
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>Staff Management</h1>
+      <p>Manage your school's staff members and their information</p>
+    </header>
+
+    <!-- Loading State -->
+    <div *ngIf="loading()" class="loading">
+      <p>Loading staff...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error()" class="error">
+      <p>{{ error() }}</p>
+      <button (click)="loadStaff()">Retry</button>
+    </div>
+
+    <!-- Stats -->
+    <app-staff-stats [staff]="staff()" />
+
+    <!-- Filters -->
+    <div class="filters">
+      <input
+        type="text"
+        placeholder="Search by name, email, or department..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      />
+
+      <select [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event)">
+        <option value="all">All Roles</option>
+        <option value="Teacher">Teacher</option>
+        <option value="Administrator">Administrator</option>
+        <option value="Support Staff">Support Staff</option>
+        <option value="Librarian">Librarian</option>
+        <option value="Counselor">Counselor</option>
+        <option value="Principal">Principal</option>
+      </select>
+
+      <select
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+      >
+        <option value="all">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+
+      <button class="primary" (click)="dialogOpen.set(true)">
+        <i class="pi pi-plus mr-2"></i> Add Staff
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading() && filteredStaff().length === 0" class="empty">
+      <p>No staff members found matching your criteria</p>
+      <button
+        *ngIf="
+          searchQuery() || roleFilter() !== 'all' || statusFilter() !== 'all'
+        "
+        (click)="clearFilters()"
+      >
+        Clear Filters
+      </button>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid" *ngIf="filteredStaff().length > 0">
+      <app-staff-card
+        *ngFor="let member of filteredStaff()"
+        [staff]="member"
+        (edit)="openEdit($event)"
+        (delete)="openDelete($event)"
+      />
+    </div>
+
+    <!-- Add / Edit Dialog -->
+    <app-staff-dialog
+      [open]="dialogOpen()"
+      [staff]="editingStaff()"
+      (close)="closeDialog($event)"
+      (submitCreate)="addStaff($event)"
+      (submitUpdate)="editStaff($event)"
+      [schoolId]="schoolId"
+    />
+
+    <!-- Delete Dialog -->
+    <div class="confirm-overlay" *ngIf="deleteDialogOpen()">
+      <div class="confirm-box">
+        <h3>Are you sure?</h3>
+        <p>This action cannot be undone.</p>
+        <div class="actions">
+          <button (click)="deleteDialogOpen.set(false)">Cancel</button>
+          <button class="danger" (click)="confirmDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

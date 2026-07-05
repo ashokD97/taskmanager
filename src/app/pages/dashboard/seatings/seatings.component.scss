@@ -1,0 +1,345 @@
+.backdrop-blur-bms {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.change-date {
+  position: relative;
+  cursor: pointer;
+  min-width: 7rem;
+}
+.mw-19 {
+  min-width: 19rem;
+}
+
+.mw-15 {
+  min-width: 15rem;
+}
+
+.library-slot {
+  position: relative;
+}
+
+.change-date .icon-bg,
+.library-slot .icon-bg {
+  position: absolute;
+  bottom: 0.25rem;
+  right: 0.1rem;
+  font-size: 1.5rem;
+  opacity: 0.3; /* Optional: Make it more subtle like a background */
+  pointer-events: none; /* Avoid blocking clicks */
+}
+
+.allocatedSeat {
+  /* From https://css.glass */
+  background: rgba(180, 219, 168, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(180, 219, 168, 0.35);
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    border-color: rgba(180, 219, 168, 0.7);
+  }
+}
+
+.emptySeat {
+  /* From https://css.glass */
+  background: rgba(236, 157, 152, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(236, 157, 152, 0.25);
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    border-color: rgba(236, 157, 152, 0.5);
+  }
+}
+
+.cardHeader {
+  position: absolute;
+}
+.cardFooter {
+  position: absolute;
+  bottom: 1rem;
+  right: 0px;
+}
+
+.seat-badge {
+  min-width: 3rem;
+  height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  border-radius: 0.5rem;
+}
+
+/* Drawer layout tweaks */
+:host ::ng-deep .edit-drawer .p-drawer-content {
+  padding: 0.75rem 1rem; /* reduce default padding */
+}
+
+.form-section + .form-section {
+  margin-top: 0.5rem; /* reduce vertical gaps */
+}
+
+:host ::ng-deep .edit-drawer .p-drawer-header {
+  padding: 0.5rem 0.75rem; /* tighter header */
+}
+
+.header-card {
+  margin-bottom: 0.75rem;
+}
+
+:host ::ng-deep .edit-drawer .p-drawer-footer {
+  padding: 0.5rem 0.75rem; /* tighter footer */
+}
+
+::ng-deep .p-datepicker {
+  width: 100% !important;
+}
+
+:host {
+  --p-tabs-tabpanel-padding: 10px 0px 10px 0px !important
+
+;
+}
+
+.panelBMS {
+  border: 1px solid var(--surface-200);
+  border-radius: 12px;
+  background: white;
+  transition: all 0.3s ease;
+
+  &.active {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 1px var(--primary-color);
+    background: var(--primary-50);
+  }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+.member-card {
+  background: linear-gradient(135deg, var(--primary-50) 0%, #ffffff 100%);
+  border: 1px solid var(--primary-100);
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.status-pill {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &.active {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &.expired {
+    background: #ffebee;
+    color: #c62828;
+  }
+}
+
+.premium-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--surface-500);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.renewal-form-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+::ng-deep {
+  .p-datepicker {
+    border-radius: 12px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .p-select {
+    border-radius: 10px !important;
+  }
+
+  .renew-dialog,
+  .premium-dialog {
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1) !important;
+
+    .p-dialog-header {
+      padding: 1.5rem 1.5rem 0.5rem 1.5rem !important;
+      border-bottom: none !important;
+    }
+
+    .p-dialog-content {
+      padding: 0 1.5rem 1.5rem 1.5rem !important;
+    }
+  }
+}
+
+.edit-drawer {
+  .p-drawer-content {
+    padding: 0 !important;
+  }
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  padding: 1.25rem 1.25rem;
+  color: white;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  .seat-indicator {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.drawer-body {
+  padding: 0 0 1.5rem 0;
+}
+
+.sub-card {
+  background: var(--surface-0);
+  border: 1px solid var(--surface-100);
+  border-radius: 12px;
+  // padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+
+  &.primary-border {
+    border-top: 3px solid var(--primary-color);
+  }
+}
+
+.form-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--surface-400);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.premium-input {
+  ::ng-deep {
+    .p-inputtext {
+      border-radius: 10px !important;
+      padding: 0.6rem 0.85rem !important;
+      // background: var(--surface-50) !important;
+      border: 1px solid var(--surface-200) !important;
+      font-size: 0.9rem !important;
+      margin-left: 0.5rem;
+
+      &:focus {
+        background: white !important;
+        border-color: var(--primary-color) !important;
+      }
+    }
+  }
+}
+
+.action-bar {
+  padding: 0.75rem 1.25rem;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--surface-100);
+}
+
+.userIcon {
+  color: #1e293b;
+}
+
+.stats-card {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--surface-200);
+  background: linear-gradient(135deg, var(--surface-0) 0%, var(--surface-50) 100%);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--blue-500), var(--purple-500));
+    opacity: 0.8;
+  }
+
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
+    border-color: var(--primary-400);
+  }
+}
+
+.view-layout-btn {
+  transition: all 0.3s ease;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4) !important;
+  }
+}
+
+.custom-progress-container {
+  width: 100%;
+  height: 12px;
+  background: var(--surface-100);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.25rem 0;
+  border: 1px solid var(--surface-200);
+}
+
+.custom-progress-value {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: 8px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}

@@ -1,0 +1,221 @@
+<div class="data-tabs-container">
+  <div class="card">
+    <p-tabs value="0">
+      <p-tablist>
+        @for (tab of tabs; track tab.value) {
+          <p-tab [value]="tab.value" (click)="tabChange()">
+            {{ tab.title }}
+          </p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+        <p-tabpanel value="0">
+          <div class="grid">
+            <div class="col-12" [ngClass]="{ 'md:col-8': oldLayout }">
+              <p-panel>
+                <ng-template #header>
+                  <div
+                    class="flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center w-full gap-3"
+                  >
+                    <span class="p-panel-title">Active Subscriptions</span>
+                    <p-iconfield>
+                      <p-inputicon class="pi pi-search" />
+                      <input
+                        type="text"
+                        pInputText
+                        placeholder="Search subscriptions..."
+                        [(ngModel)]="searchSubscriptionsValue"
+                        (keyup)="searchSubscriptions($event)"
+                      />
+                    </p-iconfield>
+                  </div>
+                </ng-template>
+
+                <p-table
+                  [columns]="subscripptionCols"
+                  [value]="subscriptions.slice(firstSubs, firstSubs + rowsSubs)"
+                  [responsiveLayout]="'scroll'"
+                >
+                  <ng-template #header let-columns>
+                    <tr>
+                      <th *ngFor="let col of columns">{{ col.header }}</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-rowData let-columns="columns">
+                    <tr>
+                      <td *ngFor="let col of columns">
+                        @if (col.field === "library_seat") {
+                          <span class="seat-indicator">{{
+                            rowData[col.field]
+                          }}</span>
+                        } @else if (col.field === "order_end_date") {
+                          <span class="status-badge active">
+                            {{
+                              rowData[col.field]
+                                ? (subtractOneDay(
+                                    rowData[col.field],
+                                    rowData["order_start_date"]
+                                  ) | date)
+                                : ""
+                            }}
+                          </span>
+                        } @else if (col.field.includes("date")) {
+                          {{ rowData[col.field] | date: "mediumDate" }}
+                        } @else {
+                          {{ rowData[col.field] }}
+                        }
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+
+                <p-paginator
+                  (onPageChange)="onPageChangeSubs($event)"
+                  [first]="firstSubs"
+                  [rows]="rowsSubs"
+                  [totalRecords]="subscriptions.length"
+                  [rowsPerPageOptions]="[10, 20, 50]"
+                  [showCurrentPageReport]="true"
+                  currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+                />
+              </p-panel>
+            </div>
+
+            @if (oldLayout) {
+              <div class="col-12 md:col-4">
+                <p-panel header="Expiring Soon">
+                  <p-table
+                    [columns]="subscriptionExpiringCols"
+                    [value]="
+                      subscriptionsExpiring.slice(firstExp, firstExp + rowsExp)
+                    "
+                  >
+                    <ng-template #header let-columns>
+                      <tr>
+                        <th *ngFor="let col of columns">{{ col.header }}</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template #body let-rowData let-columns="columns">
+                      <tr>
+                        <td *ngFor="let col of columns">
+                          @if (col.field === "library_seat") {
+                            <span class="seat-indicator">{{
+                              rowData[col.field]
+                            }}</span>
+                          } @else if (col.field === "order_end_date") {
+                            <span class="status-badge warning">{{
+                              rowData[col.field]
+                            }}</span>
+                          } @else {
+                            {{ rowData[col.field] }}
+                          }
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                  <p-paginator
+                    (onPageChange)="onPageChangeExp($event)"
+                    [first]="firstExp"
+                    [rows]="rowsExp"
+                    [totalRecords]="subscriptionsExpiring.length"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="{first} to {last} of {totalRecords}"
+                  />
+                </p-panel>
+              </div>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="2">
+          <div class="grid">
+            <div class="col-12 md:col-8">
+              <p-panel>
+                <ng-template #header>
+                  <div
+                    class="flex flex-column md:flex-row justify-content-between align-items-start md:align-items-center w-full gap-3"
+                  >
+                    <span class="p-panel-title">Recently Expired</span>
+                    <p-iconfield>
+                      <p-inputicon class="pi pi-search" />
+                      <input
+                        type="text"
+                        pInputText
+                        placeholder="Search expired..."
+                        [(ngModel)]="searchExpiredValue"
+                        (keyup)="searchExpired($event)"
+                      />
+                    </p-iconfield>
+                  </div>
+                </ng-template>
+
+                <p-table
+                  [columns]="subscriptionExpiredCols"
+                  [value]="
+                    recentlyExpired.slice(firstSubs, firstSubs + rowsSubs)
+                  "
+                  [scrollable]="true"
+                  scrollHeight="400px"
+                >
+                  <ng-template #header let-columns>
+                    <tr>
+                      <th *ngFor="let col of columns">{{ col.header }}</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-rowData let-columns="columns">
+                    <tr>
+                      <td *ngFor="let col of columns">
+                        @if (col.field === "library_seat") {
+                          <span class="seat-indicator">{{
+                            rowData[col.field]
+                          }}</span>
+                        } @else if (col.field === "order_end_date") {
+                          <span class="status-badge expired">
+                            {{
+                              rowData[col.field]
+                                ? (subtractOneDay(
+                                    rowData[col.field],
+                                    rowData["order_start_date"]
+                                  ) | date)
+                                : ""
+                            }}
+                          </span>
+                        } @else if (col.field.includes("date")) {
+                          {{ rowData[col.field] | date: "mediumDate" }}
+                        } @else {
+                          {{ rowData[col.field] }}
+                        }
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <p-paginator
+                  (onPageChange)="onPageChangeSubs($event)"
+                  [first]="firstSubs"
+                  [rows]="rowsSubs"
+                  [totalRecords]="recentlyExpired.length"
+                  [rowsPerPageOptions]="[10, 20, 50]"
+                  [showCurrentPageReport]="true"
+                  currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+                />
+              </p-panel>
+            </div>
+
+            <div class="col-12 md:col-4">
+              @if (renewChartDataset.data) {
+                <div class="chart-container-premium">
+                  <app-doughnut-chart
+                    [dataSet]="renewChartDataset"
+                    title="Renew Performance"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>
+<p-toast />

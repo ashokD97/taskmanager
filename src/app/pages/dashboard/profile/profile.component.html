@@ -1,0 +1,503 @@
+@if (libraryDetails) {
+  <div class="profile-container">
+    <!-- Hero Section -->
+    <div class="hero-section glass-card">
+      <ng-container *ngIf="products && products.length > 0; else defaultHero">
+        <img
+          [src]="products[0]?.imageSource"
+          alt="Hero"
+          class="gallery-image"
+          style="
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+          "
+        />
+      </ng-container>
+      <ng-template #defaultHero>
+        <div
+          style="
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            position: absolute;
+            inset: 0;
+          "
+        ></div>
+      </ng-template>
+
+      <div class="hero-overlay">
+        <h1 class="hero-title">{{ selectedLibrary?.name }}</h1>
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="profile-content">
+      <!-- Main Info Column -->
+      <div class="flex flex-column gap-4">
+        <!-- Basic Details -->
+        <div class="glass-card p-4 md:p-5">
+          <div class="section-header">
+            <h2>About Library</h2>
+            <p-button
+              label="Edit Details"
+              icon="pi pi-pencil"
+              [rounded]="true"
+              [text]="true"
+              severity="secondary"
+              (click)="editDetails()"
+            />
+          </div>
+
+          <div class="description mb-4 text-lg line-height-3 text-secondary">
+            {{ libraryDetails.description }}
+          </div>
+
+          <p-divider></p-divider>
+
+          <div class="details-grid">
+            <div class="detail-item">
+              <div class="label">City</div>
+              <div class="value">{{ libraryDetails.city }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="label">State</div>
+              <div class="value">{{ libraryDetails.state }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="label">Pincode</div>
+              <div class="value">{{ libraryDetails.pincode }}</div>
+            </div>
+          </div>
+
+          <div class="detail-item mt-4">
+            <div class="label">Address</div>
+            <div class="value">{{ libraryDetails.address }}</div>
+          </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="glass-card p-4 md:p-5">
+          <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+
+          <div class="faq-list">
+            <div *ngFor="let faq of libraryDetails.faqs" class="faq-item">
+              <div class="question">{{ faq?.Question }}</div>
+              <div class="answer">{{ faq?.Answer }}</div>
+            </div>
+            <div
+              *ngIf="!libraryDetails.faqs?.length"
+              class="text-center py-4 text-secondary italic"
+            >
+              No FAQs added yet.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Column -->
+      <div class="flex flex-column gap-4">
+        <!-- Gallery Card -->
+        <div class="glass-card p-0">
+          <p-carousel
+            [value]="products"
+            [numVisible]="1"
+            [numScroll]="1"
+            [autoplayInterval]="3000"
+            [circular]="true"
+            indicatorStyleClass="hidden"
+          >
+            <ng-template let-product #item>
+              <img
+                [src]="product?.imageSource"
+                [alt]="product?.name"
+                class="gallery-image"
+              />
+            </ng-template>
+          </p-carousel>
+        </div>
+
+        <!-- Timings Card -->
+        <div class="glass-card p-4">
+          <div class="section-header">
+            <h2 class="flex align-items-center gap-2">
+              <i class="pi pi-clock text-primary"></i>
+              Business Hours
+            </h2>
+          </div>
+          <div
+            class="flex justify-content-between align-items-center p-3 border-round-xl"
+            style="background: #f1f5f9"
+          >
+            <div class="text-center flex-1">
+              <div class="text-xs font-bold text-secondary text-uppercase mb-1">
+                Opens
+              </div>
+              <div class="text-xl font-bold text-primary">
+                {{ libraryStartTime }}
+              </div>
+            </div>
+            <div class="px-3">
+              <i class="pi pi-arrow-right text-secondary"></i>
+            </div>
+            <div class="text-center flex-1">
+              <div class="text-xs font-bold text-secondary text-uppercase mb-1">
+                Closes
+              </div>
+              <div class="text-xl font-bold text-primary">
+                {{ libraryEndTime }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Amenities Card -->
+        <div class="glass-card p-4">
+          <div class="section-header">
+            <h2 class="flex align-items-center gap-2">
+              <i class="pi pi-sparkles text-primary"></i>
+              Amenities
+            </h2>
+          </div>
+          <div class="amenities-container">
+            <p-chip
+              *ngFor="let amenity of amenities"
+              [label]="amenity.name"
+              styleClass="amenity-chip"
+            ></p-chip>
+            <div
+              *ngIf="!amenities?.length"
+              class="text-secondary italic text-sm"
+            >
+              No amenities listed.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="glass-card p-4 md:p-5 mt-3">
+      <div class="section-header">
+        <h2>Ratings & Reviews</h2>
+      </div>
+
+      <div class="reviews-grid">
+        <!-- Rating Summary Column -->
+        <div class="summary-col">
+          <div class="rating-summary-card">
+            <div class="avg-rating">{{ averageRating }}</div>
+            <div class="flex justify-content-center">
+              <p-rating
+                [(ngModel)]="averageRating"
+                [readonly]="true"
+                iconOnTemplate="pi pi-star-fill text-yellow-500"
+                iconOffTemplate="pi pi-star text-gray-300"
+              ></p-rating>
+            </div>
+            <div class="total-count">Based on {{ totalReviews }} reviews</div>
+
+            <div class="rating-distribution">
+              <div *ngFor="let dist of ratingDistribution" class="dist-item">
+                <span class="star-label">{{ dist.stars }} Stars</span>
+                <div class="progress-wrap">
+                  <p-progressbar
+                    [value]="dist.percentage"
+                    [showValue]="false"
+                  ></p-progressbar>
+                </div>
+                <span class="count-label">{{ dist.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews List Column -->
+        <div class="reviews-list">
+          <div *ngFor="let review of paginatedReviews" class="review-card">
+            <div class="review-header">
+              <div class="user-info">
+                <p-avatar
+                  [label]="getInitials(review.userName)"
+                  shape="circle"
+                  size="large"
+                  [style]="{ 'background-color': '#e0e7ff', color: '#4338ca' }"
+                ></p-avatar>
+                <div class="name-date">
+                  <span class="username">{{ review.userName }}</span>
+                  <span class="date">{{ review.date }}</span>
+                </div>
+              </div>
+              <p-rating
+                [(ngModel)]="review.rating"
+                [readonly]="true"
+                iconOnTemplate="pi pi-star-fill text-yellow-500"
+                iconOffTemplate="pi pi-star text-gray-300"
+              ></p-rating>
+            </div>
+            <div class="review-body">
+              <p class="review-text">{{ review.review }}</p>
+            </div>
+            <div class="review-footer">
+              <div class="action-btn">
+                <i class="pi pi-thumbs-up"></i>
+                <span>Helpful ({{ review.helpfulCount || 0 }})</span>
+              </div>
+              <div class="action-btn">
+                <i class="pi pi-thumbs-down"></i>
+                <span>Not Helpful ({{ review.notHelpfulCount || 0 }})</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paginator -->
+          <div *ngIf="totalReviews > 5" class="mt-4">
+            <p-paginator
+              (onPageChange)="onPageChange($event)"
+              [first]="first"
+              [rows]="rows"
+              [totalRecords]="totalReviews"
+              [rowsPerPageOptions]="[5, 10, 20]"
+              styleClass="bg-transparent border-none"
+            ></p-paginator>
+          </div>
+
+          <div
+            *ngIf="reviews.length === 0"
+            class="text-center py-5 text-secondary italic bg-slate-50 border-round-xl"
+          >
+            <i class="pi pi-box text-4xl mb-3 block"></i>
+            No reviews yet. Be the first to share your experience!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Edit Details Modal -->
+<p-dialog
+  header="Edit Details"
+  [modal]="true"
+  [(visible)]="editModalVisible"
+  [style]="{
+    width: '48rem',
+    'max-width': '96vw',
+    'border-radius': '0.75rem',
+    padding: '0',
+  }"
+  [breakpoints]="{ '960px': '80vw', '640px': '96vw' }"
+  [closable]="false"
+>
+  <div class="pr-2 pl-2 bg-white rounded-lg">
+    <ng-container *ngIf="editModalField === 'all'">
+      <div class="p-fluid grid formgrid gap-3">
+        <div class="col-12">
+          <p-divider align="left">
+            <span class="text-color-secondary text-sm">Description</span>
+          </p-divider>
+        </div>
+        <div class="col-12 mb-2">
+          <textarea
+            pTextarea
+            [(ngModel)]="editModalNewValue.description"
+            rows="4"
+            autoResize="true"
+            class="w-full"
+            placeholder="Enter library description"
+            autocomplete="off"
+          ></textarea>
+        </div>
+        <div class="col-12">
+          <p-divider align="left">
+            <span class="text-color-secondary text-sm">Address</span>
+          </p-divider>
+        </div>
+        <div class="col-12 mb-2">
+          <textarea
+            pTextarea
+            [(ngModel)]="editModalNewValue.address"
+            rows="3"
+            autoResize="true"
+            class="w-full"
+            placeholder="Street, Area, City"
+            autocomplete="off"
+          ></textarea>
+        </div>
+        <div class="col-12">
+          <p-divider align="left">
+            <span class="text-color-secondary text-sm">Location</span>
+          </p-divider>
+        </div>
+        <div class="flex w-full">
+          <div class="col-12 md:col-4 mb-2">
+            <p-floatlabel>
+              <input
+                pInputText
+                id="editCity"
+                [(ngModel)]="editModalNewValue.city"
+                class="w-full"
+                autocomplete="off"
+              />
+              <label for="editCity">City</label>
+            </p-floatlabel>
+          </div>
+          <div class="col-12 md:col-4 mb-2">
+            <p-floatlabel>
+              <input
+                pInputText
+                id="editState"
+                [(ngModel)]="editModalNewValue.state"
+                class="w-full"
+                autocomplete="off"
+              />
+              <label for="editState">State</label>
+            </p-floatlabel>
+          </div>
+          <div class="col-12 md:col-4 mb-2">
+            <p-floatlabel>
+              <input
+                pInputText
+                id="editPincode"
+                [(ngModel)]="editModalNewValue.pincode"
+                class="w-full"
+                autocomplete="off"
+              />
+              <label for="editPincode">Pincode</label>
+            </p-floatlabel>
+          </div>
+        </div>
+        <div class="col-12">
+          <p-divider align="left">
+            <span class="text-color-secondary text-sm">Timings</span>
+          </p-divider>
+        </div>
+        <div class="flex justify-content-around flex-wrap w-full">
+          <div class="col-6 md:col-6 mb-2">
+            <label class="text-xs text-gray-600 mb-1 block"
+              >Library Start Time</label
+            >
+            <p-datepicker
+              [(ngModel)]="editModalNewValue.libraryStartTimeDate"
+              [timeOnly]="true"
+              [showIcon]="true"
+              inputId="editStartTimeAll"
+              [style]="{ width: '100%' }"
+            />
+          </div>
+          <div class="col-6 md:col-6 mb-2">
+            <label class="text-xs text-gray-600 mb-1 block"
+              >Library End Time</label
+            >
+            <p-datepicker
+              [(ngModel)]="editModalNewValue.libraryEndTimeDate"
+              [timeOnly]="true"
+              [showIcon]="true"
+              inputId="editEndTimeAll"
+              [style]="{ width: '100%' }"
+            />
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container
+      *ngIf="editModalField !== 'all' && editModalField !== 'timings'"
+    >
+      <div class="p-fluid grid formgrid gap-3">
+        <div class="col-12 mb-2">
+          <label class="text-xs text-gray-600 mb-1 block">{{
+            editModalField | titlecase
+          }}</label>
+          <textarea
+            pTextarea
+            [(ngModel)]="editModalNewValue"
+            rows="6"
+            autoResize="true"
+            class="w-full"
+            placeholder="Enter {{ editModalField | titlecase }}"
+            autocomplete="off"
+          ></textarea>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="editModalField === 'timings'">
+      <div class="p-fluid grid formgrid gap-3">
+        <div class="col-12 md:col-6 mb-2">
+          <label class="text-xs text-gray-600 mb-1 block"
+            >Library Start Time</label
+          >
+          <p-datepicker
+            [(ngModel)]="editModalNewValue.libraryStartTimeDate"
+            [timeOnly]="true"
+            [showIcon]="true"
+            inputId="editStartTimeOnly"
+            [style]="{ width: '100%' }"
+          />
+        </div>
+        <div class="col-12 md:col-6 mb-2">
+          <label class="text-xs text-gray-600 mb-1 block"
+            >Library End Time</label
+          >
+          <p-datepicker
+            [(ngModel)]="editModalNewValue.libraryEndTimeDate"
+            [timeOnly]="true"
+            [showIcon]="true"
+            inputId="editEndTimeOnly"
+            [style]="{ width: '100%' }"
+          />
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="flex justify-content-end flex-wrap gap-5 mt-4">
+      <p-button label="Cancel" severity="secondary" (click)="onModalCancel()" />
+      <p-button label="Save" severity="success" (click)="onModalSave()" />
+    </div>
+  </div>
+</p-dialog>
+
+<div class="card flex justify-center">
+  <p-dialog
+    header="Add Amenities"
+    [modal]="true"
+    [(visible)]="visible"
+    [style]="{ width: '28rem', 'max-width': '95vw' }"
+    [breakpoints]="{ '960px': '75vw', '640px': '95vw' }"
+    [closable]="false"
+  >
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-4">
+        <label for="Icon" class="font-semibold w-24">Icon</label>
+        <input
+          pInputText
+          id="Icon"
+          [(ngModel)]="newAmenitiesIcon"
+          class="flex-auto border-round border-1 border-gray-300 p-2 w-full"
+          autocomplete="off"
+          placeholder="e.g. pi pi-wifi"
+        />
+      </div>
+      <div class="flex items-center gap-4">
+        <label for="Name" class="font-semibold w-24">Name</label>
+        <input
+          pInputText
+          id="Name"
+          [(ngModel)]="newAmenitiesName"
+          class="flex-auto border-round border-1 border-gray-300 p-2 w-full"
+          autocomplete="off"
+          placeholder="Amenity name"
+        />
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-4 flex-wrap">
+      <p-button label="Cancel" severity="secondary" (click)="visible = false" />
+      <p-button label="Save" severity="success" (click)="addAmeanities()" />
+    </div>
+  </p-dialog>
+</div>

@@ -1,0 +1,432 @@
+<div class="communication-container">
+  <p-toast></p-toast>
+
+  <header class="header-section p-3">
+    <h1 class="gradient-text">Communication Hub</h1>
+    <!-- <p class="text-secondary">Direct engagement with your student community.</p> -->
+  </header>
+
+  <p-tabs [value]="0">
+    <p-tablist>
+      <p-tab [value]="0"> <i class="pi pi-pencil mr-2"></i> Compose </p-tab>
+      <p-tab [value]="1"> <i class="pi pi-chart-bar mr-2"></i> History </p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+      <!-- Compose Section -->
+      <p-tabpanel [value]="0">
+        <div class="compose-grid animate-fade">
+          <div class="composer-side">
+            <div class="premium-card">
+              <form
+                [formGroup]="notificationForm"
+                (ngSubmit)="sendNotification()"
+              >
+                <!-- Platform Cards -->
+                <div class="platform-selection">
+                  <label>Select Channel</label>
+                  <div class="platform-cards">
+                    <div
+                      *ngFor="let p of platforms"
+                      class="p-item"
+                      [class.active]="
+                        notificationForm.get('platform')?.value === p.value
+                      "
+                      [class.disabled]="p.disabled"
+                      (click)="selectPlatform(p.value)"
+                    >
+                      <div class="coming-soon-badge" *ngIf="p.disabled">
+                        Coming Soon
+                      </div>
+                      <i [class]="p.icon"></i>
+                      <span>{{ p.label }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid">
+                  <div class="col-12 md:col-6">
+                    <div class="field-group">
+                      <label>Audience Segment</label>
+                      <p-select
+                        [options]="getAvailableAudiences()"
+                        formControlName="audience"
+                        placeholder="Select Segment"
+                        class="w-full"
+                        appendTo="body"
+                      ></p-select>
+                    </div>
+                  </div>
+
+                  <div
+                    class="col-12 md:col-6"
+                    *ngIf="
+                      notificationForm.get('audience')?.value === 'specific'
+                    "
+                  >
+                    <div class="field-group">
+                      <label>Target Students</label>
+                      <p-multiSelect
+                        [options]="getAvailableStudents()"
+                        formControlName="specificStudents"
+                        placeholder="Search Students"
+                        [filter]="true"
+                        display="chip"
+                        class="w-full"
+                        appendTo="body"
+                      ></p-multiSelect>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label>Message Template</label>
+                  <p-select
+                    [options]="getFilteredTemplates()"
+                    formControlName="template"
+                    placeholder="Choose a preset"
+                    class="w-full"
+                    appendTo="body"
+                  ></p-select>
+                </div>
+
+                <!-- Recipient List Section -->
+                <div
+                  class="recipient-section"
+                  *ngIf="notificationForm.get('template')?.value"
+                >
+                  <div
+                    class="flex flex-wrap justify-content-between align-items-center"
+                  >
+                    <div class="flex gap-2 align-items-center">
+                      <label
+                        class="m-0 font-bold text-xs uppercase tracking-wider text-slate-500"
+                        >Recipients ({{ recipientList.length }})</label
+                      >
+                      <span class="audience-badge">{{
+                        notificationForm.get("audience")?.value
+                      }}</span>
+                    </div>
+                    <div class="recipient-search mb-3">
+                      <p-iconfield>
+                        <p-inputicon class="pi pi-search"></p-inputicon>
+                        <input
+                          pInputText
+                          type="text"
+                          [(ngModel)]="recipientSearchQuery"
+                          [ngModelOptions]="{ standalone: true }"
+                          placeholder="Filter recipients..."
+                          class="w-full"
+                        />
+                      </p-iconfield>
+                    </div>
+                  </div>
+
+                  <!-- Recipient Search -->
+                  <!-- <div class="recipient-search mb-3">
+                    <p-iconfield>
+                      <p-inputicon class="pi pi-search"></p-inputicon>
+                      <input
+                        pInputText
+                        type="text"
+                        [(ngModel)]="recipientSearchQuery"
+                        [ngModelOptions]="{ standalone: true }"
+                        placeholder="Filter recipients..."
+                        class="w-full"
+                      />
+                    </p-iconfield>
+                  </div> -->
+
+                  <div class="recipient-list-container">
+                    <div
+                      *ngFor="let student of getFilteredRecipients()"
+                      class="recipient-chip"
+                    >
+                      <i class="pi pi-user mr-2 text-blue-400"></i>
+                      <span>{{ student.label }}</span>
+                    </div>
+                    <div
+                      *ngIf="recipientList.length === 0"
+                      class="text-center p-4 text-slate-400 italic text-xs"
+                    >
+                      Calculating recipients...
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <button
+                    type="submit"
+                    class="dispatch-btn"
+                    [disabled]="loading"
+                  >
+                    {{ loading ? "Sending..." : "Send Notification" }}
+                    <i class="pi pi-send ml-2" *ngIf="!loading"></i>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Preview Side -->
+          <div class="preview-side">
+            <div class="preview-section">
+              <div class="preview-glass-container">
+                <h3
+                  class="text-center font-bold text-slate-400 uppercase tracking-widest text-xs mb-6"
+                >
+                  Live Preview
+                </h3>
+
+                <div class="device-mockup">
+                  <div class="screen-content">
+                    <!-- App Banner Preview -->
+                    <div
+                      *ngIf="
+                        notificationForm.get('platform')?.value === 'app-banner'
+                      "
+                      class="banner-mock animate-fade"
+                    >
+                      <div class="m-title">
+                        {{
+                          notificationForm.get("title")?.value ||
+                            "Notification Title"
+                        }}
+                      </div>
+                      <div class="m-desc">
+                        {{
+                          notificationForm.get("message")?.value ||
+                            "Message content will be displayed here as you type."
+                        }}
+                      </div>
+                    </div>
+
+                    <!-- Push Preview -->
+                    <div
+                      *ngIf="notificationForm.get('platform')?.value === 'push'"
+                      class="push-mock animate-fade"
+                    >
+                      <div class="icon-box"><i class="pi pi-bell"></i></div>
+                      <div class="text-box">
+                        <div class="t-title">
+                          {{
+                            notificationForm.get("title")?.value ||
+                              "New Notification"
+                          }}
+                        </div>
+                        <div class="t-desc line-clamp-2">
+                          {{
+                            notificationForm.get("message")?.value ||
+                              "Notification body text..."
+                          }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- WhatsApp Preview -->
+                    <div
+                      *ngIf="
+                        notificationForm.get('platform')?.value === 'whatsapp'
+                      "
+                      class="whatsapp-mock animate-fade"
+                    >
+                      <div class="wa-bubble">
+                        <div class="wa-text">
+                          <strong>{{
+                            notificationForm.get("title")?.value
+                          }}</strong
+                          ><br />
+                          {{
+                            notificationForm.get("message")?.value ||
+                              "Select a template to preview WhatsApp message..."
+                          }}
+                        </div>
+                        <!-- <span class="wa-time">{{ 'now' | date:'HH:mm' }}</span> -->
+                      </div>
+                    </div>
+                    <div class="mt-8 opacity-20">
+                      <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-slate-200 rounded-full"></div>
+                        <div class="h-3 w-32 bg-slate-200 rounded"></div>
+                      </div>
+                      <div
+                        class="h-40 w-full bg-slate-100 rounded-2xl mb-4"
+                      ></div>
+                      <div class="grid grid-cols-3 gap-2">
+                        <div class="h-10 bg-slate-100 rounded-lg"></div>
+                        <div class="h-10 bg-slate-100 rounded-lg"></div>
+                        <div class="h-10 bg-slate-100 rounded-lg"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-tabpanel>
+
+      <!-- History Section -->
+      <p-tabpanel [value]="1">
+        <div class="history-grid animate-fade">
+          <div class="premium-table-card">
+            <p-table
+              [value]="notificationLogs"
+              [loading]="loading"
+              [paginator]="true"
+              [rows]="10"
+              responsiveLayout="scroll"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Sent At</th>
+                  <th>Channel</th>
+                  <th>Audience</th>
+                  <th class="text-center">Recipients</th>
+                  <th>Message Details</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-log>
+                <tr>
+                  <td
+                    class="text-sm font-medium text-slate-500 whitespace-nowrap"
+                  >
+                    {{ log.sentAt | date: "MMM dd, HH:mm" }}
+                  </td>
+                  <td>
+                    <div class="flex gap-2 align-items-center">
+                      <i
+                        [class]="getPlatformIcon(log.channel)"
+                        class="text-blue-500"
+                      ></i>
+                      <span class="text-xs font-semibold">{{
+                        getPlatformLabel(log.channel)
+                      }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      class="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded-md font-bold uppercase"
+                    >
+                      {{ log.audience }}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <div class="font-bold text-slate-600 mb-2">
+                      {{ log.numberOfRecipients }}
+                    </div>
+                    <button
+                      pButton
+                      label="View All"
+                      icon="pi pi-users"
+                      class="view-all-btn"
+                      (click)="showRecipients(log)"
+                    ></button>
+                  </td>
+                  <td style="min-width: 250px">
+                    <div class="font-bold text-slate-700 text-sm mb-1">
+                      {{ log.templateHeader }}
+                    </div>
+                    <div
+                      class="text-xs text-slate-400 line-clamp-2"
+                      [pTooltip]="log.templateContent"
+                      tooltipPosition="top"
+                    >
+                      {{ log.templateContent }}
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <p-toggleSwitch
+                      *ngIf="isToday(log.sentAt)"
+                      [(ngModel)]="log.status"
+                      (onChange)="toggleStatus(log)"
+                      [pTooltip]="log.status ? 'Active' : 'Inactive'"
+                    ></p-toggleSwitch>
+                    <p-tag
+                      *ngIf="!isToday(log.sentAt)"
+                      value="COMPLETED"
+                      severity="secondary"
+                      class="text-xs"
+                    ></p-tag>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="6" class="text-center p-8 text-slate-400 italic">
+                    No message history available.
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+
+  <!-- Recipients Modal -->
+  <p-dialog
+    header="Recipients List"
+    [(visible)]="displayRecipientsModal"
+    [modal]="true"
+    [style]="{ width: '450px' }"
+    [breakpoints]="{ '575px': '90vw' }"
+    styleClass="recipients-dialog"
+    [draggable]="false"
+    [resizable]="false"
+  >
+    <div class="p-0">
+      <p-table
+        #dt
+        [value]="selectedRecipients"
+        [paginator]="true"
+        [rows]="8"
+        [globalFilterFields]="['label', 'value']"
+        responsiveLayout="scroll"
+        styleClass="p-datatable-sm"
+      >
+        <ng-template pTemplate="caption">
+          <div class="search-input-wrapper p-3">
+            <p-iconfield>
+              <p-inputicon class="pi pi-search"></p-inputicon>
+              <input
+                pInputText
+                type="text"
+                (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                placeholder="Search recipients..."
+              />
+            </p-iconfield>
+          </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="pl-4">Student Details</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-recipient>
+          <tr>
+            <td class="pl-4 py-3">
+              <div class="flex align-items-center gap-3">
+                <div
+                  class="w-2.5rem h-2.5rem rounded-circle bg-blue-50 flex align-items-center justify-content-center flex-shrink-0"
+                >
+                  <i class="pi pi-user text-blue-500"></i>
+                </div>
+                <div class="flex flex-column overflow-hidden">
+                  <span class="font-bold text-slate-700 text-sm truncate">{{
+                    recipient.label
+                  }}</span>
+                  <span class="text-xs text-slate-400"
+                    >ID: {{ recipient.value }}</span
+                  >
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </p-dialog>
+</div>

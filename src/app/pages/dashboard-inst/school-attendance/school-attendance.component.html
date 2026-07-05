@@ -1,0 +1,203 @@
+<div class="attendance-container">
+  <!-- Header Section -->
+  <header class="header-section">
+    <div class="title-wrapper">
+      <h1>Attendance <span>Insights</span></h1>
+      <p class="subtitle">
+        Enterprise presence monitoring and academic analytics
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <input
+        type="date"
+        class="premium-date-input"
+        [(ngModel)]="selectedDate"
+        (change)="onDateChange()"
+      />
+
+      <div class="view-toggle">
+        <button
+          [class.active]="viewMode === 'students'"
+          (click)="onViewModeChange('students')"
+        >
+          Students
+        </button>
+        <button
+          [class.active]="viewMode === 'staff'"
+          (click)="onViewModeChange('staff')"
+        >
+          Staff
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Executive Insight Cards -->
+  <div class="insight-grid">
+    <div class="insight-card glass">
+      <div class="card-icon student-icon"></div>
+      <div class="card-content">
+        <h3>Total Students</h3>
+        <div class="count">{{ insights?.total_students || 0 }}</div>
+      </div>
+    </div>
+    <div class="insight-card glass">
+      <div class="card-icon staff-icon"></div>
+      <div class="card-content">
+        <h3>Total Staff</h3>
+        <div class="count">{{ insights?.total_staff || 0 }}</div>
+      </div>
+    </div>
+    <div class="insight-card highlight">
+      <div class="flex justify-content-center">
+        <i class="pi pi-check-circle text-xl"></i>
+      </div>
+      <div class="card-content">
+        <h3>Average Presence</h3>
+        <div class="count">
+          {{
+            (
+              (insights?.students_present / (insights?.total_students || 1)) *
+              100
+            ).toFixed(1)
+          }}%
+        </div>
+      </div>
+      <div class="attendance-percentage-bg">
+        {{
+          (
+            (insights?.students_present / (insights?.total_students || 1)) *
+            100
+          ).toFixed(0)
+        }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Search Panel -->
+  <div class="filters-panel glass" *ngIf="viewMode === 'students'">
+    <div class="filter-group">
+      <label>Academic Grade</label>
+      <select
+        class="premium-select"
+        [(ngModel)]="selectedClassId"
+        (change)="onClassChange()"
+      >
+        <option *ngFor="let cls of classes" [value]="cls.id">
+          {{ cls.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Section</label>
+      <select
+        class="premium-select"
+        [(ngModel)]="selectedSectionId"
+        (change)="onSectionChange()"
+      >
+        <option *ngFor="let sec of sections" [value]="sec.id">
+          {{ sec.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="premium-search"
+        placeholder="Search by name or identifier..."
+        [(ngModel)]="searchTerm"
+      />
+      <div class="search-icon"></div>
+    </div>
+  </div>
+
+  <!-- Data Display Area -->
+  <div class="content-area glass">
+    <div class="table-header">
+      <div class="col-main">Subject Identity</div>
+      <div class="col-status">Current Status</div>
+      <div class="col-actions">Management</div>
+    </div>
+
+    <div class="attendance-list" *ngIf="!loading; else loadingState">
+      <div class="attendance-row" *ngFor="let item of attendanceData">
+        <div class="col-main">
+          <div class="avatar platinum" [class.staff]="viewMode === 'staff'">
+            {{ (item.first_name || item.name || "?")[0] }}
+          </div>
+          <div class="info">
+            <span class="name">
+              {{
+                item.first_name
+                  ? item.first_name + " " + item.last_name
+                  : item.name
+              }}
+            </span>
+            <span class="detail">
+              {{
+                viewMode === "students"
+                  ? "Roll No: " + (item.roll_no || "N/A")
+                  : item.designation || "Specialist"
+              }}
+            </span>
+          </div>
+        </div>
+
+        <div class="col-status">
+          <span class="status-badge" [ngClass]="item.status || 'U'">
+            {{
+              item.status === "P"
+                ? "Present"
+                : item.status === "A"
+                  ? "Absent"
+                  : item.status === "L"
+                    ? "Leave"
+                    : "Unmarked"
+            }}
+          </span>
+        </div>
+
+        <div class="col-actions">
+          <div class="action-buttons">
+            <button
+              (click)="markAttendance(item, 'P')"
+              [class.selected]="item.status === 'P'"
+              class="btn-present"
+            >
+              P
+            </button>
+            <button
+              (click)="markAttendance(item, 'A')"
+              [class.selected]="item.status === 'A'"
+              class="btn-absent"
+            >
+              A
+            </button>
+            <button
+              (click)="markAttendance(item, 'L')"
+              [class.selected]="item.status === 'L'"
+              class="btn-leave"
+            >
+              L
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="attendanceData.length === 0">
+        <p>No records identified for the current selection criteria.</p>
+      </div>
+    </div>
+
+    <ng-template #loadingState>
+      <div class="loader-wrapper">
+        <div class="premium-loader"></div>
+        <span>Syncing Academic Records...</span>
+      </div>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="card" (clickOutside)="closeMenu()">
+  <!-- Header with Avatar and Menu -->
+  <div class="card-header">
+    <div
+      class="avatar"
+      [attr.data-color]="roleColors[staff.designation] || 'blue'"
+    >
+      {{ initials }}
+    </div>
+
+    <div class="menu-wrapper">
+      <button class="menu-btn" (click)="toggleMenu()">
+        <i class="pi pi-ellipsis-v"></i>
+      </button>
+      <div class="dropdown" *ngIf="menuOpen">
+        <button (click)="edit.emit(staff); closeMenu()">
+          <i class="pi pi-pencil"></i> Edit
+        </button>
+        <button class="danger" (click)="delete.emit(staff.id); closeMenu()">
+          <i class="pi pi-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Info -->
+  <div class="card-body">
+    <h3 class="name">{{ staff.name }}</h3>
+    <p class="email">{{ staff.email }}</p>
+
+    <div class="badges">
+      <span
+        class="badge role"
+        [attr.data-color]="roleColors[staff.designation] || 'blue'"
+      >
+        {{ staff.designation }}
+      </span>
+      <span
+        class="badge status"
+        [attr.data-color]="staff.is_active ? 'green' : 'gray'"
+      >
+        {{ staff.is_active ? "Active" : "Inactive" }}
+      </span>
+    </div>
+
+    <div class="details">
+      <div class="detail-row" *ngIf="staff.department">
+        <span class="label">Department</span>
+        <span class="value">{{ staff.department }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Employee Code</span>
+        <span class="value">{{ staff.employee_code }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Employment</span>
+        <span class="value">{{ staff.employment_type | titlecase }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Joined</span>
+        <span class="value">{{ staff.joining_date | date: "mediumDate" }}</span>
+      </div>
+    </div>
+  </div>
+</div>

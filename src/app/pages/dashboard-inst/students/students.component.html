@@ -1,0 +1,56 @@
+<div class="page">
+  <div class="container">
+    <!-- Header -->
+    <app-student-header
+      [searchQuery]="searchQuery"
+      (searchChange)="onSearchChange($event)"
+      (addStudent)="showAddStudentModal = true"
+    >
+    </app-student-header>
+
+    <!-- Loading State -->
+    @if (loading) {
+      <div class="loading">
+        <p>Loading students...</p>
+      </div>
+    }
+
+    <!-- Filters -->
+    <div class="filters">
+      <app-class-section-nav
+        [classes]="classes"
+        [sections]="sections"
+        [selectedClass]="selectedClass"
+        [selectedSection]="selectedSection"
+        (classChange)="onClassChange($event)"
+        (sectionChange)="onSectionChange($event)"
+      ></app-class-section-nav>
+
+      <div class="search">
+        <i class="pi pi-search search-icon"></i>
+        <input
+          type="text"
+          placeholder="Search by name, roll no., or parent.."
+          [(ngModel)]="searchQuery"
+        />
+      </div>
+    </div>
+    <!-- Insights Dashboard -->
+    <!-- <app-insights-dashboard
+      [students]="currentStudents"
+      [selectedClass]="selectedClass"
+      [selectedSection]="selectedSection"
+    ></app-insights-dashboard> -->
+
+    <!-- Students List -->
+    <app-students-list [students]="filteredStudents"></app-students-list>
+  </div>
+
+  @if (showAddStudentModal) {
+    <app-add-student
+      [schoolId]="schoolId"
+      (close)="showAddStudentModal = false"
+      (studentAdded)="onStudentAdded()"
+    ></app-add-student>
+  }
+</div>

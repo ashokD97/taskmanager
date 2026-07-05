@@ -1,0 +1,65 @@
+<div class="backdrop" *ngIf="open" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="header">
+      <h2>
+        {{ initialData ? "Edit Class" : "Add New Class" }}
+      </h2>
+      <button class="icon-btn" (click)="close.emit()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form class="content" (ngSubmit)="submit()">
+      <div class="field">
+        <label for="grade">Grade</label>
+        <input
+          id="grade"
+          type="text"
+          placeholder="e.g., 10"
+          [(ngModel)]="grade"
+          name="grade"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="academicYear">Academic Year</label>
+        <input
+          id="academicYear"
+          type="text"
+          placeholder="e.g., 2025-26"
+          [(ngModel)]="academicYear"
+          name="academicYear"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label>Color Theme</label>
+        <div class="colors">
+          <button
+            *ngFor="let color of colors"
+            type="button"
+            class="color"
+            [class.active]="selectedColor === color"
+            [style.background]="color"
+            (click)="selectedColor = color"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button type="button" class="outline" (click)="close.emit()">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary">
+          {{ initialData ? "Update" : "Create" }} Class
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

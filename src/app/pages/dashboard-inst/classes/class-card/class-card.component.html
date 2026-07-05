@@ -1,0 +1,111 @@
+<div class="card" @cardAnim (click)="toggle()">
+  <!-- Header -->
+  <div class="header">
+    <div class="left">
+      <div class="icon" [style.background]="classData.color">
+        <i class="pi pi-graduation-cap"></i>
+      </div>
+
+      <div class="info">
+        <h3>Class {{ classData.grade }}</h3>
+        <p>Academic Year {{ classData.academic_year || "2025-26" }}</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button
+        class="icon-btn"
+        (click)="edit.emit(classData); $event.stopPropagation()"
+        title="Edit Class"
+      >
+        <i class="pi pi-pencil"></i>
+      </button>
+      <button
+        class="icon-btn danger"
+        (click)="delete.emit(classData.id); $event.stopPropagation()"
+        title="Delete Class"
+      >
+        <i class="pi pi-trash"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Meta -->
+  <div class="meta">
+    <span class="badge">
+      <i class="pi pi-book mr-2"></i>
+      {{ classData.sections.length }}
+      {{ classData.sections.length === 1 ? "Section" : "Sections" }}
+    </span>
+    <span class="badge outline">
+      <i class="pi pi-users mr-2"></i> {{ totalStudents }} Students
+    </span>
+
+    <span
+      class="chevron"
+      [style.transform]="isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'"
+    >
+      <i class="pi pi-chevron-down"></i>
+    </span>
+  </div>
+
+  <!-- Expanded -->
+  <div
+    *ngIf="isExpanded"
+    class="expanded"
+    @expandAnim
+    (click)="$event.stopPropagation()"
+  >
+    <div class="expanded-header">
+      <h4>Sections</h4>
+      <button class="primary sm" (click)="addSection.emit(classData.id)">
+        <i class="pi pi-plus mr-1"></i> Add Section
+      </button>
+    </div>
+
+    <div class="section-list">
+      <div *ngFor="let section of classData.sections" class="section">
+        <div class="section-left">
+          <div class="section-icon" [style.background]="classData.color">
+            {{ section.name.slice(-1) }}
+          </div>
+
+          <div class="section-details">
+            <p class="name">Section {{ section.name }}</p>
+            <p class="teacher">
+              <i class="pi pi-user mr-1" style="font-size: 10px"></i>
+              {{ section.teacher || "No teacher assigned" }}
+            </p>
+          </div>
+        </div>
+
+        <div class="section-actions">
+          <button
+            class="icon-btn"
+            (click)="editSection.emit({ classId: classData.id, section })"
+            title="Edit Section"
+          >
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button
+            class="icon-btn danger"
+            (click)="
+              deleteSection.emit({
+                classId: classData.id,
+                sectionId: section.id,
+              })
+            "
+            title="Delete Section"
+          >
+            <i class="pi pi-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="classData.sections.length === 0" class="empty">
+        <i class="pi pi-info-circle mb-2" style="font-size: 20px"></i>
+        <p>No sections added yet</p>
+      </div>
+    </div>
+  </div>
+</div>

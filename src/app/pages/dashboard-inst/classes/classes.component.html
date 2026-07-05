@@ -1,0 +1,90 @@
+<div class="page">
+  <!-- Header -->
+  <header class="header">
+    <div class="title">
+      <h1>Grade Management System</h1>
+      <p>Manage grades and sections for your school</p>
+    </div>
+
+    <button class="primary" (click)="openAddClass()">
+      <i class="pi pi-plus mr-2"></i> Add Grade
+    </button>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat indigo">
+      <div class="stat-icon-bg">
+        <i class="pi pi-book"></i>
+      </div>
+      <span>Total Grades</span>
+      <strong>{{ totalGrades }}</strong>
+    </div>
+    <div class="stat purple">
+      <div class="stat-icon-bg">
+        <i class="pi pi-th-large"></i>
+      </div>
+      <span>Total Sections</span>
+      <strong>{{ totalSections }}</strong>
+    </div>
+    <div class="stat pink">
+      <div class="stat-icon-bg">
+        <i class="pi pi-users"></i>
+      </div>
+      <span>Total Students</span>
+      <strong>{{ totalStudents }}</strong>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="search">
+    <i class="pi pi-search search-icon"></i>
+    <input
+      type="text"
+      placeholder="Search by grade, section, or teacher..."
+      [(ngModel)]="searchQuery"
+    />
+  </div>
+
+  <!-- Grid / Empty -->
+  @if (filteredClasses.length > 0) {
+    <section>
+      <div class="grid">
+        @for (cls of filteredClasses; track cls.id) {
+          <app-class-card
+            [classData]="cls"
+            (edit)="editingClass = $event; isClassModalOpen = true"
+            (delete)="deleteClass($event)"
+            (addSection)="addSection($event)"
+            (editSection)="editSection($event.classId, $event.section)"
+            (deleteSection)="deleteSection($event.classId, $event.sectionId)"
+          />
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="empty">
+      <p>No grades found</p>
+
+      @if (!searchQuery) {
+        <button (click)="openAddClass()">Add Your First Grade</button>
+      }
+    </div>
+  }
+
+  <!-- Modals -->
+  <app-class-modal
+    [open]="isClassModalOpen"
+    [initialData]="editingClass"
+    (close)="isClassModalOpen = false; editingClass = undefined"
+    (save)="saveClass($event)"
+  />
+
+  <app-section-modal
+    [open]="isSectionModalOpen"
+    [initialData]="editingSection?.section"
+    [gradeName]="currentGrade"
+    (close)="isSectionModalOpen = false; editingSection = null"
+    (save)="saveSection($event)"
+  />
+</div>

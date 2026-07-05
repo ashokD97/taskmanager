@@ -1,0 +1,2268 @@
+<div class="surface-section px-2 py-3 md:px-4 lg:px-6 border-round-md">
+  <!-- Header -->
+  <div class="mb-4 mt-2">
+    <div class="text-3xl font-semibold text-900 mb-2">Seatings Overview</div>
+    <div class="text-500">
+      Monitor library seat allocations and active subscriptions.
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="grid mb-4">
+    <div class="col-12">
+      <div
+        class="surface-card shadow-3 border-round p-3 h-full stats-card flex flex-column md:flex-row align-items-center justify-content-between gap-4"
+      >
+        <!-- Seat Allocation -->
+        <div class="flex-1 w-full" style="min-width: 0">
+          <div class="flex justify-content-between mb-2">
+            <div>
+              <span class="block text-500 font-medium mb-1"
+                >Seat Allocation</span
+              >
+              <div class="text-900 font-bold text-2xl">
+                {{ stateOptions[1].count }} / {{ stateOptions[0].count }}
+              </div>
+            </div>
+            <div
+              class="flex align-items-center justify-content-center bg-blue-100 border-round"
+              style="width: 2.5rem; height: 2.5rem"
+            >
+              <i class="pi pi-th-large text-blue-500 text-xl"></i>
+            </div>
+          </div>
+          <div
+            class="custom-progress-container mt-0 mb-2"
+            style="margin: 0.5rem 0"
+          >
+            <div
+              class="custom-progress-value"
+              [style.width.%]="
+                (stateOptions[1].count / stateOptions[0].count) * 100
+              "
+            ></div>
+          </div>
+          <div class="flex justify-content-between">
+            <span class="text-500 text-sm"
+              ><span class="text-blue-500 font-medium"
+                >{{
+                  (stateOptions[1].count / stateOptions[0].count) * 100
+                    | number: "1.0-0"
+                }}%
+              </span>
+              Allocated</span
+            >
+            <span class="text-500 text-sm"
+              ><span class="text-orange-500 font-medium">{{
+                stateOptions[0].count - stateOptions[1].count
+              }}</span>
+              Remaining</span
+            >
+          </div>
+        </div>
+
+        <p-divider
+          layout="vertical"
+          styleClass="hidden md:block h-6rem"
+        ></p-divider>
+        <p-divider
+          layout="horizontal"
+          styleClass="block md:hidden w-full m-0"
+        ></p-divider>
+
+        <!-- Active Subscriptions -->
+        <div class="flex-1 w-full" style="min-width: 0">
+          <div class="flex justify-content-between mb-3">
+            <div>
+              <span class="block text-500 font-medium mb-1"
+                >Active Subscriptions</span
+              >
+              <div class="text-900 font-bold text-2xl">
+                {{
+                  activeSeatSubscriptionsAll.length + allUnreservedSubs.length
+                }}
+              </div>
+            </div>
+            <div
+              class="flex align-items-center justify-content-center bg-purple-100 border-round"
+              style="width: 2.5rem; height: 2.5rem"
+            >
+              <i class="pi pi-users text-purple-500 text-xl"></i>
+            </div>
+          </div>
+          <div class="flex justify-content-between mt-4">
+            <span class="text-500 text-sm"
+              ><span class="text-blue-500 font-medium"
+                >{{ activeSeatSubscriptionsAll.length }}
+              </span>
+              Reserved</span
+            >
+            <span class="text-500 text-sm"
+              ><span class="text-purple-500 font-medium">{{
+                allUnreservedSubs.length
+              }}</span>
+              Unreserved</span
+            >
+          </div>
+        </div>
+
+        <p-divider
+          layout="vertical"
+          styleClass="hidden md:block h-6rem"
+        ></p-divider>
+        <p-divider
+          layout="horizontal"
+          styleClass="block md:hidden w-full m-0"
+        ></p-divider>
+
+        <!-- View Seat Layout Action -->
+        <div class="flex justify-content-center w-full md:w-auto p-3">
+          <p-button
+            label="View Layout"
+            icon="pi pi-map"
+            (click)="layoutVisible = true"
+            severity="info"
+            class="p-button-rounded view-layout-btn shadow-2"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-seat-layout
+    [visible]="layoutVisible"
+    [libraryId]="selectedLibrary?.id"
+    (close)="closeLayout($event)"
+  />
+  <div class="flex flex-wrap justify-content-between align-items-center">
+    <!-- Icon Legend -->
+    <div
+      class="flex flex-wrap align-items-center gap-4 text-700 text-sm mr-4 mb-3 md:mb-0 bg-orange-50 border-1 border-orange-200 border-round-md px-3 py-2"
+    >
+      <span>Note : </span>
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-refresh text-blue-600 font-bold"></i>
+        <span class="font-medium">Renew</span>
+      </div>
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-clipboard text-orange-600 font-bold"></i>
+        <span class="font-medium">Notes</span>
+      </div>
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-user-edit text-purple-600 font-bold"></i>
+        <span class="font-medium">Edit</span>
+      </div>
+    </div>
+
+    <p-iconfield>
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        type="text"
+        pInputText
+        placeholder="Search"
+        [(ngModel)]="searchValue"
+        (keyup)="searchRecords($event)"
+      />
+    </p-iconfield>
+  </div>
+  <p-tabs value="0">
+    <p-tablist>
+      <p-tab value="0">Reserved</p-tab>
+      <p-tab value="1">Unreserved</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="0">
+        <div class="">
+          <div class="flex justify-content-between flex-wrap">
+            <div class="flex-1 mt-4 mb-2">
+              <div class="text-muted-color font-medium leading-normal">
+                {{ selectedLibrary.name }}
+              </div>
+              <div class="text-color text-3xl font-semibold leading-normal">
+                Seatings Reserved
+              </div>
+            </div>
+            <div class="flex flex-wrap align-items-center gap-2">
+              <p-selectbutton
+                [options]="stateOptions"
+                [(ngModel)]="value"
+                optionLabel="label"
+                optionValue="value"
+                aria-labelledby="basic"
+              >
+                <ng-template #item let-item>
+                  <div class="px-1" (click)="filterSeatings(item.value)">
+                    {{ item.label
+                    }}<p-badge
+                      class="ml-1"
+                      [severity]="getBadgeSeverity(item.label)"
+                      [value]="item.count"
+                    />
+                  </div>
+                </ng-template>
+              </p-selectbutton>
+              <div class="flex">
+                <button
+                  class="bg-cyan-700"
+                  pButton
+                  pRipple
+                  label="Seats Change"
+                  icon="pi pi-sync"
+                  (click)="seatChangeVisible = true"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <p-divider />
+          <div class="flex flex-wrap justify-content-center flex-wrap gap-2">
+            @for (item of seatings; let i = $index; track $index) {
+              @if (item.slotData) {
+                <div
+                  class="shadow-2 px-3 border-round w-full md:w-19rem lg:w-20rem"
+                  [ngClass]="{
+                    allocatedSeat: item.slotData.length,
+                    emptySeat: !item.slotData.length,
+                    'py-2': item.slotData.length < 2,
+                  }"
+                >
+                  @if (item.slotData.length > 1) {
+                    <div
+                      class="flex justify-content-between cardHeader w-full pt-3 pr-5"
+                    >
+                      <p-overlaybadge
+                        [value]="seatings[i].slotData.length"
+                        severity="danger"
+                        badgeSize="small"
+                      >
+                        <div
+                          class="flex align-items-center justify-content-center border-round px-2 surface-200"
+                          style="width: 4rem; height: 2.5rem"
+                        >
+                          <i class="pi pi-shop text-xl text-surface-500"></i>
+                          <div class="ml-2 text-xl text-surface-500">
+                            {{ seatings[i].library_seat }}
+                          </div>
+                        </div>
+                      </p-overlaybadge>
+                      <div
+                        class="flex text-500 font-medium mb-3 w-full justify-content-end"
+                      >
+                        <!-- @if(isAdmin){ -->
+                        <!-- <p-button
+                    icon="pi pi-trash"
+                    variant="text"
+                    severity="danger"
+                    (click)="
+                      selectedSubscriptionId =
+                        multiCurrentSubscriptionId[seatings[i].library_seat];
+                      confirmDelete($event, seatings[i])
+                    "
+                  /> -->
+                        <p-button
+                          icon="pi pi-refresh"
+                          variant="text"
+                          severity="secondary"
+                          pTooltip="Renew Subscription"
+                          tooltipPosition="bottom"
+                          (click)="openRenewSubscription(seatings[i])"
+                        />
+                        <p-button
+                          icon="pi pi-clipboard"
+                          variant="text"
+                          severity="secondary"
+                          pTooltip="Add/View Notes"
+                          tooltipPosition="bottom"
+                          badgeSeverity="danger"
+                          [badge]="
+                            seatNotesMap[seatings[i].library_seat] ? '.' : ''
+                          "
+                          (click)="openNotesDrawerForSeat(seatings[i])"
+                        />
+                        <p-button
+                          icon="pi pi-user-edit"
+                          variant="text"
+                          severity="secondary"
+                          (click)="openEditDrawerBySeat(seatings[i])"
+                        />
+
+                        <!-- <p-button
+                    icon="pi pi-note"
+                    variant="text"
+                    severity="secondary"
+                    pTooltip="Add Note"
+                    tooltipPosition="bottom"
+                    (click)="openNotesDrawerForSeat(seatings[i])"
+                  /> -->
+                        <!-- } -->
+                        <p-confirmpopup />
+                      </div>
+                      <div></div>
+                    </div>
+                    <p-carousel
+                      [value]="getSlotData(seatings[i])"
+                      [numVisible]="1"
+                      [numScroll]="1"
+                      orientation="vertical"
+                      showIndicators="false"
+                      verticalViewPortHeight="110px"
+                      contentClass="flex items-center"
+                      (onPage)="multiSlotPage($event, seatings[i])"
+                    >
+                      <ng-template let-product #item>
+                        <div class="text-900 font-medium text-xl mt-3">
+                          <div class="flex flex-row-reverse">
+                            {{ product.customer_name }}
+                          </div>
+                          <div
+                            class="flex flex-row-reverse text-500 font-medium text-sm"
+                          >
+                            {{
+                              product.customer_phone || product.customer_email
+                            }}
+                          </div>
+                        </div>
+                        @if (product.customer_name) {
+                          <div
+                            class="flex align-items-center justify-content-between mt-2 gap-1"
+                          >
+                            <!-- (click)="openDateUpdateModal(product)" -->
+                            <p-tag severity="info" class="change-date">
+                              <div class="flex-auto change-date">
+                                <i
+                                  class="pi pi-calendar icon-bg"
+                                  style="font-size: 1.5rem"
+                                ></i>
+                                <div class="flex-row pl-2">
+                                  <div class="pb-0">
+                                    {{ convertToIST(product.order_start_date) }}
+                                  </div>
+                                  <div class="pt-0 pb-0">
+                                    {{
+                                      convertToIST(
+                                        subtractOneDay(product.order_end_date)
+                                      )
+                                    }}
+                                  </div>
+                                </div>
+                              </div>
+                            </p-tag>
+                            <p-tag severity="secondary" class="flex-1">
+                              <div class="flex-auto library-slot">
+                                <i
+                                  class="pi pi-clock icon-bg"
+                                  style="font-size: 1.5rem"
+                                ></i>
+                                <div class="flex-row pl-2">
+                                  <div class="pb-0">
+                                    {{ product.library_start_time }}
+                                  </div>
+                                  <div class="pt-0 pb-0">
+                                    {{ product.library_end_time }}
+                                  </div>
+                                </div>
+                              </div>
+                            </p-tag>
+                          </div>
+                        }
+                      </ng-template>
+                    </p-carousel>
+                    <div class="flex justify-content-end pr-3 cardFooter">
+                      <p-button
+                        icon="pi pi-user-plus"
+                        variant="text"
+                        severity="info"
+                        (click)="editSeat(seatings[i], true)"
+                      />
+                    </div>
+                  } @else if (item.slotData.length == 1) {
+                    <div class="flex justify-content-between">
+                      <div
+                        class="flex align-items-center justify-content-center border-round px-2 surface-200"
+                        style="width: 4rem; height: 2.5rem"
+                      >
+                        <i class="pi pi-shop text-xl text-surface-500"></i>
+
+                        <div class="ml-2 text-lg text-surface-500">
+                          {{ item.library_seat }}
+                        </div>
+                      </div>
+                      @if (item.slotData[0].customer_name) {
+                        <div
+                          class="flex text-500 font-medium w-full justify-content-end"
+                        >
+                          <p-button
+                            icon="pi pi-refresh"
+                            variant="text"
+                            severity="secondary"
+                            pTooltip="Renew Subscription"
+                            tooltipPosition="bottom"
+                            (click)="
+                              selectedSubscriptionId = item.slotData[0]?.id;
+                              openRenewSubscription(item.slotData[0])
+                            "
+                          />
+                          <p-button
+                            icon="pi pi-clipboard"
+                            variant="text"
+                            severity="secondary"
+                            pTooltip="Add/View Notes"
+                            tooltipPosition="bottom"
+                            badgeSeverity="danger"
+                            [badge]="
+                              notesSubId.includes(item.slotData[0]?.id) ||
+                              seatNotesMap[seatings[i].library_seat]
+                                ? '.'
+                                : ''
+                            "
+                            (click)="
+                              selectedSubscriptionId = item.slotData[0]?.id;
+                              openNotesDrawerForSeat(item)
+                            "
+                          />
+                          @if (isAdmin) {
+                            <p-button
+                              icon="pi pi-user-edit"
+                              variant="text"
+                              severity="secondary"
+                              (click)="
+                                selectedSubscriptionId = item.slotData[0]?.id;
+                                openEditDrawer(item.slotData[0])
+                              "
+                            />
+                            <!-- <p-button
+                    icon="pi pi-note"
+                    variant="text"
+                    severity="secondary"
+                    pTooltip="Add Note"
+                    tooltipPosition="bottom"
+                    (click)="openNotesDrawerForSeat(item)"
+                  /> -->
+                            <!-- <p-button
+                    icon="pi pi-trash"
+                    variant="text"
+                    severity="danger"
+                    (click)="
+                      selectedSubscriptionId = item.slotData[0]?.id;
+                      confirmDelete($event)
+                    "
+                  /> -->
+                          }
+                          <p-confirmpopup />
+                        </div>
+                      }
+                      <div></div>
+                    </div>
+                    <div class="text-900 font-medium text-xl">
+                      <div class="flex flex-row-reverse">
+                        {{ item.slotData[0].customer_name }}
+                      </div>
+                      <div
+                        class="flex flex-row-reverse text-500 font-medium text-sm mt-1"
+                      >
+                        {{
+                          item.slotData[0].customer_phone ||
+                            item.slotData[0].customer_email
+                        }}
+                      </div>
+                    </div>
+                    <div
+                      class="flex align-items-center justify-content-between mt-2 gap-1"
+                    >
+                      <!-- (click)="openDateUpdateModal(item.slotData[0])" -->
+                      <p-tag severity="info" class="change-date">
+                        <div class="flex-auto change-date">
+                          <i
+                            class="pi pi-calendar icon-bg"
+                            style="font-size: 1.5rem"
+                          ></i>
+                          <div class="flex-row pl-2">
+                            <div class="pb-0">
+                              {{
+                                convertToIST(item.slotData[0].order_start_date)
+                              }}
+                            </div>
+                            <div class="pt-0 pb-0">
+                              {{
+                                convertToIST(
+                                  subtractOneDay(
+                                    item.slotData[0].order_end_date
+                                  )
+                                )
+                              }}
+                            </div>
+                          </div>
+                        </div>
+                      </p-tag>
+                      <p-tag severity="secondary" class="flex-1">
+                        <div class="flex-auto library-slot">
+                          <i
+                            class="pi pi-clock icon-bg"
+                            style="font-size: 1.5rem"
+                          ></i>
+                          <div class="flex-row pl-2">
+                            <div class="pb-0">
+                              {{ item.slotData[0].library_start_time }}
+                            </div>
+                            <div class="pt-0 pb-0">
+                              {{ item.slotData[0].library_end_time }}
+                            </div>
+                          </div>
+                        </div>
+                      </p-tag>
+                    </div>
+                    <div class="flex justify-content-end mt-1">
+                      <p-button
+                        icon="pi pi-user-plus"
+                        variant="text"
+                        severity="info"
+                        (click)="editSeat(item, true)"
+                      />
+                    </div>
+                  } @else {
+                    <div class="flex justify-content-between">
+                      <div
+                        class="flex align-items-center justify-content-center border-round px-2 bg-orange-100"
+                        style="width: 4rem; height: 2.5rem"
+                      >
+                        <i class="pi pi-shop text-xl text-orange-500"></i>
+                        <div class="ml-2 text-xl text-orange-500">
+                          {{ item.library_seat }}
+                        </div>
+                      </div>
+                      <div></div>
+                    </div>
+                    <div
+                      class="flex align-items-center justify-content-center mt-4 gap-2"
+                    >
+                      <p-button
+                        label="New"
+                        icon="pi pi-user-plus"
+                        severity="secondary"
+                        (click)="editSeat(item, true)"
+                      />
+                      <p-button
+                        label="Renew"
+                        icon="pi pi-refresh"
+                        severity="secondary"
+                        (click)="openRenewSubscription(item)"
+                      />
+                      <p-button
+                        label="Notes"
+                        icon="pi pi-clipboard"
+                        severity="secondary"
+                        (click)="openNotesDrawerForSeat(item)"
+                        badgeSeverity="danger"
+                        [badge]="
+                          seatNotesMap[seatings[i].library_seat] ? '.' : ''
+                        "
+                      />
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @if (seatings.length) {
+              <div class="card flex justify-content-center w-full">
+                <p-paginator
+                  (onPageChange)="onPageChange($event)"
+                  [first]="first"
+                  [rows]="rows"
+                  [totalRecords]="filteredSeatings.length"
+                  [rowsPerPageOptions]="[20, 30, 50]"
+                  [showCurrentPageReport]="true"
+                  currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+                />
+              </div>
+            }
+          </div>
+        </div>
+      </p-tabpanel>
+      <p-tabpanel value="1">
+        <div class="w-full">
+          <div class="flex justify-content-between flex-wrap">
+            <div class="flex-1 mt-4 mb-2">
+              <div class="text-muted-color font-medium leading-normal">
+                {{ selectedLibrary.name }}
+              </div>
+              <div class="flex justify-content-between">
+                <div class="text-color text-3xl font-semibold leading-normal">
+                  Seatings Unreserved
+                </div>
+                <p-button
+                  icon="pi pi-user-plus"
+                  variant="text"
+                  severity="info"
+                  label="Add Unreserved"
+                  (click)="addUnreserved()"
+                />
+              </div>
+            </div>
+          </div>
+          <p-divider />
+
+          <p-accordion [multiple]="true">
+            @for (group of groupedUnreservedSubs; track group.timeSlot) {
+              <p-accordion-tab>
+                <ng-template pTemplate="header">
+                  <span class="font-bold white-space-nowrap">{{
+                    group.timeSlot
+                  }}</span>
+                  <p-badge
+                    [value]="group.count"
+                    severity="info"
+                    class="ml-2"
+                  ></p-badge>
+                </ng-template>
+                <div class="flex flex-wrap">
+                  @for (sub of group.subs; track sub.id) {
+                    <div
+                      class="shadow-2 p-3 border-round w-19rem lg:mw-19 md:mw-15 mx-1 my-2"
+                    >
+                      <div class="text-900 font-medium text-xl">
+                        <div class="flex justify-content-between">
+                          <div
+                            class="flex text-500 font-medium justify-content-end"
+                          >
+                            @if (isAdmin) {
+                              <!-- <p-button
+                            icon="pi pi-trash"
+                            variant="text"
+                            severity="danger"
+                            (click)="
+                              selectedSubscriptionId = sub.id; confirmDelete($event)
+                            "
+                          /> -->
+                              <p-button
+                                icon="pi pi-refresh"
+                                variant="text"
+                                severity="secondary"
+                                pTooltip="Renew Subscription"
+                                tooltipPosition="bottom"
+                                (click)="openRenewSubscription(sub)"
+                              />
+                              <p-button
+                                icon="pi pi-clipboard"
+                                variant="text"
+                                severity="secondary"
+                                pTooltip="Add/View Notes"
+                                tooltipPosition="bottom"
+                                badgeSeverity="danger"
+                                [badge]="
+                                  notesSubId.includes(sub?.id) ? '.' : ''
+                                "
+                                (click)="openNotesDrawerForUnreserved(sub)"
+                              />
+                              <p-button
+                                icon="pi pi-user-edit"
+                                variant="text"
+                                severity="secondary"
+                                (click)="
+                                  selectedSubscriptionId = sub.id;
+                                  openEditDrawerUnreserved(sub)
+                                "
+                              />
+                            }
+                            <p-confirmpopup />
+                          </div>
+                          <div class="flex align-items-center">
+                            {{ sub.customer_name }}
+                          </div>
+                        </div>
+                        <div
+                          class="flex flex-row-reverse text-500 font-medium text-sm"
+                        >
+                          {{ sub.customer_phone || sub.customer_email }}
+                        </div>
+                      </div>
+                      <div
+                        class="flex align-items-center justify-content-between mt-2 gap-1"
+                      >
+                        <!-- (click)="openDateUpdateModal(sub)" -->
+                        <p-tag severity="info" class="flex-1">
+                          <div class="flex-auto change-date">
+                            <i
+                              class="pi pi-calendar icon-bg"
+                              style="font-size: 1.5rem"
+                            ></i>
+                            <div class="flex-row pl-2">
+                              <div class="pb-0">
+                                {{ convertToIST(sub.order_start_date) }}
+                              </div>
+                              <div class="pt-0 pb-0">
+                                {{
+                                  convertToIST(
+                                    subtractOneDay(sub.order_end_date)
+                                  )
+                                }}
+                              </div>
+                            </div>
+                          </div>
+                        </p-tag>
+                        <p-tag severity="secondary" class="flex-1">
+                          <div class="flex-auto library-slot">
+                            <i
+                              class="pi pi-clock icon-bg"
+                              style="font-size: 1.5rem"
+                            ></i>
+                            <div class="flex-row pl-2">
+                              <div class="pb-0">
+                                {{ sub.library_start_time }}
+                              </div>
+                              <div class="pt-0 pb-0">
+                                {{ sub.library_end_time }}
+                              </div>
+                            </div>
+                          </div>
+                        </p-tag>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </p-accordion-tab>
+            }
+          </p-accordion>
+
+          @if (groupedUnreservedSubs.length === 0) {
+            <div class="text-center p-4 text-500">
+              No unreserved subscriptions found.
+            </div>
+          }
+
+          @if (expiredUnreservedSubs.length > 0) {
+            <div class="mt-6 mb-4">
+              <div class="text-color text-2xl font-semibold mb-3">
+                Last 30 Days Expired
+              </div>
+              <div class="card shadow-1 border-round-md overflow-hidden">
+                <table
+                  class="w-full text-left"
+                  style="border-collapse: collapse"
+                >
+                  <thead class="bg-surface-100 text-700 font-semibold text-sm">
+                    <tr>
+                      <th class="p-3">Name</th>
+                      <th class="p-3">Phone</th>
+                      <th class="p-3">Ended On</th>
+                      <th class="p-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-900">
+                    @for (sub of expiredUnreservedSubs; track sub.id) {
+                      <tr
+                        class="border-bottom-1 surface-border hover:surface-50"
+                      >
+                        <td class="p-3">{{ sub.customer_name }}</td>
+                        <td class="p-3">{{ sub.customer_phone }}</td>
+                        <td class="p-3">
+                          {{ convertToIST(sub.order_end_date) }}
+                        </td>
+                        <td class="p-3 text-right">
+                          <p-button
+                            label="Renew"
+                            icon="pi pi-refresh"
+                            [text]="true"
+                            severity="info"
+                            size="small"
+                            (click)="openRenewSubscription(sub)"
+                          />
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+  <div class="flex-wrap w-full"></div>
+</div>
+
+<p-dialog
+  [header]="
+    editState == 'unreserved'
+      ? 'Add Unreserved Subscription'
+      : 'Edit Seating : ' + selectedSeat
+  "
+  [modal]="true"
+  [(visible)]="visible"
+  maskStyleClass="backdrop-blur-bms"
+  styleClass="premium-dialog"
+  [style]="{ width: '90vw', maxWidth: '1000px' }"
+  (onHide)="cancelEdit()"
+>
+  <div class="grid p-0 mt-1">
+    <!-- Left Column: Member Search/Registration -->
+    <div class="col-12 lg:col-5 border-right-1 surface-border pr-lg-4">
+      <div class="sub-card primary-border py-4 px-3 mb-4">
+        <span class="premium-label mb-3">Member Selection</span>
+
+        <div class="field mb-4">
+          <label class="form-label">Search Existing Member</label>
+          <p-autocomplete
+            [(ngModel)]="searchQuery"
+            [suggestions]="searchStudentResult"
+            (completeMethod)="search($event)"
+            styleClass="w-full premium-input"
+            [inputStyle]="{ width: '100%' }"
+            placeholder="Search by name or phone..."
+            optionLabel="customer_name"
+          >
+            <ng-template let-user #item>
+              <div
+                class="flex flex-column gap-1 p-2"
+                (click)="selectStudent(user)"
+              >
+                <div class="font-bold text-surface-900">
+                  {{ user.customer_name }}
+                </div>
+                <div class="text-xs text-surface-500">
+                  {{ user.customer_phone || user.customer_email }}
+                </div>
+              </div>
+            </ng-template>
+          </p-autocomplete>
+        </div>
+
+        <div class="flex align-items-center justify-content-center my-4">
+          <div class="border-top-1 surface-border flex-grow-1"></div>
+          <span
+            class="mx-3 text-xs font-bold text-surface-400 uppercase tracking-widest"
+            >OR</span
+          >
+          <div class="border-top-1 surface-border flex-grow-1"></div>
+        </div>
+
+        <div class="flex flex-column gap-3 premium-input">
+          <div class="field">
+            <label class="form-label">Member Name</label>
+            <input
+              type="text"
+              pInputText
+              placeholder="Full Name"
+              [(ngModel)]="studentName"
+              class="w-full"
+            />
+          </div>
+
+          <div class="field">
+            <label class="form-label">Phone Number</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon bg-surface-50">
+                <i class="pi pi-phone text-primary"></i>
+              </span>
+              <input
+                type="tel"
+                pInputText
+                placeholder="10-digit number"
+                [(ngModel)]="studentPhone"
+                maxlength="10"
+                (keypress)="restrictToNumbers($event)"
+                (paste)="onPasteNumbers($event)"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="form-label">Email Address (Optional)</label>
+            <input
+              type="email"
+              pInputText
+              placeholder="email@example.com"
+              [(ngModel)]="studentEmail"
+              class="w-full"
+            />
+          </div>
+
+          <div class="field">
+            <label class="form-label">Emergency Contact (Optional)</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon bg-surface-50">
+                <i class="pi pi-exclamation-circle text-orange-400"></i>
+              </span>
+              <input
+                type="tel"
+                pInputText
+                placeholder="Alternative number"
+                [(ngModel)]="studentEmergencyPhone"
+                maxlength="10"
+                (keypress)="restrictToNumbers($event)"
+                (paste)="onPasteNumbers($event)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Subscription Parameters -->
+    <div class="col-12 lg:col-7 pl-lg-4">
+      <div class="sub-card py-4 px-3 h-full mb-0">
+        <span class="premium-label mb-3">Subscription Parameters</span>
+
+        <div class="grid premium-input">
+          <div class="col-12 md:col-6 field mb-4">
+            <label class="form-label">Subscription Start</label>
+            <p-datepicker
+              [(ngModel)]="startDate"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-full"
+              [inputStyle]="{ width: '100%' }"
+              placeholder="Valid from"
+              dateFormat="dd MM yy"
+            />
+          </div>
+
+          <div class="col-12 md:col-6 field mb-4">
+            <label class="form-label">Subscription End</label>
+            <p-datepicker
+              [(ngModel)]="endDate"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-full"
+              [inputStyle]="{ width: '100%' }"
+              placeholder="Valid until"
+              [minDate]="today"
+              dateFormat="dd MM yy"
+            />
+          </div>
+
+          <div class="col-12 md:col-8 field mb-4">
+            <label class="form-label">Shift timing</label>
+            <p-select
+              id="time-slot"
+              [options]="timeSlots"
+              optionLabel="id"
+              placeholder="Choose a slot"
+              styleClass="w-full"
+              [(ngModel)]="selectedTimeSlot"
+              [disabled]="isFreeSlot"
+            >
+              <ng-template #selectedItem let-selectedOption>
+                <div class="flex items-center gap-2">
+                  <i class="pi pi-clock text-primary"></i>
+                  <div class="font-bold">
+                    {{ selectedOption.slot_start }} -
+                    {{ selectedOption.slot_end }}
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-slot #item>
+                <div
+                  class="flex items-center gap-3 w-full p-2"
+                  (click)="selectTimeSlot(slot)"
+                >
+                  <i class="pi pi-clock text-surface-400"></i>
+                  <div>{{ slot.slot_start }} - {{ slot.slot_end }}</div>
+                </div>
+              </ng-template>
+            </p-select>
+          </div>
+
+          <div
+            class="col-12 md:col-4 field mb-4 flex flex-column align-items-center justify-content-center"
+          >
+            <label class="form-label">Free Slot</label>
+            <p-toggleswitch [(ngModel)]="isFreeSlot" />
+          </div>
+
+          <div class="col-12 md:col-6 field mb-4">
+            <label class="form-label">Fees Paid (₹)</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon bg-surface-50">₹</span>
+              <input
+                type="tel"
+                pInputText
+                placeholder="Actual received"
+                [(ngModel)]="feesPaid"
+                maxlength="10"
+                (keypress)="restrictToNumbers($event)"
+                (paste)="onPasteNumbers($event)"
+              />
+            </div>
+          </div>
+
+          <div class="col-12 md:col-6 field mb-4">
+            <label class="form-label">Payment Mode</label>
+            <div
+              class="flex gap-4 p-2 border-1 surface-border border-round-lg h-3rem align-items-center bg-surface-50"
+            >
+              <div class="flex align-items-center">
+                <p-radiobutton
+                  name="paymentMode"
+                  value="Online"
+                  [(ngModel)]="paymentMode"
+                  inputId="online-new"
+                />
+                <label
+                  for="online-new"
+                  class="ml-2 cursor-pointer font-medium text-sm"
+                  >Online</label
+                >
+              </div>
+              <div class="flex align-items-center">
+                <p-radiobutton
+                  name="paymentMode"
+                  value="Cash"
+                  [(ngModel)]="paymentMode"
+                  inputId="cash-new"
+                />
+                <label
+                  for="cash-new"
+                  class="ml-2 cursor-pointer font-medium text-sm"
+                  >Cash</label
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-content-end gap-3 pt-4 border-top-1 surface-border">
+    <p-button
+      label="Discard Changes"
+      [text]="true"
+      severity="secondary"
+      (click)="cancelEdit()"
+    />
+    <p-button
+      label="Save Subscription"
+      icon="pi pi-check"
+      [rounded]="true"
+      (click)="saveSubscription()"
+      [disabled]="saveButtonEnabled()"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  header="Update Subscription"
+  [modal]="true"
+  [(visible)]="updateDateModal"
+  [style]="{ width: '26rem' }"
+>
+  <span class="p-text-secondary block mb-2"
+    >Are you sure you want to update subscription dates?</span
+  >
+  <div class="gap-2 mb-5">
+    <div class="my-1">
+      Seat Number:
+      <span class="font-semibold">{{ selectedSubscription.library_seat }}</span>
+    </div>
+    <div class="my-1">
+      Name:
+      <span class="font-semibold">{{
+        selectedSubscription.customer_name
+      }}</span>
+    </div>
+    <div class="my-1">
+      Previous Start Date:
+      <span class="font-semibold">{{
+        convertToIST(selectedSubscription.order_start_date)
+      }}</span>
+    </div>
+    <div class="mb-3">
+      Updated Start Date:
+      <span class="font-semibold">{{ convertToIST(date) }}</span>
+    </div>
+    <!-- <div>Updated End Date: </div> -->
+    <!--  -->
+    @if (updateDateModal && !isAdmin) {
+      <p-message class="p-0" severity="error"
+        ><span class="text-sm"
+          >Date change allowed for Admin only.</span
+        ></p-message
+      >
+    } @else {
+      <p-message class="p-0" severity="warn"
+        ><span class="text-sm"
+          >End date will also be updated based on the new start date.</span
+        ></p-message
+      >
+    }
+  </div>
+  <div class="flex justify-content-end gap-2">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="updateDateModal = false"
+    />
+    <p-button
+      label="Update"
+      (click)="dateChangeSelected()"
+      [disabled]="!isAdmin"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog
+  header="Update Subscription Dates"
+  [modal]="true"
+  [(visible)]="updateDatesModal"
+  maskStyleClass="backdrop-blur-bms"
+  (onHide)="updateDatesModal = false"
+>
+  <div class="flex flex-wrap">
+    <div class="w-19rem">
+      <label for="update-start-date" class="font-semibold block mb-2">
+        Start Date</label
+      >
+      <p-datepicker
+        [(ngModel)]="updateStartDate"
+        [iconDisplay]="'input'"
+        [showIcon]="true"
+        inputId="update-start-date"
+        appendTo="body"
+        [inputStyle]="{ width: '19rem' }"
+        placeholder="Select Start Date"
+        dateFormat="dd MM yy"
+      />
+      <label for="update-end-date" class="font-semibold block my-2">
+        End Date</label
+      >
+      <p-datepicker
+        [(ngModel)]="updateEndDate"
+        [iconDisplay]="'input'"
+        [showIcon]="true"
+        inputId="update-end-date"
+        appendTo="body"
+        [inputStyle]="{ width: '19rem' }"
+        placeholder="Select End Date"
+        [minDate]="today"
+        dateFormat="dd MM yy"
+      />
+    </div>
+  </div>
+  <div class="flex justify-content-end flex-wrap gap-3 mt-3">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (click)="updateDatesModal = false"
+    />
+    <p-button
+      label="Update Dates"
+      (click)="saveUpdatedDates()"
+      [disabled]="!updateStartDate || !updateEndDate"
+    />
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="seatChangeVisible" [modal]="true">
+  <ng-template #header>
+    <div class="inline-flex items-center justify-center gap-2">
+      <span class="font-bold whitespace-nowrap text-xl">Seat Change</span>
+    </div>
+  </ng-template>
+  <span class="text-surface-500 dark:text-surface-400 block"
+    >Choose current and new seat</span
+  >
+  <div class="flex justify-content-center gap-4 my-4 flex-wrap">
+    <div>
+      <p class="mt-0 mb-2 font-semibold">Current Subscription</p>
+      <p-autocomplete
+        [(ngModel)]="searchQueryCurrentState"
+        [suggestions]="activeSeatSubscriptions"
+        (completeMethod)="searchActiveSeats($event)"
+        optionLabel="customer_name"
+        [inputStyle]="{ width: '16rem' }"
+        placeholder="Name or Phone"
+      >
+        <ng-template let-user #item>
+          <div
+            class="flex flex-column items-center gap-2 w-full"
+            (click)="selectStudentSeat(user)"
+          >
+            <div class="font-semibold">Seat No. - {{ user.library_seat }}</div>
+            <div class="text-sm">
+              {{ user.customer_name }} -
+              {{ user.customer_phone || user.customer_email }}
+            </div>
+          </div>
+        </ng-template>
+      </p-autocomplete>
+    </div>
+    <div class="md:flex align-items-center hidden">
+      <i class="pi pi-arrow-right" style="font-size: 1.5rem"></i>
+    </div>
+    <div>
+      <p class="mt-0 mb-2 font-semibold">New Seat</p>
+      <p-autocomplete
+        [(ngModel)]="searchQueryNewSeat"
+        [suggestions]="allSeatSubscriptions"
+        (completeMethod)="searchAllSeats($event)"
+        optionLabel="library_seat"
+        [inputStyle]="{ width: '16rem' }"
+        placeholder="New Seat Number"
+      >
+        <ng-template let-user #item>
+          <div
+            class="flex flex-column items-center gap-2 w-full"
+            (click)="selectNewSeat(user)"
+          >
+            <div class="font-semibold">Seat No. - {{ user.library_seat }}</div>
+            <div class="text-sm">
+              @if (user.slotData.length) {
+                <span>Allocated Count : {{ user.slotData.length }}</span>
+              } @else {
+                <span>Empty Seat </span>
+              }
+            </div>
+          </div>
+        </ng-template>
+      </p-autocomplete>
+    </div>
+  </div>
+  <div class="flex justify-content-between">
+    <div class="flex flex-column justify-content-center my-5 flex-1">
+      @if (!currentSelectedSeat.id) {
+        <div class="flex justify-content-center">
+          <i class="pi pi-receipt text-8xl" style="color: #708090"></i>
+        </div>
+
+        <div class="my-5 text-center">Current Seat Details.</div>
+      }
+      @if (currentSelectedSeat.id) {
+        <div>
+          Name :
+          <span class="font-bold">{{ currentSelectedSeat.customer_name }}</span>
+        </div>
+        <div>
+          Phone :
+          <span class="font-bold">{{
+            currentSelectedSeat.customer_phone
+          }}</span>
+        </div>
+        <div>
+          Seat Number :
+          <span class="font-bold">{{ currentSelectedSeat.library_seat }}</span>
+        </div>
+      }
+    </div>
+    <div class="flex flex-column justify-content-center my-5 flex-1">
+      @if (!newSelectedSeat.library_seat) {
+        <div class="flex justify-content-center">
+          <i class="pi pi-receipt text-8xl" style="color: #708090"></i>
+        </div>
+        <div class="my-5 text-center">New Seat.</div>
+      } @else {
+        <div class="flex justify-content-center">
+          Seat Number :
+          <span class="font-bold">{{ newSelectedSeat.library_seat }}</span>
+        </div>
+        <div class="flex justify-content-center">
+          Seat Status :
+          <span class="font-bold">{{
+            !newSelectedSeat.slotData.length
+              ? "Empty Seat"
+              : "Allocated members : " + newSelectedSeat.slotData.length
+          }}</span>
+        </div>
+      }
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button
+      label="Cancel"
+      [text]="true"
+      severity="secondary"
+      (click)="seatChangeVisible = false"
+    />
+    <p-button
+      label="Save"
+      severity="primary"
+      [disabled]="!newSelectedSeat.library_seat || !currentSelectedSeat.id"
+      (click)="changeSeat()"
+    />
+  </ng-template>
+</p-dialog>
+
+<p-toast />
+
+@if (loading) {
+  <app-loader />
+}
+
+<!-- Edit Subscription Drawer -->
+<p-drawer
+  [(visible)]="editSubscriptionDrawerVisible"
+  position="right"
+  [dismissible]="true"
+  [modal]="true"
+  styleClass="md:w-30rem lg:w-30rem edit-drawer"
+  (onHide)="closeEditDrawer()"
+>
+  <ng-template #header>
+    <div class="flex align-items-center justify-content-between w-full px-2">
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-user-edit text-primary text-xl"></i>
+        <span class="font-bold text-xl">Edit Subscription</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <p-button
+          icon="pi pi-trash"
+          severity="danger"
+          [text]="true"
+          pTooltip="Delete Subscription"
+          tooltipPosition="bottom"
+          (click)="deleteSubscriptionFromDrawer()"
+        />
+        <p-button
+          icon="pi pi-arrow-right-arrow-left"
+          severity="secondary"
+          [text]="true"
+          pTooltip="Change Seat"
+          tooltipPosition="bottom"
+          (click)="openSeatChangeFromDrawer()"
+        />
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-column h-full">
+    <!-- Profile Background Header -->
+    <div class="profile-header">
+      <div class="flex align-items-start justify-content-between mb-3">
+        <div class="seat-indicator">
+          <i class="pi pi-shop"></i>
+          <span>Seat {{ editingSubscription.library_seat || "UR" }}</span>
+        </div>
+        <div class="status-pill active">
+          {{ editingSubscription.is_active ? "Active" : "Inactive" }}
+        </div>
+      </div>
+
+      <div class="flex align-items-center gap-3">
+        <div
+          class="flex align-items-center justify-content-center border-round-circle surface-0 text-surface-900"
+          style="
+            width: 3rem;
+            height: 3rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          "
+        >
+          <i class="pi pi-user text-xl userIcon"></i>
+        </div>
+        <div>
+          <div
+            class="text-xs text-white-alpha-70 font-semibold uppercase tracking-wider mb-1"
+          >
+            Current Member
+          </div>
+          <div class="text-xl font-bold">
+            {{ editingSubscription.customer_name || "Loading..." }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-body flex-grow-1">
+      <!-- Member Core Info Card -->
+      <div class="sub-card primary-border py-1">
+        <div class="mb-0">
+          <span class="form-label">Member Details</span>
+          <div class="grid premium-input">
+            <div class="col-12 field mb-2">
+              <input
+                pInputText
+                [(ngModel)]="editingSubscription.customer_name"
+                placeholder="Full Name"
+                class="w-full"
+              />
+            </div>
+            <div class="col-12 md:col-6 field mb-2">
+              <div class="p-inputgroup">
+                <span
+                  class="p-inputgroup-addon bg-surface-50 flex align-items-center gap-2"
+                >
+                  <i class="pi pi-phone"></i>
+                  <span class="form-label mb-0">Phone</span>
+                </span>
+                <input
+                  pInputText
+                  [(ngModel)]="editingSubscription.customer_phone"
+                  placeholder="Phone Number"
+                  maxlength="10"
+                  (keypress)="restrictToNumbers($event)"
+                  (paste)="onPasteNumbers($event)"
+                />
+              </div>
+            </div>
+            <div class="col-12 md:col-6 field">
+              <div class="p-inputgroup">
+                <span
+                  class="p-inputgroup-addon bg-surface-50 flex align-items-center gap-2"
+                >
+                  <i class="pi pi-exclamation-circle text-orange-400"></i>
+                  <span class="form-label mb-0">Emergency Contact</span>
+                </span>
+                <input
+                  pInputText
+                  [(ngModel)]="editingSubscription.customer_emergency_phone"
+                  placeholder="Emergency No."
+                  maxlength="10"
+                  (keypress)="restrictToNumbers($event)"
+                  (paste)="onPasteNumbers($event)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscription Period Card -->
+      <div class="sub-card py-1">
+        <span class="form-label">Subscription Window</span>
+        <div class="grid premium-input">
+          <div class="col-6">
+            <p-datepicker
+              [(ngModel)]="editStartDate"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-full"
+              [inputStyle]="{ width: '100%' }"
+              placeholder="Start"
+              dateFormat="dd MM yy"
+            />
+          </div>
+          <div class="col-6">
+            <p-datepicker
+              [(ngModel)]="editEndDate"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-full"
+              [inputStyle]="{ width: '100%' }"
+              placeholder="End"
+              dateFormat="dd MM yy"
+            />
+            <!-- [minDate]="today"  -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Shift / Timing Card -->
+      <div class="sub-card mb-2">
+        <span class="form-label">Shift Timing</span>
+        <p-select
+          [options]="timeSlots"
+          optionLabel="id"
+          placeholder="Select a Time Slot"
+          styleClass="w-full premium-input"
+          [(ngModel)]="editingSelectedTimeSlot"
+        >
+          <ng-template #selectedItem let-selectedOption>
+            <div class="flex items-center gap-2">
+              <i class="pi pi-clock text-primary"></i>
+              <div class="font-bold text-sm">
+                {{ selectedOption.slot_start }} - {{ selectedOption.slot_end }}
+              </div>
+            </div>
+          </ng-template>
+          <ng-template let-slot #item>
+            <div
+              class="flex items-center gap-3 w-full p-2"
+              (click)="selectTimeSlot(slot)"
+            >
+              <i class="pi pi-clock text-surface-400"></i>
+              <div class="text-sm">
+                {{ slot.slot_start }} - {{ slot.slot_end }}
+              </div>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+    </div>
+
+    <!-- Sticky Footer Actions -->
+    <div class="action-bar flex items-center gap-3 justify-content-end mt-auto">
+      <p-button
+        label="Discard"
+        severity="secondary"
+        [text]="true"
+        (click)="closeEditDrawer()"
+      />
+      <p-button
+        label="Update Subscription"
+        icon="pi pi-check"
+        [rounded]="true"
+        (click)="saveSubscriptionEdits()"
+      />
+    </div>
+  </div>
+</p-drawer>
+
+<!-- Notes Drawer (Edit-style UI) -->
+<p-drawer
+  [(visible)]="addEditNoteVisible"
+  position="right"
+  [dismissible]="true"
+  [modal]="true"
+  styleClass="lg:w-36rem md:w-32rem w-28rem edit-drawer"
+  (onHide)="cancelNote()"
+>
+  <ng-template #header>
+    <div class="flex items-center justify-content-between w-full">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-clipboard"></i>
+        <span class="font-bold">Add Note</span>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-column gap-2">
+    <div
+      class="flex justify-content-between align-items-center surface-100 p-3 border-round header-card"
+    >
+      <div class="flex align-items-center gap-3">
+        <span class="p-badge p-badge-info seat-badge">{{
+          notesSeatNumber || "-"
+        }}</span>
+        <div>
+          <div class="text-sm text-500">Seat</div>
+          <div class="text-xl font-semibold">
+            No. {{ notesSeatNumber || "-" }}
+          </div>
+        </div>
+      </div>
+      <div class="text-right" *ngIf="noteTarget === 'subscription'">
+        <div class="text-sm text-500">Customer</div>
+        <div class="text-xl font-semibold">
+          {{ getNotesSelectedSubscription()?.customer_name || "-" }}
+        </div>
+        <div class="text-500">
+          {{
+            getNotesSelectedSubscription()?.customer_phone ||
+              getNotesSelectedSubscription()?.customer_email ||
+              "-"
+          }}
+        </div>
+      </div>
+    </div>
+
+    @if (!unreservedSubNote) {
+      <div class="form-section">
+        <label class="font-semibold block mb-2">Target</label>
+        <div class="flex items-center gap-3">
+          <p-radiobutton
+            name="noteTarget"
+            value="seat"
+            [(ngModel)]="noteTarget"
+            inputId="target-seat"
+          />
+          <label for="target-seat">Seat</label>
+          <ng-container *ngIf="notesSeatSubscriptions?.length">
+            <p-radiobutton
+              name="noteTarget"
+              value="subscription"
+              [(ngModel)]="noteTarget"
+              inputId="target-sub"
+            />
+            <label for="target-sub">Subscription</label>
+          </ng-container>
+        </div>
+      </div>
+
+      <div
+        class="form-section"
+        *ngIf="noteTarget === 'subscription' && notesSeatSubscriptions?.length"
+      >
+        <label class="font-semibold block mb-2">Select Subscription</label>
+        <p-select
+          [options]="notesSeatSubscriptions"
+          optionLabel="customer_name"
+          optionValue="id"
+          class="w-full"
+          [(ngModel)]="notesSelectedSubscriptionId"
+          placeholder="Choose subscription on this seat"
+        >
+          <ng-template #item let-sub>
+            <div class="flex items-center gap-2 w-full">
+              <i class="pi pi-id-card"></i>
+              <div class="flex flex-column">
+                <span class="font-medium">{{ sub.customer_name }}</span>
+                <span class="text-500 text-sm">{{
+                  sub.customer_phone || sub.customer_email
+                }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+    }
+
+    <div class="form-section">
+      <label class="font-semibold block mb-2">Title</label>
+      <input
+        pInputText
+        [(ngModel)]="noteTitle"
+        placeholder="Enter Title"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-section">
+      <label class="font-semibold block mb-2">Content</label>
+      <textarea
+        pTextarea
+        [(ngModel)]="noteContent"
+        [autoResize]="true"
+        class="w-full"
+        placeholder="Write your note..."
+        style="min-height: 10rem; line-height: 1.4"
+      ></textarea>
+    </div>
+
+    <div class="form-section">
+      <label class="font-semibold block mb-2">Tag (optional)</label>
+      <input
+        pInputText
+        [(ngModel)]="tagName"
+        placeholder="Enter Tag"
+        class="w-full"
+      />
+    </div>
+
+    <div class="form-section">
+      <label class="font-semibold block mb-2">Existing Notes</label>
+      @if (noteTarget === "seat") {
+        <div class="flex flex-column gap-2">
+          @for (n of getCurrentSeatNotes(); track n.id) {
+            <div class="surface-100 p-3 border-round shadow-1 mb-2">
+              <div
+                class="flex justify-content-between align-items-start flex-wrap gap-2"
+              >
+                <div class="flex align-items-center gap-2 flex-1 min-w-0">
+                  <p-tag severity="info" value="Seat" />
+                  <span
+                    class="font-semibold text-lg"
+                    style="word-break: break-word; overflow-wrap: anywhere"
+                    >{{ n.title }}</span
+                  >
+                </div>
+              </div>
+              <p
+                class="mt-2 mb-2 line-height-3 text-800"
+                style="word-break: break-word; overflow-wrap: anywhere"
+              >
+                {{ n.content }}
+              </p>
+              @if (!editingSeatNotes[n.id]) {
+                <div
+                  class="flex justify-content-between align-items-center mt-2 pt-2 border-top-1 surface-border"
+                >
+                  <div class="text-500 text-sm" *ngIf="n.tag">#{{ n.tag }}</div>
+                  <div class="text-500 text-sm">
+                    <i class="pi pi-calendar text-xs"></i>
+                    {{
+                      convertToISTFull(
+                        n.created_at ||
+                          n.createdAt ||
+                          n.updated_at ||
+                          n.updatedAt
+                      )
+                    }}
+                  </div>
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    label="Edit"
+                    (click)="startEditSeatNote(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    severity="danger"
+                    label="Delete"
+                    (click)="deleteSeatNote(n)"
+                  />
+                </div>
+              } @else {
+                <div class="grid">
+                  <div class="col-12">
+                    <input
+                      pInputText
+                      class="w-full"
+                      [(ngModel)]="editingSeatNotes[n.id].title"
+                      placeholder="Title"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <textarea
+                      pTextarea
+                      class="w-full"
+                      [(ngModel)]="editingSeatNotes[n.id].content"
+                      placeholder="Content"
+                    ></textarea>
+                  </div>
+                  <div class="col-12">
+                    <input
+                      pInputText
+                      class="w-full"
+                      [(ngModel)]="editingSeatNotes[n.id].tag"
+                      placeholder="Tag (optional)"
+                    />
+                  </div>
+                </div>
+                <div class="flex justify-content-between align-items-end mt-2">
+                  <div></div>
+                  <div class="text-500 text-sm">
+                    <i class="pi pi-calendar text-xs"></i>
+                    {{
+                      convertToISTFull(
+                        n.created_at ||
+                          n.createdAt ||
+                          n.updated_at ||
+                          n.updatedAt
+                      )
+                    }}
+                  </div>
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <p-button
+                    size="small"
+                    label="Save"
+                    (click)="saveSeatNoteEdit(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    label="Cancel"
+                    severity="secondary"
+                    (click)="cancelEditSeatNote(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    severity="danger"
+                    label="Delete"
+                    (click)="deleteSeatNote(n)"
+                  />
+                </div>
+              }
+            </div>
+          }
+          @if (!getCurrentSeatNotes().length) {
+            <div class="text-500">No notes for this seat yet.</div>
+          }
+        </div>
+      } @else {
+        <div class="flex flex-column gap-2">
+          @for (n of getCurrentSubscriptionNotes(); track n.id) {
+            <div class="surface-100 p-3 border-round shadow-1 mb-2">
+              <div
+                class="flex justify-content-between align-items-start flex-wrap gap-2"
+              >
+                <div class="flex align-items-center gap-2 flex-1 min-w-0">
+                  <p-tag severity="success" value="Subscription" />
+                  <span
+                    class="font-semibold text-lg"
+                    style="word-break: break-word; overflow-wrap: anywhere"
+                    >{{ n.title }}</span
+                  >
+                </div>
+                <div class="text-500 text-sm flex-shrink-0 text-right ml-2">
+                  {{ getSubscriptionName(n.subscriptionId) }}
+                </div>
+              </div>
+              @if (!editingSubNotes[n.id]) {
+                <p
+                  class="mt-2 mb-2 line-height-3 text-800"
+                  style="word-break: break-word; overflow-wrap: anywhere"
+                >
+                  {{ n.content }}
+                </p>
+                <div
+                  class="flex justify-content-between align-items-center mt-2 pt-2 border-top-1 surface-border"
+                >
+                  <div class="text-500 text-sm" *ngIf="n.tag">#{{ n.tag }}</div>
+                  <div class="text-500 text-sm">
+                    <i class="pi pi-calendar text-xs"></i>
+                    {{
+                      convertToISTFull(
+                        n.created_at ||
+                          n.createdAt ||
+                          n.updated_at ||
+                          n.updatedAt
+                      )
+                    }}
+                  </div>
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    label="Edit"
+                    (click)="startEditSubNote(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    severity="danger"
+                    label="Delete"
+                    (click)="deleteSubNote(n)"
+                  />
+                </div>
+              } @else {
+                <div class="grid">
+                  <div class="col-12">
+                    <input
+                      pInputText
+                      class="w-full"
+                      [(ngModel)]="editingSubNotes[n.id].title"
+                      placeholder="Title"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <textarea
+                      pTextarea
+                      class="w-full"
+                      [(ngModel)]="editingSubNotes[n.id].content"
+                      placeholder="Content"
+                    ></textarea>
+                  </div>
+                  <div class="col-12">
+                    <input
+                      pInputText
+                      class="w-full"
+                      [(ngModel)]="editingSubNotes[n.id].tag"
+                      placeholder="Tag (optional)"
+                    />
+                  </div>
+                </div>
+                <div class="flex justify-content-between align-items-end mt-2">
+                  <div></div>
+                  <div class="text-500 text-sm">
+                    <i class="pi pi-calendar text-xs"></i>
+                    {{
+                      convertToISTFull(
+                        n.created_at ||
+                          n.createdAt ||
+                          n.updated_at ||
+                          n.updatedAt
+                      )
+                    }}
+                  </div>
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <p-button
+                    size="small"
+                    label="Save"
+                    (click)="saveSubNoteEdit(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    label="Cancel"
+                    severity="secondary"
+                    (click)="cancelEditSubNote(n)"
+                  />
+                  <p-button
+                    size="small"
+                    [text]="true"
+                    severity="danger"
+                    label="Delete"
+                    (click)="deleteSubNote(n)"
+                  />
+                </div>
+              }
+            </div>
+          }
+          @if (!getCurrentSubscriptionNotes().length) {
+            <div class="text-500">No notes for this subscription yet.</div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center gap-2 justify-content-end">
+      <button
+        pButton
+        label="Cancel"
+        severity="secondary"
+        text
+        (click)="cancelNote()"
+      ></button>
+      <button
+        pButton
+        label="Save"
+        icon="pi pi-check"
+        (click)="saveNote()"
+        [disabled]="
+          !noteTitle ||
+          !noteContent ||
+          (noteTarget === 'subscription' && !notesSelectedSubscriptionId)
+        "
+      ></button>
+    </div>
+  </ng-template>
+</p-drawer>
+
+<p-dialog
+  header="Renew Subscription"
+  [modal]="true"
+  [(visible)]="renewSubscriptionVisible"
+  maskStyleClass="backdrop-blur-bms"
+  styleClass="renew-dialog"
+  [style]="{ width: '90vw', maxWidth: '1100px' }"
+>
+  @if (
+    selectedRenewSubscription.library_seat
+      ? selectedSeatSubscriptions.length
+      : true
+  ) {
+    <div class="grid p-0">
+      <!-- Left Sidebar: History -->
+      @if (selectedRenewSubscription.library_seat) {
+        <div
+          class="col-12 lg:col-4 xl:col-3 border-right-1 surface-border pr-lg-4"
+        >
+          <span class="premium-label mb-3">Subscription History</span>
+          <div
+            class="flex flex-column gap-3 overflow-auto pr-2"
+            style="max-height: 500px"
+          >
+            @for (
+              sub of selectedSeatSubscriptions;
+              let i = $index;
+              track $index
+            ) {
+              <div
+                class="panelBMS p-3 cursor-pointer"
+                [ngClass]="{ active: currentSelectedSeatSub !== sub.id }"
+                (click)="
+                  currentSelectedSeatSub = sub.id;
+                  selectedRenewSubscription = sub;
+                  renewStartDate = getDate(sub.order_end_date)
+                "
+              >
+                <div
+                  class="flex justify-content-between align-items-center mb-2"
+                >
+                  <span class="font-bold text-surface-900">{{
+                    sub.customer_name
+                  }}</span>
+                  <div
+                    class="status-pill"
+                    [ngClass]="sub.status ? 'active' : 'expired'"
+                  >
+                    {{ sub.status ? "Active" : "Expired" }}
+                  </div>
+                </div>
+                <div class="flex align-items-center text-sm text-surface-500">
+                  <i class="pi pi-calendar mr-2"></i>
+                  <span>
+                    {{ convertToIST(sub.order_start_date) | date: "MMM d" }} -
+                    {{
+                      convertToIST(subtractOneDay(sub.order_end_date))
+                        | date: "MMM d, y"
+                    }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Main Content Area -->
+      <div
+        class="col-12"
+        [ngClass]="{
+          'lg:col-8 xl:col-9 pl-lg-4': selectedRenewSubscription.library_seat,
+        }"
+      >
+        <div class="grid">
+          <!-- Middle: Member Details -->
+          <div class="col-12 xl:col-5">
+            <div class="member-card h-full">
+              <div class="flex align-items-center gap-3 mb-4">
+                <div
+                  class="flex align-items-center justify-content-center border-round-circle bg-primary-100 text-primary-700"
+                  style="width: 3.5rem; height: 3.5rem"
+                >
+                  <i class="pi pi-user text-2xl"></i>
+                </div>
+                <div>
+                  <div class="premium-label">Member Details</div>
+                  <div class="text-2xl font-bold text-surface-900">
+                    {{ selectedRenewSubscription.customer_name }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-column gap-3">
+                <div class="flex align-items-center">
+                  <div class="p-2 border-round bg-surface-100 mr-3">
+                    <i class="pi pi-phone text-surface-600"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs text-surface-500 font-semibold mb-1">
+                      Phone Number
+                    </div>
+                    <div class="font-bold">
+                      {{ selectedRenewSubscription.customer_phone }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex align-items-center">
+                  <div class="p-2 border-round bg-surface-100 mr-3">
+                    <i class="pi pi-tag text-surface-600"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs text-surface-500 font-semibold mb-1">
+                      Assigned Seat
+                    </div>
+                    <div class="font-bold text-primary">
+                      Seat
+                      {{ selectedRenewSubscription?.library_seat || "N/A" }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex align-items-center">
+                  <div class="p-2 border-round bg-surface-100 mr-3">
+                    <i class="pi pi-clock text-surface-600"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs text-surface-500 font-semibold mb-1">
+                      Current Slot
+                    </div>
+                    <div class="font-bold">
+                      {{
+                        to12Hour(selectedRenewSubscription.library_start_time)
+                      }}
+                      -
+                      {{
+                        to12Hour(selectedRenewSubscription.library_start_end)
+                      }}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="mt-2 p-3 border-round bg-yellow-50 border-left-3 border-yellow-400"
+                >
+                  <div
+                    class="text-xs text-yellow-700 font-bold mb-1 uppercase tracking-wider"
+                  >
+                    Previous Period Ends
+                  </div>
+                  <div class="text-yellow-900 font-bold text-lg">
+                    @if (selectedRenewSubscription.order_end_date) {
+                      {{
+                        convertToIST(
+                          subtractOneDay(
+                            selectedRenewSubscription.order_end_date
+                          )
+                        ) | date: "MMMM d, y"
+                      }}
+                    } @else {
+                      N/A
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Renewal Form -->
+          <div class="col-12 xl:col-7">
+            <div
+              class="surface-card p-3 border-round-xl border-1 surface-border h-full"
+            >
+              <span class="premium-label mb-4">Renewal Parameters</span>
+              <div class="grid">
+                <div class="col-12 md:col-6 field mb-4">
+                  <label class="font-bold text-sm block mb-2"
+                    >New Start Date</label
+                  >
+                  <p-datepicker
+                    [(ngModel)]="renewStartDate"
+                    [iconDisplay]="'input'"
+                    [showIcon]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                    [inputStyle]="{ width: '100%', borderRadius: '10px' }"
+                    placeholder="Effective from"
+                    dateFormat="dd MM yy"
+                  />
+                </div>
+                <div class="col-12 md:col-6 field mb-4">
+                  <label class="font-bold text-sm block mb-2"
+                    >New End Date</label
+                  >
+                  <p-datepicker
+                    [(ngModel)]="renewEndDate"
+                    [iconDisplay]="'input'"
+                    [showIcon]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                    [inputStyle]="{ width: '100%', borderRadius: '10px' }"
+                    placeholder="Valid until"
+                    [minDate]="today"
+                    dateFormat="dd MM yy"
+                  />
+                </div>
+                <div class="col-12 md:col-8 field mb-4">
+                  <label class="font-bold text-sm block mb-2"
+                    >Select Time Slot</label
+                  >
+                  <p-select
+                    id="time-slot"
+                    [options]="timeSlots"
+                    optionLabel="id"
+                    placeholder="Shift timing"
+                    styleClass="w-full"
+                    [(ngModel)]="renewSelectedTimeSlot"
+                    [disabled]="renewIsFreeSlot"
+                  >
+                    <ng-template #selectedItem let-selectedOption>
+                      <div class="flex items-center gap-2">
+                        <i class="pi pi-clock text-primary"></i>
+                        <div class="font-semibold">
+                          {{ to12Hour(selectedOption.slot_start) }} -
+                          {{ to12Hour(selectedOption.slot_end) }}
+                        </div>
+                      </div>
+                    </ng-template>
+                    <ng-template let-slot #item>
+                      <div
+                        class="flex items-center gap-2 w-full p-2"
+                        (click)="selectTimeSlot(slot)"
+                      >
+                        <i class="pi pi-clock text-surface-500"></i>
+                        <div>
+                          {{ to12Hour(slot.slot_start) }} -
+                          {{ to12Hour(slot.slot_end) }}
+                        </div>
+                      </div>
+                    </ng-template>
+                  </p-select>
+                </div>
+                <div
+                  class="col-12 md:col-4 field mb-4 flex flex-column align-items-center justify-content-center"
+                >
+                  <label class="font-bold text-sm block mb-2">Free Slot</label>
+                  <p-toggleswitch [(ngModel)]="renewIsFreeSlot" />
+                </div>
+                <div class="col-12 md:col-6 field mb-4">
+                  <label class="font-bold text-sm block mb-2"
+                    >Fees Paid (₹)</label
+                  >
+                  <input
+                    type="tel"
+                    pInputText
+                    [(ngModel)]="renewFeesPaid"
+                    placeholder="Actual received"
+                    class="w-full border-round-lg"
+                    (keypress)="restrictToNumbers($event)"
+                    (paste)="onPasteNumbers($event)"
+                  />
+                </div>
+                <div class="col-12 md:col-6 field mb-4">
+                  <label class="font-bold text-sm block mb-2"
+                    >Payment Mode</label
+                  >
+                  <div
+                    class="flex gap-4 p-2 border-1 surface-border border-round-lg"
+                  >
+                    <div class="flex align-items-center">
+                      <p-radiobutton
+                        name="renewPaymentMode"
+                        value="Online"
+                        [(ngModel)]="renewPaymentMode"
+                        inputId="online-renew"
+                      />
+                      <label
+                        for="online-renew"
+                        class="ml-2 cursor-pointer font-medium"
+                        >Online</label
+                      >
+                    </div>
+                    <div class="flex align-items-center">
+                      <p-radiobutton
+                        name="renewPaymentMode"
+                        value="Cash"
+                        [(ngModel)]="renewPaymentMode"
+                        inputId="cash-renew"
+                      />
+                      <label
+                        for="cash-renew"
+                        class="ml-2 cursor-pointer font-medium"
+                        >Cash</label
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div
+      class="flex justify-content-end gap-3 pt-4 border-top-1 surface-border"
+    >
+      <p-button
+        label="Keep Current"
+        [text]="true"
+        severity="secondary"
+        (click)="renewSubscriptionVisible = false"
+      />
+      <p-button
+        label="Finalize Renewal"
+        icon="pi pi-check"
+        [rounded]="true"
+        (click)="saveSubscription()"
+        [disabled]="renewSaveButtonEnabled()"
+      />
+    </div>
+  } @else {
+    <div
+      class="flex flex-column align-items-center justify-content-center py-8"
+    >
+      <div
+        class="surface-200 border-round-circle flex align-items-center justify-content-center mb-4"
+        style="width: 8rem; height: 8rem"
+      >
+        <i class="pi pi-search text-6xl text-surface-400"></i>
+      </div>
+      <div class="text-2xl font-bold text-surface-900 mb-2">
+        No Past Subscriptions
+      </div>
+      <p class="text-surface-500 mb-5 max-w-20rem text-center">
+        We couldn't find any previous records for this seat to renew from.
+      </p>
+
+      <div class="flex gap-3">
+        <p-button
+          label="Close Dialog"
+          severity="secondary"
+          [text]="true"
+          (click)="renewSubscriptionVisible = false"
+        />
+        <p-button
+          label="Start New Booking"
+          icon="pi pi-user-plus"
+          [rounded]="true"
+          (click)="newFromRenew()"
+        />
+      </div>
+    </div>
+  }
+</p-dialog>

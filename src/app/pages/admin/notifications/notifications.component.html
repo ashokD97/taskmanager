@@ -1,0 +1,249 @@
+<div class="px-5 py-4">
+    <div class="flex-1 mb-5 pl-3">
+        <div class="text-muted-color font-medium leading-normal">Admin</div>
+        <div class="text-primary text-3xl font-semibold leading-normal">
+            Push Notifications
+        </div>
+    </div>
+    <!-- <div class="card flex justify-center">
+    <p-button label="Submit" (click)="sendBulkNotifications()"/>
+</div> -->
+    <p-card class="my-3">
+        <div class="w-full border border-surface rounded-2xl flex flex-col justify-between m-0">
+            <div class="flex-1 text-color font-semibold leading-6">
+                Compose Notification
+            </div>
+        </div>
+        <div class="grid mt-3">
+            <div class="col-12 md:col-6 lg:col-6">
+                <p-panel header="Message Details">
+                    <ng-template #icons>
+                        <!-- <div class="flex justify-content-end"> -->
+                        <p-selectbutton [options]="stateOptions" [(ngModel)]="messageCategory" optionLabel="label"
+                            optionValue="value" aria-labelledby="basic" />
+                        <!-- </div> -->
+                    </ng-template>
+                    <div class="flex flex-column gap-2">
+                        <label for="document-name" class="text-color font-medium leading-6">Title</label><input
+                            pInputText id="username" aria-describedby="username-help" [(ngModel)]="messageTitle" />
+                    </div>
+                    <div class="flex flex-column gap-2 mt-3">
+                        <label for="document-name" class="text-color font-medium leading-6">Body</label><input
+                            pInputText id="username" aria-describedby="username-help" [(ngModel)]="messageBody" />
+                    </div>
+                </p-panel>
+            </div>
+            <div class="col-12 md:col-6 lg:col-6">
+                <div class="grid">
+                    <div class="col-12 md:col-6 lg:col-6">
+                        <p-panel header="Library Specific">
+                            <ng-template #icons>
+                                <p-toggleswitch [(ngModel)]="isLibrarySpecific" />
+                            </ng-template>
+                            <div class="flex flex-column gap-2">
+                                     <p-autocomplete [(ngModel)]="selectedLibraries" minLength="3" inputId="multiple-ac-1" multiple fluid placeholder="Select library"
+                                        [suggestions]="libraries" (completeMethod)="searchLibraries($event)" [disabled]="!isLibrarySpecific" optionLabel="title">
+                                        <ng-template let-library #item>
+                                            <div class="flex items-center gap-2">
+                                                <div> <span>{{library.id}} - </span> <span class="font-semibold">{{ library.title }}</span> <span> - {{library.city}}</span> </div>
+                                            </div>
+                                        </ng-template>
+                                    </p-autocomplete>
+                            </div>
+                        </p-panel>
+                    </div>
+                    <div class="col-12 md:col-6 lg:col-6">
+                        <p-panel header="User Category">
+                            <ng-template #icons>
+                                <p-toggleswitch [(ngModel)]="isUserSpecific" />
+                            </ng-template>
+                            <div class="flex flex-column gap-2">
+                                <p-select [options]="usersOptions" [(ngModel)]="selectedUserCategory" optionLabel="name" [showClear]="true"
+                                    placeholder="Select category" class="w-full md:w-56" [disabled]="!isUserSpecific" />
+                            </div>
+                        </p-panel>
+                    </div>
+                    <div class="col-12 md:col-12 lg:col-12">
+                        <p-panel header="Limited Users">
+                            <ng-template #icons>
+                                <p-toggleswitch [(ngModel)]="isLimitedUsers" />
+                            </ng-template>
+                            <div class="flex flex-column gap-2">
+                                    <p-autocomplete [(ngModel)]="selectedUsers" minLength="3" inputId="multiple-ac-1" multiple fluid placeholder="Select users"
+                                        [suggestions]="usersList" (completeMethod)="searchUsers($event)" [disabled]="!isLimitedUsers" optionLabel="name">
+                                        <ng-template let-user #item>
+                                            <div class="flex items-center gap-2">
+                                                <div> <span>{{user.id}} - </span> <span class="font-semibold">{{ user.name }}</span> <span> - {{user.phone}}</span> </div>
+                                            </div>
+                                        </ng-template>
+                                    </p-autocomplete>
+                            </div>
+                        </p-panel>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-content-end">
+            <div class="card flex justify-center">
+                <p-button label="Calculate Recipients" [disabled]="!messageBody || !messageTitle" (click)="openPreCheckDialog()" />
+            </div>
+        </div>
+    </p-card>
+
+    <p-card class="my-3">
+        <div class="w-full border border-surface rounded-2xl flex items-center justify-between m-0 mb-3">
+            <div class="flex-1 text-color font-semibold leading-6">
+                Manage Templates
+            </div>
+            <p-button label="Add Template" icon="pi pi-plus" (click)="openAddTemplateDialog()" />
+        </div>
+        <p-table [value]="templates" [rows]="5" [paginator]="true" [tableStyle]="{ 'min-width': '50rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Header</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-template>
+                <tr>
+                    <td>{{ template.header }}</td>
+                    <td><p-chip [label]="template.templateType" /></td>
+                    <td>
+                        <p-chip [label]="template.templateStatus" [styleClass]="template.templateStatus === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'" />
+                    </td>
+                    <td>
+                        <div class="flex gap-2">
+                            <p-button icon="pi pi-copy" severity="info" [text]="true" (click)="useTemplate(template)" pTooltip="Use Template" />
+                            <p-button icon="pi pi-pencil" severity="warn" [text]="true" (click)="editTemplate(template)" pTooltip="Edit" />
+                            <p-button icon="pi pi-trash" severity="danger" [text]="true" (click)="deleteTemplate(template._id)" pTooltip="Delete" />
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+    <div class="mt-3">
+        <p-card>
+            <div class="w-full border border-surface rounded-2xl flex flex-col justify-between m-0">
+                <div class="flex-1 text-color font-semibold leading-6">
+                    Notification History
+                </div>
+
+                <div class="mb-4">
+                    <p-button type="button" icon="pi pi-chevron-left" (click)="prev()" [disabled]="isFirstPage()"
+                        text />
+                    <p-button type="button" icon="pi pi-refresh" (click)="reset()" text />
+                    <p-button type="button" icon="pi pi-chevron-right" (click)="next()" [disabled]="isLastPage()"
+                        text />
+                </div>
+            </div>
+
+            <p-table [value]="notificationLogs" [paginator]="true" [rows]="5" [first]="first"
+                [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                (onPage)="pageChange($event)" [rowsPerPageOptions]="[10, 25, 50]">
+                <ng-template #header>
+                    <tr>
+                        <th style="width:15%">User Id</th>
+                        <th style="width:15%">Sent At</th>
+                        <th style="width:25%">Message</th>
+                        <th style="width:25%">Query</th>
+                        <th style="width:10%">Recipients</th>
+                        <th style="width:10%">Success</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-customer>
+                    <tr>
+                        <td>{{ customer.userId }}</td>
+                        <td>{{ customer.sentAt | date:'medium' }}</td>
+                        <td>{{ customer.message.title }} - {{customer.message.body}}</td>
+                        <td>{{ customer.query }}</td>
+                        <td>{{ customer.numberOfRecipients }}</td>
+                        <td>{{ customer.isSuccess }}</td>
+                    </tr>
+                </ng-template>
+                <!-- <ng-template #paginatorleft>
+                    <p-button type="button" icon="pi pi-plus" text />
+                </ng-template>
+                <ng-template #paginatorright>
+                    <p-button type="button" icon="pi pi-cloud" text />
+                </ng-template> -->
+            </p-table>
+        </p-card>
+    </div>
+</div>
+
+<!-- calculate modal  -->
+<p-dialog header="Notification Pre Check" [modal]="true" [(visible)]="preCheckVisible" [style]="{ width: '50rem' }">
+    <p>
+        <p-chip label="Message Header" styleClass="font-semibold mr-2" /> {{ messageTitle }}
+    </p>
+    <p-divider />
+    <p>
+        <p-chip label="Message Title" styleClass="font-semibold mr-2" /> {{ messageBody }}
+    </p>
+    <p-divider />
+    <p>
+        <p-chip label="Modifications" styleClass="font-semibold mr-2" /> None
+    </p>
+    <p-divider />
+    <p>
+        <p-chip label="Recipients Count" styleClass="font-semibold mr-2" /> {{ expoTokens.length || '0' }} Users
+    </p>
+    <div class="flex justify-content-end gap-2">
+        <p-button label="Cancel" severity="secondary" (click)="preCheckVisible = false" />
+        <p-button label="Send Notification" (click)="sendBulkNotifications()" />
+    </div>
+</p-dialog>
+
+<!-- template dialog -->
+<p-dialog [header]="editingTemplateId ? 'Edit Template' : 'Add Template'" [modal]="true" [(visible)]="templateDialogVisible" [style]="{ width: '40rem' }">
+    <div class="flex flex-column gap-3">
+        <div class="flex flex-column gap-2">
+            <label class="font-medium">Header (Title)</label>
+            <input pInputText [(ngModel)]="templateForm.header" placeholder="Enter title" />
+        </div>
+        <div class="flex flex-column gap-2">
+            <label class="font-medium">Message Content (Body)</label>
+            <input pInputText [(ngModel)]="templateForm.messageContent" placeholder="Enter message body" />
+        </div>
+        <div class="grid">
+            <div class="col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium">Template Type</label>
+                    <p-select [options]="templateTypes" [(ngModel)]="templateForm.templateType" optionLabel="label" optionValue="value" class="w-full" />
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium">Status</label>
+                    <p-select [options]="templateStatuses" [(ngModel)]="templateForm.templateStatus" optionLabel="label" optionValue="value" class="w-full" />
+                </div>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium">Type (e.g. Birthday)</label>
+                    <input pInputText [(ngModel)]="templateForm.type" placeholder="e.g. birthday" />
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="flex flex-column gap-2">
+                    <label class="font-medium">Sub Type</label>
+                    <input pInputText [(ngModel)]="templateForm.subType" placeholder="Optional" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="flex justify-content-end gap-2 mt-4">
+        <p-button label="Cancel" severity="secondary" (click)="templateDialogVisible = false" />
+        <p-button [label]="editingTemplateId ? 'Update' : 'Save'" (click)="saveTemplate()" />
+    </div>
+</p-dialog>
+<p-toast />
+@if(loading){
+    <app-loader />
+}

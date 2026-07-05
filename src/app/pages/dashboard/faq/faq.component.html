@@ -1,0 +1,66 @@
+<div class="faq-container">
+  <div class="faq-header">
+    <h1 class="gradient-text">How can we help you?</h1>
+    <p>Search for answers to your questions or browse through the topics below.</p>
+    
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <i class="pi pi-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="searchText" 
+          placeholder="Search for questions, keywords, or topics..."
+          class="search-input"
+        >
+        <button *ngIf="searchText" (click)="searchText = ''" class="clear-btn">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="faq-list">
+    <div *ngFor="let faq of filteredFaqs; let i = index" 
+         class="faq-item" 
+         [class.active]="faq.expanded">
+      
+      <div class="faq-question" (click)="toggleFaq(i)">
+        <span>{{ faq.question }}</span>
+        <i class="pi" [ngClass]="faq.expanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </div>
+
+      <div class="faq-answer-wrapper" [style.height]="faq.expanded ? 'auto' : '0'">
+        <div class="faq-answer">
+          <p class="answer-text">{{ faq.answer }}</p>
+          
+          <div class="faq-media" *ngIf="faq.image || faq.videoUrl">
+            <div class="image-container" *ngIf="faq.image">
+              <img [src]="faq.image" alt="FAQ Visual" class="faq-image">
+            </div>
+            
+            <div class="video-container" *ngIf="faq.videoUrl">
+              <iframe 
+                [src]="faq.safeVideoUrl" 
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No results state -->
+    <div class="no-results" *ngIf="filteredFaqs.length === 0">
+      <i class="pi pi-search-minus"></i>
+      <h3>No results found for "{{ searchText }}"</h3>
+      <p>Try using different keywords or browse our main help categories.</p>
+      <button (click)="searchText = ''" class="reset-btn">View All Questions</button>
+    </div>
+  </div>
+
+  <div class="faq-footer">
+    <p>Still have questions? <a href="mailto:support@bookmise.com">Contact Support</a></p>
+  </div>
+</div>

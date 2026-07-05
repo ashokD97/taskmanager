@@ -1,0 +1,36 @@
+<div class="card">
+  <div class="header">
+    <div>
+      <h3>Section-wise Distribution</h3>
+      <p>Student distribution by section</p>
+    </div>
+
+    <select class="class-select" [(ngModel)]="selectedClass">
+      @for (cls of availableClasses; track cls) {
+      <option [value]="cls">Class {{ cls }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="chart-wrapper"></div>
+
+  <div class="section-list">
+    @for (section of currentData; track section.section; let i = $index) {
+    <div class="section-item">
+      <div class="left">
+        <span class="dot" [style.background]="COLORS[i % COLORS.length]"></span>
+
+        <div>
+          <p class="section-title">Section {{ section.section }}</p>
+          <p class="section-subtitle">{{ section.students }} students</p>
+        </div>
+      </div>
+
+      <div class="right">
+        <p class="attendance">{{ section.avgAttendance.toFixed(1) }}%</p>
+        <p class="present">{{ section.present }} present today</p>
+      </div>
+    </div>
+    }
+  </div>
+</div>

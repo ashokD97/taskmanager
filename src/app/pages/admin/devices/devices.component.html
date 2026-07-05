@@ -1,0 +1,129 @@
+<div class="surface-ground py-5 px-5">
+    <div class="flex justify-content-between flex-wrap mb-3">
+        <div class="text-primary text-3xl font-semibold leading-normal">
+            Devices
+        </div>
+  <div>
+<button pButton (click)="showDialog()">
+    <i class="pi pi-plus" pButtonIcon></i>
+    <span pButtonLabel>Add Device</span>
+</button>
+  </div>
+</div>
+<div class="flex justify-content-between flex-wrap mb-3">
+<p-selectbutton [options]="statusOptions" [(ngModel)]="statusFilter" optionLabel="label" optionValue="value" aria-labelledby="basic" />
+ <p-iconfield>
+            <p-inputicon styleClass="pi pi-search" />
+            <input type="text" pInputText placeholder="Search" [(ngModel)]="searchValue"
+                (keyup)="searchDevices($event)" />
+        </p-iconfield>
+</div>
+<div class="card">
+    <p-table 
+        [value]="filteredDevices" 
+        [tableStyle]="{ 'min-width': '50rem' }"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
+        <ng-template #header>
+            <tr>
+                <th>Device Id</th>
+                <th>Deployed At</th>
+                <th>Model</th>
+                <th>Install Date</th>
+                <!-- <th>Last Seen</th> -->
+                <th>Last Seen</th>
+                <th>Place Category</th>
+                <th>Action</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-product>
+            <tr [ngClass]="product.colorCode">
+                <td>{{ product.deviceId }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.deviceModel }}</td>
+                <td>{{ product.installedAt | date }}</td>
+                <!-- <td>{{ product.quantity }}</td> -->
+                <td>{{ product.lastSeen }}</td>
+                <td>{{ product.placeCategory }}</td>
+                <td>
+                    <p-button label="Edit" icon="pi pi-pen-to-square" severity="secondary"
+                            (click)="editDevice(product)" />
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+</div>
+
+<p-dialog [header]="isEdit ? 'Edit Device' : 'Add Device'" [modal]="true" [(visible)]="addEditVisible" [style]="{ width: '50rem' }">
+    
+         <div class="font-semibold my-2">Place Information :</div>
+    <div class="grid my-3">
+        <div class="col-12 md:col-6 lg:col-6">
+            <p-floatlabel variant="on">
+                <p-autocomplete [(ngModel)]="selectedLibrary" minLength="3" inputId="multiple-ac-1" fluid
+                    inputId="searchLibrary" [suggestions]="libraries" (completeMethod)="searchLibraries($event)"
+                    (onSelect)="onLibrarySelect()" optionLabel="title">
+                    <ng-template let-library #item>
+                        <div class="flex items-center gap-2">
+                            <div> <span>{{library.id}} - </span> <span class="font-semibold">{{ library.title }}</span>
+                                <span> -
+                                    {{library.city}}</span> </div>
+                        </div>
+                    </ng-template>
+                </p-autocomplete>
+                <label for="searchLibrary">Search Library</label>
+            </p-floatlabel>
+        </div>
+        <div class="col-12 md:col-6 lg:col-6">
+            <p-floatlabel variant="on">
+                <p-datepicker [(ngModel)]="deviceInstallDate" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
+                    [style]="{ width: '100%' }" />
+                <label for="on_label">Installation Date</label>
+            </p-floatlabel>
+        </div>
+    </div>
+    <div class="font-semibold my-2">Place Category :</div>
+    <div class="flex flex-col gap-4 my-4">
+        <div class="items-center">
+            <p-radiobutton name="category1" value="library" [(ngModel)]="placeCategory" inputId="category1" />
+            <label for="category1" class="ml-2">Library</label>
+        </div>
+        <div class="items-center">
+            <p-radiobutton name="category2" value="other" [(ngModel)]="placeCategory" inputId="category2" />
+            <label for="category2" class="ml-2">Other</label>
+        </div>
+    </div>
+     <div class="font-semibold my-3">Device Information :</div>
+    <div class="grid my-3">
+        <div class="col-12 md:col-6 lg:col-6">
+            <input type="text" pInputText [(ngModel)]="deviceId" placeholder="Device Id" [style]="{ width: '100%' }" />
+        </div>
+       <div class="col-12 md:col-6 lg:col-6">
+            <input type="text" pInputText [(ngModel)]="deviceModel" placeholder="Device Model" [style]="{ width: '100%' }" />
+        </div>
+    </div>
+     <div class="font-semibold my-2">Device Status :</div>
+    <div class="flex flex-col gap-4 my-4">
+        <div class="items-center">
+            <p-radiobutton name="status1" value="active" [(ngModel)]="deviceStatus" inputId="status1" />
+            <label for="status1" class="ml-2">Active</label>
+        </div>
+        <div class="items-center">
+            <p-radiobutton name="status2" value="inactive" [(ngModel)]="deviceStatus" inputId="status2" />
+            <label for="status2" class="ml-2">Inactive</label>
+        </div>
+        <div class="items-center">
+            <p-radiobutton name="status3" value="maintenance" [(ngModel)]="deviceStatus" inputId="status3" />
+            <label for="status3" class="ml-2">Maintenance</label>
+        </div>
+    </div>
+        <div class="flex justify-content-end gap-2 mt-5">
+            <p-button label="Cancel" severity="secondary" (click)="addEditVisible = false" />
+            <p-button label="Save" (click)="addDevice()" />
+        </div>
+    </p-dialog>

@@ -1,0 +1,697 @@
+<div class="hero-banner py-2">
+  <div class="dashboard-container p-0 md:p-5 lg:p-5">
+    <div class="hero-bg-blur hero-bg-blur-1"></div>
+    <div class="hero-bg-blur hero-bg-blur-2"></div>
+
+    @for (dot of dots; track $index) {
+      <div
+        class="floating-dot"
+        [style.left]="dot.left"
+        [style.top]="dot.top"
+        [style.animation-delay]="dot.animationDelay"
+        [style.animation-duration]="dot.animationDuration"
+      ></div>
+    }
+
+    <div class="hero-content">
+      <div class="hero-main">
+        <div class="hero-info">
+          <div class="flex gap-2">
+            <div
+              class="hero-badge cursor-pointer"
+              (click)="whatsNewModalVisible = true"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                />
+              </svg>
+              <span>What's New ?</span>
+            </div>
+            <div class="hero-badge cursor-pointer" routerLink="/faq">
+              <span>FAQ ?</span>
+            </div>
+          </div>
+
+          <h1 class="hero-title">
+            Welcome back,<br />
+            <span class="hero-title-gradient">{{ name }}</span>
+          </h1>
+
+          <p class="hero-description">
+            Track metrics, manage teams, and scale operations in one unified
+            workspace.
+          </p>
+
+          <div class="hero-actions mb-3">
+            <button class="btn btn-glass" routerLink="/library-profile">
+              View Profile
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+            @if (businesses.length > 1) {
+              <button class="btn btn-outline" (click)="modalVisible = true">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+                Switch Business
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="glass-stat-card">
+            <div class="stat-icon-wrapper">
+              <i class="pi pi-users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Active Subscriptions</span>
+              <span class="stat-value">{{ activeSubscriptionCount }}</span>
+            </div>
+          </div>
+
+          <div class="glass-stat-card">
+            <div class="stat-icon-wrapper">
+              <i class="pi pi-indian-rupee"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label"
+                >{{ isAdmin ? "Monthly" : "Today's" }} Revenue</span
+              >
+              <span class="stat-value">
+                ₹{{
+                  (isAdmin
+                    ? paymentAnalytics.thisMonthPaymentCount
+                    : paymentAnalytics.todayPaymentCount
+                  ) | number: "1.0-0"
+                }}
+              </span>
+            </div>
+          </div>
+
+          <div class="glass-stat-card">
+            <div class="stat-icon-wrapper">
+              <i class="pi pi-tag"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Discounts Given</span>
+              <span class="stat-value"
+                >₹{{
+                  paymentAnalytics.thisMonthDiscountAmount | number: "1.0-0"
+                }}</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <!-- <div class="status-chip">
+            <div class="pulse-dot"></div>
+            <span>All systems operational</span>
+          </div>
+          <div class="last-updated">
+            <i class="pi pi-sync mr-1"></i>
+            <span>Updated just now</span>
+          </div> -->
+      </div>
+    </div>
+    <div class="overlap-cards">
+      <div class="card">
+        <div class="card-header card-header-blue">
+          <div class="card-header-left">
+            <div class="card-icon card-icon-blue">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="card-title">Highlights Activity</h3>
+              <p class="card-subtitle mt-0">Updates from your business</p>
+            </div>
+          </div>
+          <div></div>
+          <!-- <button class="card-header-button">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth="2"
+          >
+            <path d="M7 7h10v10M7 17L17 7" />
+          </svg>
+        </button> -->
+        </div>
+
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon-box bg-blue-50 text-blue-600">
+                <i class="pi pi-check-circle"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label-2">Reserved</span>
+                <span class="stat-value text-blue-600">{{
+                  activeSubscriptionCount - unreservedSubscriptionCount
+                }}</span>
+                <span class="stat-desc">Subscriptions</span>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon-box bg-orange-50 text-orange-600">
+                <i class="pi pi-circle"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label-2">Unreserved</span>
+                <span class="stat-value text-orange-600">{{
+                  unreservedSubscriptionCount
+                }}</span>
+                <span class="stat-desc">Subscriptions</span>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon-box bg-yellow-50 text-yellow-600">
+                <i class="pi pi-star-fill"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label-2">Rating</span>
+                <span class="stat-value text-yellow-600">{{
+                  overallRating
+                }}</span>
+                <span class="stat-desc"
+                  >Based on {{ totalReviews }} reviews</span
+                >
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon-box bg-purple-50 text-purple-600">
+                <i class="pi pi-globe"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label-2">Status</span>
+                <span class="stat-value text-purple-600">{{
+                  isLive ? "Live" : "Not Live"
+                }}</span>
+                <span class="stat-desc">on mywebsite App</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header card-header-green">
+          <div class="card-header-left">
+            <div class="card-icon card-icon-green">
+              <i class="pi pi-bolt"></i>
+            </div>
+            <div>
+              <h3 class="card-title">Quick Actions</h3>
+              <p class="card-subtitle mt-0">Commonly used shortcuts</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="quick-actions-list">
+            <a class="quick-action-item" routerLink="/subscriptions">
+              <div class="action-icon">
+                <i class="pi pi-users font-semibold"></i>
+              </div>
+              <span class="action-label">Subscriptions</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a>
+            <!-- <a class="quick-action-item" routerLink="/attendance">
+              <div class="action-icon">
+                <i class="pi pi-calendar-plus font-semibold"></i>
+              </div>
+              <span class="action-label">Attendance</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a> -->
+            <a class="quick-action-item" routerLink="/print-orders">
+              <div class="action-icon">
+                <i class="pi pi-print font-semibold"></i>
+              </div>
+              <span class="action-label">Print Orders</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a>
+            <a class="quick-action-item" routerLink="/all-notes">
+              <div class="action-icon">
+                <i class="pi pi-book font-semibold"></i>
+              </div>
+              <span class="action-label">Notes</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a>
+            <a class="quick-action-item" routerLink="/members">
+              <div class="action-icon">
+                <i class="pi pi-users font-semibold"></i>
+              </div>
+              <span class="action-label">Members Directory</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a>
+            <a
+              class="quick-action-item highlight-feature"
+              routerLink="/all-features"
+            >
+              <div class="action-icon">
+                <i class="pi pi-star font-semibold"></i>
+              </div>
+              <span class="action-label">All Features</span>
+              <i class="pi pi-chevron-right ml-auto text-xs text-400"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header card-header-purple">
+          <div class="card-header-left">
+            <div class="card-icon card-icon-purple">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="card-title">Expiring Soon</h3>
+              <p class="card-subtitle mt-0">Subscriptions expiring in 3 days</p>
+            </div>
+          </div>
+          <button class="card-header-button">
+            <!-- <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#9333ea"
+            strokeWidth="2"
+          >
+            <path d="M7 7h10v10M7 17L17 7" />
+          </svg> -->
+            <span class="text-xl">{{ subscriptionsExpiring.length }}</span>
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="event-list">
+            @if (loading) {
+              @for (i of [1, 2, 3]; track i) {
+                <div class="event-item skeleton-item flex gap-2">
+                  <div class="card-icon skeleton-avatar"></div>
+                  <div class="event-header w-full">
+                    <div class="skeleton-line skeleton-title mb-2"></div>
+                    <div class="flex gap-3">
+                      <div class="skeleton-line skeleton-detail w-4rem"></div>
+                      <div class="skeleton-line skeleton-detail w-6rem"></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            } @else if (subscriptionsExpiring.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon-container">
+                  <svg
+                    class="icon-lg text-purple-200"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M12 2v20M2 12h20" />
+                  </svg>
+                </div>
+                <p class="empty-text">No subscriptions expiring soon</p>
+                <p class="empty-subtext">All clear for today!</p>
+              </div>
+            } @else {
+              @for (task of subscriptionsExpiring; track task.id) {
+                <div class="event-item flex gap-2">
+                  <div
+                    class="card-icon"
+                    [ngClass]="
+                      task.library_seat ? 'bg-blue-300' : 'bg-gray-300'
+                    "
+                  >
+                    {{ task.library_seat }}
+                  </div>
+                  <div class="event-header">
+                    <div>
+                      <div class="event-title-row">
+                        <h4 class="event-title my-0">
+                          {{ task.customer_name }}
+                        </h4>
+                      </div>
+
+                      <div class="event-details">
+                        <div class="event-detail">
+                          <svg
+                            class="icon-xs"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                          </svg>
+                          <span>{{
+                            formatReviewDate(
+                              subtractOneDay(task?.order_end_date).toISOString()
+                            )
+                          }}</span>
+                        </div>
+
+                        <div class="event-detail">
+                          <svg
+                            class="icon-xs"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                            />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                          </svg>
+                          <span>{{ task.customer_phone }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="secondary-cards-grid px-0 md:px-3 lg:px-3">
+    @if (deviceData?.deviceId) {
+      <div class="card recent-checkins-card">
+        <div class="card-header card-header-blue border-none">
+          <div class="card-header-left">
+            <div class="card-icon card-icon-blue">
+              <i class="pi pi-bolt"></i>
+            </div>
+            <div>
+              <h3 class="card-title">Recent Check-ins</h3>
+              <p class="card-subtitle mt-0">Real-time activity</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="recent-checkins-list-container">
+            @if (attendanceLoading) {
+              <div class="flex flex-column gap-3 p-4">
+                @for (i of [1, 2, 3]; track i) {
+                  <div class="flex align-items-center gap-3">
+                    <div
+                      class="w-2rem h-2rem border-circle surface-200 skeleton-avatar"
+                    ></div>
+                    <div class="flex-1">
+                      <div class="skeleton-line skeleton-title mb-2"></div>
+                      <div class="skeleton-line skeleton-detail w-5rem"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else if (recentCheckIns.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon-container">
+                  <i class="pi pi-info-circle text-3xl text-400"></i>
+                </div>
+                <p class="empty-text">No check-ins yet today</p>
+                <p class="empty-subtext">Activity will appear here</p>
+              </div>
+            } @else {
+              <div class="recent-checkins-list p-3">
+                @for (checkin of recentCheckIns; track $index) {
+                  <div
+                    class="checkin-item-light"
+                    [ngClass]="{ 'checkin-denied': checkin.denied }"
+                  >
+                    <div
+                      class="flex align-items-center justify-content-between"
+                    >
+                      <div class="flex align-items-center gap-3">
+                        <p-avatar
+                          [label]="getInitials(checkin.userName)"
+                          shape="circle"
+                          size="normal"
+                          [style]="{
+                            'background-color': '#f0f9ff',
+                            color: '#0369a1',
+                            border: '1px solid #bae6fd',
+                          }"
+                        ></p-avatar>
+                        <div class="flex flex-column">
+                          <span class="font-bold text-900">
+                            {{ checkin.userName }}
+                            @if (checkin.denied) {
+                              <span class="text-red-600 ml-2">Restricted</span>
+                            }
+                          </span>
+                          <span class="text-xs text-500">{{
+                            checkin.userPhone
+                          }}</span>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <span class="text-sm font-semibold text-700">{{
+                          formatAttendanceTime(checkin.ts)
+                        }}</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="see-all-container">
+                <a routerLink="/attendance" class="see-all-btn">
+                  <span>View All Attendance</span>
+                  <i class="pi pi-arrow-right"></i>
+                </a>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="card attendance-card">
+        <div class="attendance-blur attendance-blur-1"></div>
+        <div class="attendance-blur attendance-blur-2"></div>
+        <div class="attendance-shape attendance-shape-1"></div>
+        <div class="attendance-shape attendance-shape-2"></div>
+        <div class="attendance-shape attendance-shape-3"></div>
+        <div class="attendance-content">
+          <div class="feature-badge">
+            <i class="pi pi-qrcode mr-2"></i>
+            <span>NEW FEATURE</span>
+          </div>
+          <h2 class="attendance-title">QR-Based Attendance System</h2>
+          <p class="attendance-subtitle">
+            Upgrade to our smart attendance machine for real-time tracking
+          </p>
+
+          <div class="attendance-features">
+            <div class="attendance-feature-item">
+              <div class="feature-icon-box">
+                <i class="pi pi-bolt"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Instant Scan</h4>
+                <p>Real-time sync</p>
+              </div>
+            </div>
+            <div class="attendance-feature-item">
+              <div class="feature-icon-box">
+                <i class="pi pi-wifi"></i>
+              </div>
+              <div class="feature-text">
+                <h4>WiFi Enabled</h4>
+                <p>Auto connect</p>
+              </div>
+            </div>
+            <div class="attendance-feature-item">
+              <div class="feature-icon-box">
+                <i class="pi pi-chart-line"></i>
+              </div>
+              <div class="feature-text">
+                <h4>Live Dashboard</h4>
+                <p>Real-time view</p>
+              </div>
+            </div>
+            <div class="attendance-feature-item">
+              <div class="feature-icon-box">
+                <i class="pi pi-mobile"></i>
+              </div>
+              <div class="feature-text">
+                <h4>App Control</h4>
+                <p>Manage remotely</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="attendance-actions">
+            <button class="btn btn-white">Request Demo</button>
+            <button class="btn btn-outline-white">View Pricing</button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="card reviews-card">
+      <div class="card-header border-none">
+        <h3 class="card-title">Recent Reviews</h3>
+      </div>
+      <div class="card-body p-0">
+        <div class="reviews-list-container">
+          @if (reviews.length > 0) {
+            <div class="reviews-list">
+              @for (review of reviews; track $index) {
+                <div class="review-item">
+                  <div class="review-header">
+                    <p-avatar
+                      [label]="getInitials(review.userName)"
+                      shape="circle"
+                      size="normal"
+                      [style]="{
+                        'background-color': '#f5f3ff',
+                        color: '#7c3aed',
+                        border: '2px solid #ddd6fe',
+                      }"
+                    ></p-avatar>
+                    <div class="review-user-info">
+                      <div class="flex align-items-center gap-2">
+                        <span class="username">{{ review.userName }}</span>
+                        <span
+                          class="bg-green-100 text-green-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold flex align-items-center"
+                          style="font-size: 10px"
+                        >
+                          <i
+                            class="pi pi-verified mr-1"
+                            style="font-size: 10px"
+                          ></i>
+                          VERIFIED
+                        </span>
+                      </div>
+                      <div class="flex align-items-center gap-2">
+                        <p-rating
+                          [(ngModel)]="review.rating"
+                          [readonly]="true"
+                          iconOnTemplate="pi pi-star-fill text-yellow-500 text-xs"
+                          iconOffTemplate="pi pi-star text-gray-300 text-xs"
+                        ></p-rating>
+                        <span class="review-date">{{
+                          review.formattedDate
+                        }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="review-content">
+                    <p class="review-text">"{{ review.review }}"</p>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="see-all-container">
+              <a routerLink="/library-profile" class="see-all-btn">
+                <span>View All Reviews</span>
+                <i class="pi pi-arrow-right"></i>
+              </a>
+            </div>
+          } @else {
+            <div class="empty-state">
+              <div class="empty-icon-container">
+                <i class="pi pi-star text-3xl text-400"></i>
+              </div>
+              <p class="empty-text">No reviews yet</p>
+              <p class="empty-subtext">
+                Your customers' feedback will appear here
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-selector-modal
+  [visible]="modalVisible"
+  (visibleEvent)="modalVisible = false"
+  [items]="businesses"
+  [selectedItemId]="selectedLibraryId"
+  (selectionChanged)="selectionChanged($event)"
+></app-selector-modal>
+
+<p-dialog
+  [(visible)]="whatsNewModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="What's New in Your Dashboard"
+  [style]="{ width: '90vw', maxWidth: '600px' }"
+  styleClass="whats-new-dialog"
+>
+  <p-carousel
+    [value]="whatsNewItems"
+    [numVisible]="1"
+    [numScroll]="1"
+    [circular]="true"
+    [autoplayInterval]="4000"
+  >
+    <ng-template let-item pTemplate="item">
+      <div class="whats-new-slide p-3 text-center">
+        <img
+          [src]="item.image"
+          [alt]="item.title"
+          class="whats-new-img border-round mb-3 w-full h-auto"
+          style="max-height: 250px; object-fit: cover; border-radius: 8px"
+        />
+        <h3 class="text-xl font-bold mb-2 text-900">{{ item.title }}</h3>
+        <p class="text-700 m-0 line-height-3">{{ item.description }}</p>
+      </div>
+    </ng-template>
+  </p-carousel>
+</p-dialog>
